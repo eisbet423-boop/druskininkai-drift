@@ -1,12 +1,12 @@
 {
-  "parts": 22,
+  "parts": 29,
   "km": 1974,
   "bridge": 16,
   "roundaboutWays": 9,
   "roads": 4058,
   "water": 1075,
   "lot": 131,
-  "building": 17780,
+  "building": 18920,
   "wood": 725,
   "park": 4,
   "cable": 1,
@@ -77,5 +77,25 @@
     "all_named_venues": 73,
     "unique_road_ways": 4058,
     "new_named_venues_from_v3": 21
+  },
+  "v5": {
+    "already_linked": 16089,
+    "overlap": 609,
+    "low_return": 105,
+    "new": 1140,
+    "new_height_estimated": 599,
+    "new_height_measured": 541,
+    "road_conflict": 4,
+    "low_confidence_small": 1,
+    "address_tags": 5826,
+    "DTM_samples": 16588,
+    "fine_grid_cells": 263169,
+    "bridge_decks": 30,
+    "forest_chunks": 3649,
+    "forest_stands": 22859,
+    "audited_segments": 12447,
+    "inferred_markings": 12392,
+    "explicit_markings": 55,
+    "oneway_segments": 139
   }
 }

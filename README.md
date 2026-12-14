@@ -30,7 +30,7 @@ Aukščiai daugiausia paremti GRPK ir LiDAR statistika, o OSM height/levels bei 
 - 2K bendras fasadų atlasas su 64 skirtingais langų, durų, medienos, betono, vitrinų ir balkonų variantais; stogo geometrija kerpama pagal pastato poligoną, o ne pastato stačiakampį. Specialios V2 skulptūrinės detalės išsaugotos.
 - Poly Haven CC0 fotografinių asfalto, šaligatvių ir grunto medžiagų mažos WebP versijos, filmic spalvų atvaizdavimas ir atnaujintos medžių siluetų tekstūros. InstancedMesh ir chunk LOD išsaugoti.
 - Įkelti 42 OSM pažymėtų oro elektros linijų objektai ir 613 pažymėtų stulpų bei bokštų. Laidų aukštis, įlinkis ir stulpo forma apytiksliai.
-- Pilną įrašų katalogą galima rekonstruoti: `cat research/catalog/buildings-v3.csv.gz.part-* > buildings-v3.csv.gz`. Kataloge saugomi šaltinių ID, centroidai ir LiDAR statistika, V3 bazinis modelis bei atskiri vaizdinio profilio laukai. Foto profilio rankinės pataisos nėra geodeziniai matavimai.
+- Pilną įrašų katalogą galima rekonstruoti: `cat research/catalog/buildings-v3.csv.gz.part-* > buildings-v3.csv.gz`. Kataloge saugomi vidiniai identifikatoriai, originalūs OSM way/relation ID ir nuorodos, GRPK identifikatoriai, centroidai ir LiDAR statistika, V3 bazinis modelis bei atskiri vaizdinio profilio laukai. Foto profilio rankinės pataisos nėra geodeziniai matavimai.
 
 ### Papildomi šaltiniai
 
@@ -151,7 +151,7 @@ npm run offline
 
 Skriptas parsisiunčia naujausius PBF ir HGT failus bei GRPK geometriją ir aukščių statistiką, todėl rezultatas gali skirtis. `extract.py` atrenka linijas ir daugiakampius, `map.py` sujungia išrašus, iškerpa spindulį, skaičiuoja pastatų orientaciją, sukuria reljefą ir suspaudžia atlasą. `zone*.bin` yra vieno gzip srauto dalys, jungiamos skaitine tvarka. `crossings.py` atskirai paruošia sankryžų perėjas. `paths.py` atrenka Lietuvos pusės takus ir gatvės objektus. `shopfronts.py` pagal taško patekimą į poligoną susieja OSM įstaigas su pastatais 4,75 km spinduliu ir įrašo [venues.json](src/venues.json).
 
-Pridėdamas savitą pastatą, surask jo OSM ID, patikrink kontūrą ir įrašyk apdailos logiką į [buildings.ts](src/buildings.ts) arba [storefronts.ts](src/storefronts.ts). Gatvės pusės briaunos nurodomos nesumažintais vietiniais metrais iš kairės į dešinę, žiūrint iš lauko. Apžvalgos vietas keisk [map.ts](src/map.ts). Atnaujinus PBF patikrink, ar individualių modelių ID ir briaunos tebeatitinka pastatus.
+Pridėdamas savitą pastatą, surask jo vidinį Osmium Area ID (way × 2, relation × 2 + 1; kataloge yra ir originalus OSM ID), patikrink kontūrą ir įrašyk apdailos logiką į [buildings.ts](src/buildings.ts) arba [storefronts.ts](src/storefronts.ts). Gatvės pusės briaunos nurodomos nesumažintais vietiniais metrais iš kairės į dešinę, žiūrint iš lauko. Apžvalgos vietas keisk [map.ts](src/map.ts). Atnaujinus PBF patikrink, ar individualių modelių ID ir briaunos tebeatitinka pastatus.
 
 ## Patikra ir ribos
 

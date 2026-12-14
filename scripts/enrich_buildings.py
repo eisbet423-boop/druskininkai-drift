@@ -153,6 +153,10 @@ profile_path=Path('research/photo-profiles.json')
 profiles=json.loads(profile_path.read_text()) if profile_path.exists() else {}
 for row in catalog:
  p=profiles.get(str(row['id']),{})
+ ident=int(row['id'])
+ typ=('relation' if ident%2 else 'way') if ident>=0 else ''
+ orig=ident//2 if ident>=0 else ''
+ row.update(osm_object_type=typ,osm_object_id=orig,osm_url=f'https://www.openstreetmap.org/{typ}/{orig}' if typ else '')
  row.update(profile_floors=p.get('profile_floors',''),profile_roof=p.get('profile_roof',''),photo_reference=p.get('photo',''),observed_visual_features=p.get('observations',''))
 import io
 csvout=io.StringIO(newline='')

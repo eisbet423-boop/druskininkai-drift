@@ -48,7 +48,12 @@ export class Drive {
   }
   travel(n: number) {
     const [, lat, lon] = places[n]
-    const p = nearest(...point(lat, lon), true)
+    // New architectural views prefer nearby mapped access roads; existing
+    // teleport behavior remains unchanged for the original 22 destinations.
+    const coords = point(lat, lon)
+    const local = nearest(...coords)
+    const p =
+      n >= 22 && Number.isFinite(local.dist) ? local : nearest(...coords, true)
     this.reset(
       p.x,
       p.z,

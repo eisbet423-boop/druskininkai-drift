@@ -3,13 +3,40 @@
 </title>
 <pre></pre>
 <script type="module">
-  import { loadMap, places, nearest, inside, tileAt } from './src/map'
+  import { loadMap, places, nearest, inside, tileAt, tiles } from './src/map'
   import { Drive, keys } from './src/drive'
+  import { bays } from './src/parking'
   import R from '@dimforge/rapier3d-compat'
   const log = (...line) =>
     (document.querySelector('pre').textContent += line.join(' ') + '\n')
   try {
     await Promise.all([loadMap(), R.init()])
+    const ids = new Set()
+    let courtyards = 0
+    for (const t of Object.values(tiles)) {
+      for (const row of t[1]) {
+        ids.add(row[9])
+        if (row[7].length > 1) courtyards++
+        for (const ring of row[7]) {
+          if (
+            ring.length < 8 ||
+            ring.length % 2 ||
+            ring.at(-2) !== ring[0] ||
+            ring.at(-1) !== ring[1] ||
+            !ring.every(Number.isFinite)
+          )
+            throw Error('Invalid building polygon ' + row[9])
+        }
+      }
+    }
+    for (const id of [
+      565363908, 527640966, 336277172, 537120852, 537120850, 336992740,
+      565364008, 76210482, 349075658,
+    ]) {
+      if (!ids.has(id)) throw Error('Missing landmark ' + id)
+    }
+    if (!courtyards) throw Error('Missing courtyards')
+    log('Buildings with courtyards', courtyards)
     const d = new Drive()
     for (const [i, [name]] of places.entries()) {
       d.travel(i)
@@ -24,6 +51,26 @@
         p.road[1],
       )
     }
+    d.travel(13)
+    const lot = tileAt(d.x, d.z)
+    const parked = bays(lot).filter(
+      (b) => b.paint && Math.hypot(d.x - b.x, d.z - b.z) < 64,
+    )
+    if (
+      !parked.length ||
+      !parked.every(
+        (b) =>
+          inside(b.x, b.z, lot[4]) &&
+          !nearest(b.x, b.z).on &&
+          d.barriers.some(
+            (c) =>
+              Math.hypot(c.translation().x - b.x, c.translation().z - b.z) <
+              0.01,
+          ),
+      )
+    )
+      throw Error('Parking placement or collision missing')
+    log('Parked cars by Aidas', parked.length)
     d.travel(0)
     keys.add('KeyW')
     let max = 0

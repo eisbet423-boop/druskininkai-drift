@@ -105,7 +105,8 @@ async function start() {
     car.pitch = car.look = car.orbitHold = 0
     const target = places[i][3]
     if (target && car.mode === 0) {
-      const dir = Math.atan2(target[0] * S - d.x, target[1] * S - d.z)
+      const aimX = i === 13 && stage.camera.aspect < 0.86 ? -131 : target[0]
+      const dir = Math.atan2(aimX * S - d.x, target[1] * S - d.z)
       if (Math.cos(dir - d.a) < 0) d.reset(d.x, d.z, d.a + Math.PI)
       car.look = Math.atan2(Math.sin(dir - d.a), Math.cos(dir - d.a))
       car.pitch = target[2]
@@ -259,7 +260,11 @@ async function start() {
     if (!surface.hasPointerCapture(e.pointerId) || car.mode === 2) return
     car.orbitHold = Infinity
     car.look += (e.clientX - px) * 0.005
-    car.pitch = clamp(car.pitch + (e.clientY - py) * 0.004, -1, 1)
+    car.pitch = clamp(
+      car.pitch + (e.clientY - py) * 0.004,
+      car.mode === 0 ? -0.56 : -1,
+      car.mode === 0 ? 0.37 : 1,
+    )
     px = e.clientX
     py = e.clientY
   }

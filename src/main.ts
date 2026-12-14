@@ -87,7 +87,7 @@ async function start() {
     audio = new Sound(),
     fx = new Effects(stage.scene)
   let q = matchMedia('(pointer:coarse)').matches ? 0 : 1,
-    day = 1,
+    day = 0,
     snap = true,
     toastTime = 0,
     last = performance.now(),
@@ -100,7 +100,19 @@ async function start() {
   configure()
   select('quality').selectedIndex = q
   select('day').selectedIndex = day
-  let destination = 0
+  function arrive(i: number) {
+    d.travel(i)
+    car.pitch = car.look = car.orbitHold = 0
+    const target = places[i][3]
+    if (target && car.mode === 0) {
+      const dir = Math.atan2(target[0] * S - d.x, target[1] * S - d.z)
+      if (Math.cos(dir - d.a) < 0) d.reset(d.x, d.z, d.a + Math.PI)
+      car.look = Math.atan2(Math.sin(dir - d.a), Math.cos(dir - d.a))
+      car.pitch = target[2]
+    }
+  }
+  let destination = 13
+  arrive(destination)
   travel.add(new Option('Pasirinkti vietą…', ''))
   travel.options[0].disabled = true
   const radius = cfg.radius[cfg.activeZone]
@@ -123,6 +135,7 @@ async function start() {
   }
   function reset() {
     d.reset()
+    car.pitch = car.look = car.orbitHold = 0
     snap = true
     toast('Grįžta į kelią')
   }
@@ -175,7 +188,7 @@ async function start() {
   }
   travel.onchange = () => {
     destination = Number(travel.value)
-    d.travel(destination)
+    arrive(destination)
     travel.selectedIndex = 0
     snap = true
     toast(places[destination][0])

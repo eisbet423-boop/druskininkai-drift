@@ -43,6 +43,18 @@ const paint = metal(0xff4926, 68),
   glass = metal(0x172736, 95),
   alloy = metal(0xd0cdc6),
   tire = new T.MeshLambertMaterial({ color: 0x101117 })
+// A skyline gradient on the windscreen, based on the reflected view direction.
+glass.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    `
+ vec3 reflected=transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition),normal),viewMatrix);
+ float glassH=smoothstep(-.17,.54,reflected.y);
+ float skyLine=.06*abs(sin(29.*reflected.x)+sin(21.*reflected.z));
+ outgoingLight+=mix(vec3(.004,.006,.009),vec3(.105,.157,.21),glassH)*(.6+.4*smoothstep(skyLine,skyLine+.025,reflected.y));
+ #include <opaque_fragment>`,
+  )
+}
 const led = new T.MeshBasicMaterial({ color: 0xff1622 }),
   white = new T.MeshBasicMaterial({ color: 0xfffce4 })
 const plate = canvas(256, 58)
@@ -179,6 +191,12 @@ export class Car {
       box(trim, s * 0.68, 1.028, -2, 0.052, 0.25, 0.12)
       box(trim, s * 1.04, 1.16, -2.03, 0.045, 0.18, 0.38)
       box(paint, s * 1.02, 1.02, 0.64, 0.27, 0.13, 0.21, 0.055)
+      box(trim, s * 0.956, 0.76, -0.38, 0.022, 0.038, 0.203, 0.008)
+      box(trim, s * 0.96, 0.58, -0.718, 0.014, 0.61, 0.012, 0.003)
+      box(trim, s * 0.96, 0.57, 0.712, 0.012, 0.58, 0.012, 0.002)
+      box(trim, s * 0.963, 0.275, 0, 0.025, 0.02, 1.48, 0.004)
+      box(trim, s * 1.024, 0.551, -1.34, 0.011, 0.078, 0.515, 0.004)
+      box(trim, s * 0.969, 0.894, 0, 0.04, 0.027, 1.51, 0.006)
       box(trim, s * 0.969, 0.18, 0, 0.12, 0.128, 2.24)
       box(trim, s * 0.905, 0.29, -2.18, 0.2, 0.09, 0.16)
       box(white, s * 0.65, 0.604, 2.166, 0.47, 0.075, 0.069)
@@ -311,7 +329,7 @@ export class Car {
         this.pitch *= Math.exp(-dt * 3)
       }
       const dir = this.follow + this.look
-      const r = 7.6 + Math.min(1.7, v * 0.038) + (portrait ? 1.9 : 0),
+      const r = 8.15 + Math.min(1.7, v * 0.038) + (portrait ? 1.9 : 0),
         u = x - Math.sin(dir) * r,
         w = z - Math.cos(dir) * r
       cam.position.set(
@@ -346,7 +364,7 @@ export class Car {
         cam.position.z + Math.cos(dir),
       )
     }
-    const fov = (this.mode ? 74 : portrait ? 63 : 54) + Math.min(12, v * 0.31)
+    const fov = (this.mode ? 74 : portrait ? 63 : 56) + Math.min(12, v * 0.31)
     if (Math.abs(cam.fov - fov) > 0.02) {
       cam.fov = fov
       cam.updateProjectionMatrix()

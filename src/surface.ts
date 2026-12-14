@@ -74,7 +74,7 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
       ctx.strokeStyle = pass
         ? gravel
           ? '#b19977'
-          : '#515459'
+          : '#67696d'
         : major
           ? '#c5bfaf'
           : '#a3a181'
@@ -85,6 +85,21 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
       path(ctx, r[3])
       ctx.stroke()
     }
+  // Wheel paths and pale asphalt shoulders fade into the base material.
+  for (const r of roads) {
+    if (r[0] < 2 || r[1] & 2) continue
+    ctx.beginPath()
+    path(ctx, r[3])
+    ctx.strokeStyle = 'rgba(31,35,41,.088)'
+    ctx.lineWidth = width(r) * 0.81
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(208,206,191,.076)'
+    ctx.lineWidth = width(r) * 0.58
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(49,50,51,.087)'
+    ctx.lineWidth = width(r) * 0.29
+    ctx.stroke()
+  }
   const mask = canvas(160)
   mask.drawImage(ctx.canvas, 0, 0, 160, 160)
   const sample = mask.getImageData(0, 0, 160, 160).data
@@ -119,6 +134,10 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
  float fleck=texture2D(grit,p*.19).r;
  float broad=texture2D(grit,p*.013).r;
  float haze=texture2D(grit,p*.0016).r;
+ if(diffuseColor.b>diffuseColor.r && diffuseColor.b<diffuseColor.r*1.45){
+  float dust=texture2D(grit,p*vec2(.036,.052)).r;
+  diffuseColor.rgb*=max(.5,1.0+.73*(dust-.75)+.43*(haze-.75));
+ }
  if(diffuseColor.b>diffuseColor.r*2.0 && diffuseColor.g>diffuseColor.r*1.6){
  float wave=texture2D(grit,p*vec2(.014,.092)+vec2(0.,timer*.028)).r;
  diffuseColor.rgb+=vec3(.23,.34,.4)*smoothstep(.85,1.,wave)+vec3(.019,.019,.02)*(1.+sin(p.y*1.5+timer+6.*broad));

@@ -19,6 +19,7 @@ const white = 0xfff9e9,
   slate = 0x46505d,
   brick = 0xad5739,
   blue = 0x6298c4
+export const nightWindows = { value: 0 }
 const facade = Array.from({ length: 7 }, (_, style) => {
   const c = canvas(256)
   c.fillStyle = '#fffcf6'
@@ -76,6 +77,22 @@ const facade = Array.from({ length: 7 }, (_, style) => {
     side: T.DoubleSide,
     vertexColors: true,
   })
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.nightWindows = nightWindows
+    shader.fragmentShader =
+      'uniform float nightWindows;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+    float pane=step(.024,sampledDiffuseColor.b-sampledDiffuseColor.r);
+    vec2 cell=floor(vMapUv);
+    float randPane=fract(sin(dot(cell+1.,vec2(12.9898,78.233)))*43758.54);
+    if(pane>0.){
+     diffuseColor.rgb*=.64+.65*randPane;
+     if(randPane>.63)totalEmissiveRadiance+=nightWindows*vec3(.88,.52,.19)*(.42+sampledDiffuseColor.g);
+    }`,
+      )
+  }
   m.map!.anisotropy = 4
   return m
 })
@@ -129,58 +146,87 @@ export function architecture(
       orth = id === 76210482,
       aqua = id === 336277172,
       snow = id === 337028316
-    const high = church
-      ? 13
-      : orth
-        ? 7.2
-        : museum
-          ? 7.5
-          : aqua
-            ? 12
-            : snow
-              ? 14
-              : levels * 3.04 + 0.48
+    const high =
+      id === 625975506
+        ? 6.6
+        : id === 537120852
+          ? 6.62
+          : church
+            ? 13
+            : orth
+              ? 7.2
+              : museum
+                ? 7.5
+                : aqua
+                  ? 12
+                  : snow
+                    ? 14
+                    : levels * 3.04 + 0.48
     const e = H + high,
-      style = church
-        ? 3
-        : orth
-          ? 0
-          : museum
+      style =
+        id === 565364008
+          ? 5
+          : id === 527640966
             ? 6
-            : aqua || snow
-              ? 5
-              : kind === 2
-                ? 2
-                : kind === 0
-                  ? 0
-                  : levels >= 4
-                    ? 4
-                    : id % 2
-                      ? 1
-                      : 6
-    const c = church
-      ? brick
-      : orth
-        ? blue
-        : museum
+            : id === 537120852
+              ? 0
+              : id === 565363908
+                ? 5
+                : church
+                  ? 3
+                  : orth
+                    ? 0
+                    : museum
+                      ? 6
+                      : aqua || snow
+                        ? 5
+                        : kind === 2
+                          ? 2
+                          : kind === 0
+                            ? 0
+                            : levels >= 4
+                              ? 4
+                              : id % 2
+                                ? 1
+                                : 6
+    const c =
+      id === 527640966
+        ? 0xffddb4
+        : id === 537120852
           ? white
-          : aqua
-            ? 0x99aebd
-            : snow
-              ? 0xd4e0ed
-              : /^#[0-9a-f]{6}$/i.test(wall)
-                ? parseInt(wall.slice(1), 16)
-                : palette[id % palette.length]
-    const rc = church
-      ? 0x9d3e2c
-      : museum
-        ? 0x8e9694
-        : orth
-          ? 0x525861
-          : /^#[0-9a-f]{6}$/i.test(roof)
-            ? parseInt(roof.slice(1), 16)
-            : [0x884a37, 0x444859, 0x874732, 0x595c5c, 0x675751][id % 5]
-    const outline = rings
+          : id === 565363908
+            ? 0x8795a1
+            : church
+              ? brick
+              : orth
+                ? blue
+                : museum
+                  ? white
+                  : aqua
+                    ? 0x99aebd
+                    : snow
+                      ? 0xd4e0ed
+                      : /^#[0-9a-f]{6}$/i.test(wall)
+                        ? parseInt(wall.slice(1), 16)
+                        : palette[id % palette.length]
+    const rc =
+      id === 537120852
+        ? 0x655a52
+        : church
+          ? 0x9d3e2c
+          : museum
+            ? 0x8e9694
+            : orth
+              ? 0x525861
+              : /^#[0-9a-f]{6}$/i.test(roof)
+                ? parseInt(roof.slice(1), 16)
+                : [0x884a37, 0x444859, 0x874732, 0x595c5c, 0x675751][id % 5]
+    // The mapped outer edge of Pušynas includes the projecting balconies.
+    const facadeRings =
+      id === 527640966
+        ? rings.map((r) => r.map((v, i) => 0.827 * v + 0.173 * (i % 2 ? z : x)))
+        : rings
+    const outline = facadeRings
       .map((r) => {
         const pts: T.Vector2[] = []
         for (let i = 2; i < r.length; i += 2) {
@@ -215,7 +261,17 @@ export function architecture(
               [0, repeat, n, 0, n, repeat],
             )
           }
-          face(style, H + 0.27, e, c, church || orth ? 1 : levels)
+          face(
+            style,
+            H + 0.27,
+            e,
+            c,
+            id === 625975506 || id === 537120852
+              ? 2
+              : church || orth
+                ? 1
+                : levels,
+          )
           face(
             7,
             Math.min(height(u, v), height(U, V), H) - 1,
@@ -238,12 +294,86 @@ export function architecture(
         f.flatMap((i) => [points[i].x, e + 0.27, points[i].y]),
         [0, 0, 0, 0, 0, 0],
       )
-    ctx.lineWidth = 2
+    ctx.lineWidth = 3.3
     ctx.strokeStyle = 'rgba(33,38,33,.3)'
     ctx.beginPath()
     for (const p of outline[0]) ctx.lineTo(p.x, p.y)
     ctx.closePath()
     ctx.stroke()
+    ctx.lineWidth = 1.3
+    ctx.stroke()
+    // Offset sills, concrete ledges and balcony fronts, batched with the building.
+    if (
+      near &&
+      levels >= 3 &&
+      kind === 1 &&
+      !church &&
+      !aqua &&
+      !snow &&
+      id !== 527640966 &&
+      id !== 565363908 &&
+      id !== 625975506
+    ) {
+      const ring = rings[0]
+      let area = 0
+      for (let j = 2; j < ring.length; j += 2)
+        area += ring[j - 2] * ring[j + 1] - ring[j] * ring[j - 1]
+      for (let j = 2; j < ring.length; j += 2) {
+        const dx = ring[j] - ring[j - 2],
+          dz = ring[j + 1] - ring[j - 1],
+          len = Math.hypot(dx, dz)
+        if (len < 10) continue
+        const normX = (dz / len) * Math.sign(area),
+          normZ = (-dx / len) * Math.sign(area),
+          rot = -Math.atan2(dz, dx)
+        const U = ring[j - 2] + dx / 2,
+          V = ring[j - 1] + dz / 2
+        put(0, 0xaca396, U, e + 0.1, V, len + 0.22, 0.27, 0.68, rot)
+        const stride = len / Math.max(1, Math.round(len / 3.1))
+        if (id % 3 === 0 || levels > 5) {
+          for (let l = stride * 1.5; l < len - stride * 0.33; l += stride * 3) {
+            const X = ring[j - 2] + (dx * l) / len,
+              Z = ring[j - 1] + (dz * l) / len
+            for (let k = 1; k < levels; k++) {
+              const Y = H + 0.39 + k * 3.04
+              put(
+                0,
+                0xddd6c9,
+                X + 0.44 * normX,
+                Y,
+                Z + 0.44 * normZ,
+                stride,
+                0.17,
+                1.06,
+                rot,
+              )
+              put(
+                0,
+                id % 2 === 0 ? 0xc0b29e : 0x9a8572,
+                X + 0.94 * normX,
+                Y + 0.49,
+                Z + 0.94 * normZ,
+                stride,
+                0.89,
+                0.075,
+                rot,
+              )
+              put(
+                0,
+                0x4c4947,
+                X + 0.94 * normX,
+                Y + 0.995,
+                Z + 0.94 * normZ,
+                stride,
+                0.052,
+                0.09,
+                rot,
+              )
+            }
+          }
+        } else put(0, 0xc3b7a4, U, H + 3.44, V, len + 0.45, 0.37, 0.67, rot)
+      }
+    }
     function part(
       t: number,
       color: number,
@@ -389,13 +519,80 @@ export function architecture(
       }
     } else if (aqua) {
       for (const [u, v, r] of [
-        [-434, -951, 24],
-        [-366, -948, 29],
-        [-402, -898, 23],
+        [-437, -951, 19],
+        [-360, -940, 21],
+        [-409, -877, 20],
       ]) {
         put(6, 0x536673, u * S, e + 1, v * S, r * 2 * S, 3, r * 2 * S)
         put(7, 0x839fb7, u * S, e + 2, v * S, r * 1.81 * S, 17, r * 1.81 * S)
         put(6, 0xc6deec, u * S, e + 9.3, v * S, r * 0.74 * S, 1, r * 0.74 * S)
+      }
+      // East slide tower and three steel-supported flumes beside the glazed pool hall.
+      const towerX = -318 * S,
+        towerZ = -954 * S
+      put(6, 0xaab4b6, towerX, H + 10.9, towerZ, 18.55 * S, 22, 18.55 * S)
+      put(6, 0x747f89, towerX, H + 22, towerZ, 18.9 * S, 0.45, 18.9 * S)
+      for (let j = 0; j < 5; j++)
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4
+          put(
+            0,
+            0x344557,
+            towerX + Math.sin(a) * 9.25 * S,
+            H + 3.46 * j + 4.25,
+            towerZ + Math.cos(a) * 9.25 * S,
+            1.45,
+            1.84,
+            0.12,
+            a,
+          )
+        }
+      for (const [color, X, Z, r, yaw, high] of [
+        [0x168d80, -302, -959, 10.4, 0.15, 19.5],
+        [0xdac27a, -299, -940, 11.3, 0.28, 16],
+        [0x26559e, -303, -929, 8, 0.35, 12.4],
+      ]) {
+        const count = near ? 86 : 44
+        const position = (t: number) => {
+          const a = t * Math.PI * 4.76 + yaw
+          return [
+            (X - r * Math.cos(a) - t * t * t * 17) * S,
+            H + high - (high - 3.1) * t,
+            (Z + r * Math.sin(a) + t * 5) * S,
+          ]
+        }
+        for (let j = 0; j < count; j++) {
+          const [x, y, z] = position(j / count),
+            [u, h, v] = position((j + 1) / count)
+          const length = Math.hypot(u - x, h - y, v - z)
+          put(
+            6,
+            color,
+            (x + u) / 2,
+            (h + y) / 2,
+            (v + z) / 2,
+            1.54,
+            length + 0.22,
+            1.54,
+            Math.atan2(u - x, v - z),
+            Math.acos((h - y) / length),
+          )
+          if (j % 7 === 0) {
+            put(
+              6,
+              0x859195,
+              x,
+              y,
+              z,
+              1.67,
+              0.128,
+              1.67,
+              Math.atan2(u - x, v - z),
+              Math.acos((h - y) / length),
+            )
+            put(6, 0x808a92, x, (H + y) / 2, z, 0.24, y - H, 0.24)
+          }
+        }
       }
     } else if (snow) {
       part(
@@ -416,19 +613,131 @@ export function architecture(
           box(0x8cabbf, k * 19, y / 2, side * d * 0.34, 1, y, 1)
         }
     } else if (id === 527640966) {
-      for (let k = 0; k < 5; k++)
+      // Four ribbons of waved balcony slabs and bronze vertical rails.
+      const sectors = 18,
+        steps = near ? 8 : 4
+      part(6, 0x563e31, 0, 1.62, 0, 27.5 * S, 3.38, 27.5 * S)
+      for (let j = 0; j < sectors; j++) {
+        const angle = (j * Math.PI * 2) / sectors,
+          sn = Math.sin(angle),
+          cs = Math.cos(angle)
         part(
-          6,
-          0xf6f1df,
           0,
-          2.9 + k * 3.18,
-          0,
-          23 + k * 1.65,
-          0.83,
-          23 + k * 1.65,
+          0x334049,
+          13.82 * S * sn,
+          1.64,
+          13.82 * S * cs,
+          4.92 * S,
+          2.95,
+          0.16,
+          angle,
         )
+        part(
+          0,
+          0x382a1e,
+          13.94 * S * sn,
+          1.64,
+          13.94 * S * cs,
+          0.081,
+          2.95,
+          0.18,
+          angle,
+        )
+        for (let level = 0; level < 5; level++) {
+          const Y = 3.31 + level * 3.12
+          if (level === 4) {
+            part(
+              0,
+              0xf2d6af,
+              14.2 * S * sn,
+              Y + 1.23,
+              14.2 * S * cs,
+              4.97 * S,
+              2.39,
+              0.4,
+              angle,
+            )
+            part(
+              6,
+              0x495767,
+              14.48 * S * sn,
+              Y + 1.29,
+              14.48 * S * cs,
+              1.97 * S,
+              0.15,
+              1.97 * S,
+              angle,
+              Math.PI / 2,
+            )
+          }
+          for (let i = 0; i < steps; i++) {
+            const V = (i: number, r: number, y: number) => {
+              const a = ((j + i / steps) * Math.PI * 2) / sectors
+              return [x + r * S * Math.sin(a), H + y, z + r * S * Math.cos(a)]
+            }
+            const radius = (i: number) =>
+              14.27 + Math.sin((Math.PI * i) / steps) * 1.9
+            const strip = (
+              r: number,
+              R: number,
+              r2: number,
+              R2: number,
+              y: number,
+              t: number,
+              color: number,
+            ) => {
+              const p = V(i, r, y),
+                q = V(i + 1, R, y),
+                a = V(i, r2, t),
+                b = V(i + 1, R2, t)
+              tri(7, color, [...p, ...q, ...a], [0, 0, 0, 0, 0, 0])
+              tri(7, color, [...q, ...a, ...b], [0, 0, 0, 0, 0, 0])
+            }
+            const r = radius(i),
+              R = radius(i + 1)
+            strip(12, 12, r, R, Y, Y, 0xc0ad93)
+            strip(12, 12, r, R, Y - 0.24, Y - 0.24, 0xc7ab85)
+            strip(r, R, r, R, Y - 0.24, Y + 0.02, 0xffe6c6)
+            if (level < 4) {
+              strip(r, R, r, R, Y + 0.03, Y + 0.87, 0x957556)
+              strip(r, R, r, R, Y + 0.86, Y + 0.94, 0x392d28)
+              if (near) {
+                const [u, h, v] = V(i, r + 0.026, Y + 0.47)
+                put(0, 0x4c3b2b, u, h, v, 0.05, 0.91, 0.05)
+              }
+            }
+          }
+        }
+      }
+    } else if (id === 537120852) {
+      gable(w, d, high + 0.21, 3.65)
+      for (const side of [-1, 1]) {
+        for (let i = -2; i <= 2; i++) {
+          box(
+            0x584840,
+            i * w * 0.228,
+            3.54,
+            side * (d / 2 + 0.24),
+            0.17,
+            6.93,
+            0.19,
+          )
+          box(0x645344, side * w * 0.506, 3.51, i * d * 0.23, 0.17, 6.88, 0.18)
+        }
+        box(0x695b4a, side * w * 0.54, 3.43, 0, 2, 0.19, d + 0.55)
+        for (let i = 0; i < 4; i++)
+          box(
+            0x775e47,
+            side * w * 0.58,
+            3.65 + i * 0.23,
+            0,
+            0.068,
+            0.071,
+            d + 0.58,
+          )
+      }
     } else if (
-      (kind === 0 || shape === 'gabled') &&
+      (id === 537120852 || kind === 0 || shape === 'gabled') &&
       rings[0].length <= 20 &&
       w < 35
     ) {
@@ -437,6 +746,8 @@ export function architecture(
     }
     if (
       near &&
+      id !== 537120852 &&
+      id !== 2179672716 &&
       kind !== 2 &&
       !church &&
       !orth &&

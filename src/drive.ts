@@ -1,3 +1,4 @@
+import { bays } from './parking'
 import R from '@dimforge/rapier3d-compat'
 import { D, clamp, inside, nearest, tileAt, point, places } from './map'
 import { S, mapConfig as cfg } from './mapConfig'
@@ -85,7 +86,15 @@ export class Drive {
     this.barriers = []
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
-        for (const b of tileAt(this.x + D * i, this.z + D * j)[1]) {
+        const tile = tileAt(this.x + D * i, this.z + D * j)
+        for (const { x, z, a, paint } of bays(tile)) {
+          if (!paint || Math.hypot(x - this.x, z - this.z) > 82) continue
+          const barrier = R.ColliderDesc.cuboid(0.92, 0.9, 2.12)
+            .setTranslation(x, 0, z)
+            .setRotation({ x: 0, y: Math.sin(a / 2), z: 0, w: Math.cos(a / 2) })
+          this.barriers.push(this.world.createCollider(barrier))
+        }
+        for (const b of tile[1]) {
           const [x, z] = b
           if (Math.hypot(x - this.x, z - this.z) > 85 + Math.max(b[2], b[3]))
             continue

@@ -36,20 +36,29 @@ export const tileAt = (x: number, z: number) =>
 export const clamp = (n: number, a: number, b: number) =>
   Math.min(b, Math.max(a, n))
 export const width = (r: Road) => (r[4] ?? 5.8) * cfg.roadWidth
-export const places: [string, number, number][] = [
+export const places: [string, number, number, [number, number, number]?][] = [
   ['Kurorto centras', 54.01465, 23.981],
-  ['Druskonis', 54.0163, 23.9725],
+  ['Druskonis', 54.017, 23.97296, [-453, -185, 0.12]],
   ['Vijūnėlės parkas', 54.0122, 23.965],
   ['Druskininkų tiltas', 54.0267, 23.995],
-  ['Vandens parkas', 54.0227, 23.973],
+  ['Vandens parkas', 54.024, 23.973, [-432, -960, 0.145]],
   ['Snow Arena', 54.0316, 23.957],
   ['A4 žiedas', 54.007198, 24.025892],
   ['Liškiava', 54.0805, 24.0568],
-  ['Bažnyčia ir muziejus', 54.01624, 23.9749],
-  ['Laisvės aikštė', 54.02117, 23.97016],
-  ['Grand SPA Lietuva', 54.01782, 23.97477],
-  ['Autobusų stotis', 54.01234, 23.9747],
+  ['Bažnyčia ir muziejus', 54.01619, 23.97519, [-350, -251, 0.186]],
+  ['Laisvės aikštė', 54.02145, 23.97021, [-578, -688, 0.13]],
+  ['Grand SPA Lietuva', 54.01842, 23.97599, [-232, -398, 0.18]],
+  ['Autobusų stotis', 54.01199, 23.97611, [-291, 330, 0.121]],
   ['Leipalingis', 54.0875, 23.8587],
+  ['Aidas · M. K. Čiurlionio g.', 54.015384, 23.97812, [-138, -80, 0.138]],
+  ['Pušynas · Taikos g.', 54.01795, 23.97519, [-361, -363, 0.205]],
+  ['The House · Druskonis', 54.01604, 23.97603, [-265, -90, 0.118]],
+  ['AQUA · Nusileidimo takai', 54.02412, 23.97492, [-306, -951, 0.17]],
+  ['Hesburger', 54.0131, 23.98581, [361, 174, 0.11]],
+  ['Sicilia · V. Kudirkos g.', 54.01768, 23.9757, [-264, -301, 0.112]],
+  ['Sicilia · M. K. Čiurlionio g.', 54.01507, 23.97938, [-54, -30, 0.105]],
+  ['Prekybos centras · IKI', 54.01177, 23.9906, [680, 410, 0.13]],
+  ['Maxima XX · M. K. Čiurlionio g.', 54.01261, 23.98812, [519, 311, 0.145]],
 ]
 export function point(lat: number, lon: number) {
   return [

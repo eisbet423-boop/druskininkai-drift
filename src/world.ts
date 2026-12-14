@@ -1,3 +1,5 @@
+import { parking } from './parking'
+import { storefronts } from './storefronts'
 import * as T from 'three'
 import { D, height, key, tiles, blank, width, nearest, type House } from './map'
 import crossings from './crossings.json'
@@ -50,6 +52,7 @@ const shapes = [
   new T.SphereGeometry(0.5, 16, 10),
   treeMesh,
   treeMesh,
+  new T.CylinderGeometry(0.5, 0.5, 1, 10).rotateZ(Math.PI / 2),
 ]
 const dummy = new T.Object3D()
 const colour = new T.Color()
@@ -89,26 +92,64 @@ function build(i: number, j: number, q: number, near: boolean) {
   const owns = (u: number, v: number) =>
     u >= x && u < x + D && v >= z && v < z + D
   const bases = architecture(group, t[1], put, near, ctx)
+  if (near) {
+    parking(t, put, ctx)
+    storefronts(group, t[1], put, ctx)
+  }
   const clear = (u: number, v: number) =>
     !bases.some(
       ([a, b, c, s, w, d]) =>
         Math.abs((u - a) * c + (v - b) * s) < w + 1 &&
         Math.abs((v - b) * c - (u - a) * s) < d + 1,
     )
-  function tree(u: number, v: number, pine: boolean) {
+  // Retain a clear sight line from the marked viewpoints through planted vegetation.
+  const vistas = [
+    [-315, -330, -358, -366],
+    [-464, -216, -452, -186],
+    [-261, -113, -265, -86],
+    [-333, -1017, -306, -951],
+    [-267, -361, -238, -400],
+    [-312, -138, -350, -251],
+    [-278, -298, -264, -301],
+    [-42, -6, -54, -30],
+    [-131, -47, -130, -85],
+    [-626, -710, -578, -688],
+    [-256, 336, -291, 330],
+  ]
+  function tree(u: number, v: number, pine: boolean, mapped = false) {
     const h = height(u, v),
       y = (pine ? 10 : 6) + rand() * 6,
       r = 2.7 + rand() * 3
+    const color = choose([0xffffff, 0xeee9bf, 0xe3f4db, 0xd3e0cc]),
+      yaw = rand() * 3.14
+    if (
+      !mapped &&
+      Math.hypot(u, v) < 1120 * S &&
+      vistas.some(([ax, az, bx, bz]) => {
+        const dx = bx - ax,
+          dz = bz - az,
+          U = u / S - ax,
+          V = v / S - az
+        const f = (U * dx + V * dz) / (dx * dx + dz * dz)
+        return (
+          f > -0.45 &&
+          f < 1.03 &&
+          Math.hypot(U - f * dx, V - f * dz) < 4 + Math.max(f * 7, 0)
+        )
+      })
+    )
+      return
+    const breadth = 0.55 + ((Math.abs(Math.sin(u * 23 + v)) * 757) % 1) * 0.52
     put(
       pine ? 8 : 9,
-      choose([0xffffff, 0xeee9bf, 0xe3f4db, 0xd3e0cc]),
+      color,
       u,
       h + y * 0.48,
       v,
-      pine ? y * 0.57 : y * 0.81,
+      pine ? y * 0.57 : y * breadth,
       y,
-      pine ? y * 0.57 : y * 0.81,
-      rand() * 3.14,
+      pine ? y * 0.57 : y * breadth,
+      yaw,
     )
     ctx.fillStyle = 'rgba(20,40,33,.25)'
     ctx.beginPath()
@@ -124,6 +165,34 @@ function build(i: number, j: number, q: number, near: boolean) {
     if (near && rand() < 0.13)
       put(2, 0x486734, u, height(u, v) + 0.5, v, 2.4, 1.6, 2.3)
     else tree(u, v, kind === 2 && rand() < 0.88)
+  }
+  // Shrubs planted in the park belts. A separate seed keeps the neighbourhood stable across LOD changes.
+  if (Math.hypot(x, z) < 1950 * S) {
+    let state = (i * 16777313 + j * 178153 + 8441) >>> 0
+    const rng = () =>
+      (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
+    const oldSeed = seed
+    for (let k = 0; k < 110; k++) {
+      const U = x + D * rng(),
+        V = z + D * rng()
+      if (land(U, V) !== 1 || !clear(U, V) || nearest(U, V).on) continue
+      if (k % 2 === 0) tree(U, V, rng() > 0.79)
+      else if (near) {
+        const size = 1 + rng() * 1.7
+        put(
+          9,
+          0xc0d881,
+          U,
+          height(U, V) + 0.27 * size,
+          V,
+          size * 1.53,
+          size,
+          size * 1.53,
+          rng() * Math.PI,
+        )
+      }
+    }
+    seed = oldSeed
   }
   for (const r of t[0]) {
     const [type, flags, , p] = r
@@ -153,7 +222,12 @@ function build(i: number, j: number, q: number, near: boolean) {
         if (owns(ax, az)) box(0x727674, ax, 11, az, 0.55, 26, 0.55)
         continue
       }
-      if (near && type >= 2 && !(flags & 2) && (type >= 3 || flags & 1)) {
+      if (
+        near &&
+        type >= 2 &&
+        !(flags & 2) &&
+        (type >= 3 || r[2] || flags & 1)
+      ) {
         // End a painted edge where another road crosses it.
         const junction = (u: number, v: number) =>
           t[0].some((other) => {
@@ -195,18 +269,19 @@ function build(i: number, j: number, q: number, near: boolean) {
             const low = height(...(at(l, o) as [number, number])),
               high = height(...(at(end, o) as [number, number]))
             const slope = -Math.atan2(high - low, end - l)
-            box(
-              0xece5ce,
-              u,
-              (low + high) / 2 + 0.035,
-              v,
-              0.115,
-              0.018,
-              end - l + 0.03,
-              a,
-              slope,
-            )
-            if (!(flags & 1) && r[2] && type === 3)
+            if (type >= 3 || flags & 1)
+              box(
+                0xece5ce,
+                u,
+                (low + high) / 2 + 0.035,
+                v,
+                0.115,
+                0.018,
+                end - l + 0.03,
+                a,
+                slope,
+              )
+            if (!(flags & 1) && r[2] && type >= 2 && type !== 4)
               box(
                 0xbab9ad,
                 u + side * 0.37 * co,
@@ -262,25 +337,31 @@ function build(i: number, j: number, q: number, near: boolean) {
                   const [U, V] = at(l + 2 + n * 0.63, side * (half + 2.48))
                   if (!owns(U, V) || !land(U, V)) continue
                   const H = height(U, V)
-                  put(2, 0x446132, U, H + 0.34, V, 1.3, 0.89, 1.35)
+                  put(9, 0xb4cd83, U, H + 0.12, V, 1.76, 1.16, 1.81, a)
                   put(
-                    2,
+                    7,
                     choose([0xe86f76, 0xe6b649, 0xf1baaa]),
                     U,
                     H + 0.74,
                     V,
-                    0.56,
-                    0.4,
-                    0.6,
+                    0.24,
+                    0.19,
+                    0.26,
                   )
                 }
               }
             }
           }
-        if (type === 3 && r[2])
+        if ((type === 3 || (type === 2 && Math.hypot(x, z) < 1500 * S)) && r[2])
           for (let l = (30 - (run % 30)) % 30; l < len; l += 30) {
             const [u, v] = at(l, half + 1.17)
             if (!owns(u, v) || nearest(u, v).on) continue
+            if (
+              Math.hypot(u / S + 132, v / S + 47) < 12 ||
+              Math.hypot(u / S + 315, v / S + 330) < 11 ||
+              Math.hypot(u / S + 263, v / S + 113) < 9
+            )
+              continue
             const h = height(u, v)
             box(0x67717a, u, h + 3, v, 0.14, 6, 0.14)
             box(
@@ -356,13 +437,13 @@ function build(i: number, j: number, q: number, near: boolean) {
       }
     }
   if (near) {
-    for (const [k, u, v] of t[7]) {
+    for (const [k, u, v, name] of t[7]) {
       const h = height(u, v),
         n = nearest(u, v),
         a = n.angle,
         c = Math.cos(a),
         s = Math.sin(a)
-      if (k === 'tree' && land(u, v)) tree(u, v, false)
+      if (k === 'tree' && land(u, v)) tree(u, v, false, true)
       if (k === 'bench') {
         for (const side of [-0.7, 0.7])
           box(0x282e2e, u + side * s, h + 0.3, v + side * c, 0.55, 0.6, 0.07, a)
@@ -390,6 +471,42 @@ function build(i: number, j: number, q: number, near: boolean) {
         for (const o of [-2, 2])
           box(0x303f46, X + s * o, Y + 1.25, Z + c * o, 0.12, 2.5, 0.12, a)
         box(0x265999, X + s * 2, Y + 2.14, Z + c * 2, 0.68, 0.77, 0.24, a)
+        const sign = canvas(384, 64)
+        sign.fillStyle = '#15467c'
+        sign.fillRect(0, 0, 384, 64)
+        sign.fillStyle = '#fafafa'
+        sign.fillRect(10, 9, 47, 45)
+        sign.fillStyle = '#19243a'
+        sign.fillRect(16, 22, 35, 18)
+        sign.fillStyle = '#fefefe'
+        for (let i = 0; i < 4; i++) sign.fillRect(19 + i * 8, 24, 6, 8)
+        sign.textAlign = 'center'
+        sign.font = 'bold 34px Arial'
+        sign.fillText(name || 'AUTOBUSAI', 219, 44, 303)
+        const board = new T.Mesh(
+          new T.PlaneGeometry(3.1, 0.51),
+          new T.MeshBasicMaterial({ map: texture(sign) }),
+        )
+        board.position.set(X - c * dir * 1.025, Y + 2.42, Z + s * dir * 1.025)
+        board.rotation.y = a - (dir * Math.PI) / 2
+        board.userData.board = true
+        group.add(board)
+        // Timetable board, bin and a pair of steel bollards.
+        box(0xf6f2e4, X + s * 1.49, Y + 1.53, Z + c * 1.49, 0.08, 0.72, 0.54, a)
+        box(0x263839, X + s * 1.49, Y + 1.81, Z + c * 1.49, 0.1, 0.095, 0.46, a)
+        put(6, 0x293838, X - s * 2.7, Y + 0.47, Z - c * 2.7, 0.53, 0.94, 0.53)
+        put(6, 0x9ca49a, X - s * 2.7, Y + 0.91, Z - c * 2.7, 0.56, 0.11, 0.56)
+        for (const m of [-1, 1])
+          put(
+            6,
+            0x495964,
+            X + s * m * 2.4 - c * dir,
+            Y + 0.39,
+            Z + c * m * 2.4 + s * dir,
+            0.12,
+            0.78,
+            0.12,
+          )
       }
     }
     for (const [type, , p] of t[6])
@@ -462,7 +579,13 @@ function build(i: number, j: number, q: number, near: boolean) {
     ground.material.dispose()
     for (const m of group.children)
       if (m instanceof T.InstancedMesh) m.dispose()
-      else if (m instanceof T.Mesh) m.geometry.dispose()
+      else if (m instanceof T.Mesh) {
+        m.geometry.dispose()
+        if (m.userData.board) {
+          m.material.map.dispose()
+          m.material.dispose()
+        }
+      }
   }
   return { group, dispose, lamps, near }
 }

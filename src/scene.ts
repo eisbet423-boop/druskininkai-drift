@@ -1,8 +1,9 @@
 import * as T from 'three'
 import { quality } from './mapConfig'
+import { nightWindows } from './buildings'
 import { World } from './world'
 const themes = [
-  [0x589cd8, 0xfff6df, 0xfff6dc, 0xcbe5ff, 0xd1ae8d, 2.1, 1.9],
+  [0x326cba, 0xe7f0f9, 0xfff6dc, 0xcbe5ff, 0xd1ae8d, 2.1, 1.9],
   [0x618fc5, 0xffd5a5, 0xffcc88, 0xe3ecff, 0xffc7a6, 2.6, 1.65],
   [0x08122c, 0x354269, 0xadc7ff, 0x829dd6, 0x7384a4, 1.05, 0.95],
 ]
@@ -31,9 +32,34 @@ export class Stage {
       vertexShader:
         'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec3 dir;uniform vec3 top,horizon,sunDir;uniform float night;
+ float randomCell(vec2 p){
+ vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
+ p3+=dot(p3,p3.yzx+33.33);
+ return fract((p3.x+p3.y)*p3.z);
+ }
+ float field(vec2 p){
+ vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
+ return mix(mix(randomCell(a),randomCell(a+vec2(1.,0.)),b.x),
+ mix(randomCell(a+vec2(0.,1.)),randomCell(a+vec2(1.,1.)),b.x),b.y);
+ }
+ float clouds(vec2 p){
+ float value=0.;
+ for(int i=0;i<5;i++){
+ value+=field(p)*exp2(-float(i+1));
+ p=mat2(1.7,-1.23,1.23,1.7)*p+vec2(4.5,8.2);
+ }
+ return value;
+ }
  void main(){
  vec3 d=normalize(dir);float l=max(dot(d,normalize(sunDir)),0.);
- vec3 sky=mix(horizon,top,pow(clamp(d.y*1.65,0.,1.),.58));
+ vec3 sky=mix(horizon,top,pow(clamp(d.y*2.15,0.,1.),.42));
+ if(d.y>.018){
+ vec2 uv=1.48*d.xz/(d.y+.084);
+ float noise=clouds(uv);
+ float mask=smoothstep(.445,.616,noise)*smoothstep(.018,.19,d.y);
+ vec3 cloud=mix(horizon*vec3(.66,.715,.8),horizon*1.18,smoothstep(.47,.67,noise+d.y*.28));
+ sky=mix(sky,cloud,mask*(1.-.7*night));
+ }
  sky+=vec3(1.,.72,.39)*(pow(l,12.)*.34+pow(l,250.)*.57+smoothstep(.9994,.9996,l))*(1.-night);
  gl_FragColor=vec4(sky,1.);
  #include <tonemapping_fragment>
@@ -75,6 +101,7 @@ export class Stage {
     this.uniforms.top.value.setHex(sky)
     this.uniforms.horizon.value.setHex(horizon)
     this.uniforms.night.value = +(mode === 2)
+    nightWindows.value = mode === 2 ? 1 : mode === 1 ? 0.26 : 0
     this.uniforms.sunDir.value.set(-50, mode === 1 ? 32 : 75, -32).normalize()
     this.scene.fog = new T.Fog(horizon, qt.radius * 0.21, qt.radius * 0.95)
     sun.castShadow = r.shadowMap.enabled = qt.shadow > 0

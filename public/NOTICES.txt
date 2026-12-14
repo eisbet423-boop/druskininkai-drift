@@ -17,6 +17,21 @@ Derived dominant species and average stand-height samples; not individual tree s
 V5 DTM: SSVA GRPK DtmZMedian statistics interpolated with SRTM; not a measured 16-m DEM.
 Original BMW-inspired vehicle models; BMW and M3 are marks of their respective owner. Unofficial fan game, not affiliated with BMW.
 
+V6 Digital Twin map integration.
+ORT10LT 2024–2026 mosaic: © National Land Service (NŽT) / SSVA, CC BY 4.0,
+https://data.gov.lt/datasets/2564/ ; resampled, reprojected, compressed with transparency and blended with mapped surfaces.
+Registrų centras, registered building spatial data, CC BY 4.0, https://data.gov.lt/datasets/2838/ .
+GRPK source https://data.gov.lt/datasets/1302/ ; selected road gaps, buildings and terrain samples.
+Copernicus GLO-30: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+https://doi.org/10.5270/ESA-c5d3d65 ; https://registry.opendata.aws/copernicus-dem/ .
+DTM is derived from DSM and GRPK controls, not a surveyed bare-earth DEM; 20 m resampling does not imply 20 m native resolution.
+Selected Commons photograph crops are embedded only for their identified buildings; KartaView remains a historical reference only. No Google imagery is embedded. KartaView © Grab and KartaView Contributors, CC BY-SA 4.0; historical references dated 2017.
+Photo references, dates, source links, licenses and data audit: research/v6/ in the source repository.
+Photo textures: Vynoteka door/glazing and Norfa metal cladding, © Radom1967, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ ; source https://commons.wikimedia.org/?curid=140026807 and https://commons.wikimedia.org/?curid=140026533 .
+Atgimimo school entrance and window bay, © Vilensija, CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/ ; source https://commons.wikimedia.org/?curid=46956067 ; adapted texture remains CC BY-SA 3.0.
+Photographs modified by perspective-remapping, cropping, resizing and WebP encoding; geometry placement inferred. Full credits in src/assets/facades/LICENSES.md and research/v6/photo-texture-credits.csv .
+
 Three.js
 The MIT License
 

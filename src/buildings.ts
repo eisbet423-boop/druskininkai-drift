@@ -11,6 +11,14 @@ import {
   observed,
 } from './facadeV3'
 import { roofField } from './roofV3'
+import schoolBayURL from './assets/facades/atgimimo-window.webp?inline'
+const schoolBayMap = new T.TextureLoader().load(schoolBayURL)
+schoolBayMap.colorSpace = T.SRGBColorSpace
+schoolBayMap.anisotropy = 4
+const schoolBayMaterial = new T.MeshLambertMaterial({
+  map: schoolBayMap,
+  side: T.DoubleSide,
+})
 
 export type Place = (
   id: number,
@@ -118,7 +126,7 @@ export function architecture(
   near: boolean,
   ctx: CanvasRenderingContext2D,
 ) {
-  const buckets = Array.from({ length: 10 }, () => ({
+  const buckets = Array.from({ length: 11 }, () => ({
     p: [] as number[],
     uv: [] as number[],
     c: [] as number[],
@@ -167,8 +175,8 @@ export function architecture(
       aqua = id === 336277172,
       snow = id === 337028316
     const legacy = [
-      336992740, 76210482, 537120850, 336277172, 337028316, 527640966,
-      537120852, 565363908, 625975506, 565364008, 2179672716,
+      337028316, 527640966, 537120852, 565363908, 625975506, 565364008,
+      2179672716,
     ].includes(id)
     const profile = buildingProfile(row),
       known = observed[id]
@@ -377,19 +385,49 @@ export function architecture(
                   V1 = v + ((V - v) * (k + 1)) / count
                 const y = H + 0.27 + ((high - 0.27) * f) / floorCount,
                   Y = H + 0.27 + ((high - 0.27) * (f + 1)) / floorCount
-                const [l, b, rgt, t] = bayUV(profile.style, variant)
-                tri(
-                  8,
-                  c,
-                  [U0, y, V0, U1, y, V1, U0, Y, V0],
-                  [l, b, rgt, b, l, t],
-                )
-                tri(
-                  8,
-                  c,
-                  [U0, Y, V0, U1, y, V1, U1, Y, V1],
-                  [l, t, rgt, b, rgt, t],
-                )
+                const drawBay = (
+                  low: number,
+                  top: number,
+                  v: number,
+                  school = false,
+                ) => {
+                  if (top - low < 0.02) return
+                  const [l, b, rgt, t] = school
+                    ? [0, 0, 1, 1]
+                    : bayUV(profile.style, v)
+                  const layer = school ? 10 : 8
+                  tri(
+                    layer,
+                    c,
+                    [U0, low, V0, U1, low, V1, U0, top, V0],
+                    [l, b, rgt, b, l, t],
+                  )
+                  tri(
+                    layer,
+                    c,
+                    [U0, top, V0, U1, low, V1, U1, top, V1],
+                    [l, t, rgt, b, rgt, t],
+                  )
+                }
+                // A church nave is not an office floor: preserve substantial
+                // masonry above and below windows instead of 10m-tall glazing.
+                if (
+                  [336992740, 353538734].includes(id) &&
+                  high > 7 &&
+                  floors === 1
+                ) {
+                  const base = H + Math.min(2.0, high * 0.2)
+                  const top = H + Math.min(7.7, high * 0.7)
+                  drawBay(y, base, 3)
+                  drawBay(base, top, variant === 2 ? 0 : variant)
+                  drawBay(top, Y, 3)
+                } else
+                  drawBay(
+                    y,
+                    Y,
+                    variant,
+                    id === 200029866 && variant !== 2 && len > 2.1,
+                  )
               }
             if (near && kind !== 2 && !known && ringIndex === 0) {
               const dX = U - u,
@@ -1020,6 +1058,41 @@ export function architecture(
           local(0, 0x3f5157, W * 0.38, 1.93, 0.17, 1.05, 1.57, 0.035)
           local(0, 0xe2e1d7, W * 0.38, 1.93, 0.2, 0.045, 1.55, 0.025)
         }
+        if (
+          [
+            781894982, 200030398, 200029866, 247443888, 312173776, 353538722,
+          ].includes(id)
+        ) {
+          // School entrances: photo-reviewed canopy, glazing, and entrance frame.
+          const W = Math.min(len * 0.48, 9.2)
+          const portalH = Math.min(3.35, high * 0.48)
+          const entranceColor =
+            id === 200029866
+              ? 0xd4b474
+              : id === 200030398
+                ? 0xd9d7cd
+                : id === 312173776
+                  ? 0xb9775c
+                  : 0xdbd6c6
+          local(0, entranceColor, 0, portalH + 0.18, 0.65, W + 0.6, 0.4, 1.35)
+          local(0, 0x40525d, 0, portalH * 0.5, 0.1, W * 0.85, portalH, 0.14)
+          for (let k = 0; k <= 5; k++)
+            local(
+              0,
+              0xe3e4db,
+              -W * 0.425 + k * W * 0.17,
+              portalH * 0.5,
+              0.2,
+              0.1,
+              portalH,
+              0.12,
+            )
+          local(0, 0xb6b8af, 0, 0.13, 0.62, W + 0.5, 0.25, 1.4)
+          if (id === 200030398) {
+            local(0, 0xd7d5cd, -len * 0.24, 1.85, 0.08, len * 0.43, 3.55, 0.18)
+            local(0, 0x394d58, -len * 0.24, 1.68, 0.22, len * 0.36, 2.18, 0.1)
+          }
+        }
         if (known.feature === 'curtain') {
           for (let k = 1; k < floors; k++)
             local(0, 0x565c60, 0, (k * high) / floors, 0.045, len, 0.12, 0.13)
@@ -1145,11 +1218,94 @@ export function architecture(
         part(0, 0xa47c59, 0, 10.85, side * d * 0.49, w * 0.88, 0.21, 0.23)
       }
       part(0, 0x765741, -w * 0.49, 1.75, 0, 0.12, 3.5, 2.1)
+    } else if (id === 357629488) {
+      // The distinctive timber ridge bell turret and entry canopy visible in the
+      // retrieved chapel reference. Exact cross/roof dimensions are estimates.
+      box(
+        0x5c483b,
+        0,
+        peak + 0.65,
+        0,
+        Math.min(2.2, w * 0.25),
+        1.8,
+        Math.min(2.1, d * 0.4),
+      )
+      part(4, 0x747d81, 0, peak + 1.85, 0, 2.45, 1.5, 2.45)
+      box(0x454947, 0, peak + 2.9, 0, 0.09, 1, 0.09)
+      box(0x454947, 0, peak + 3.03, 0, 0.63, 0.1, 0.1)
+      const n = nearest(x, z)
+      const s = (n.x - x) * co + (n.z - z) * si > 0 ? 1 : -1
+      const l = (s * w) / 2
+      box(0x5c4030, l, 1.28, 0, 0.12, 2.56, 1.65)
+      for (const b of [-1.12, 1.12])
+        box(0xf0eee7, l + s * 1.12, 1.42, b, 0.2, 2.84, 0.2)
+      box(0x788087, l + s * 0.64, 2.94, 0, 1.75, 0.2, 2.8)
+    } else if (id === 460676644) {
+      // Leipalingis bell tower, independent mapped footprint beside the church.
+      part(4, 0x6a747a, 0, peak - 0.15, 0, d * 0.92, 1.15, d * 0.92)
+      box(0x484e50, 0, peak + 1.05, 0, 0.1, 1.55, 0.1)
+      box(0x484e50, 0, peak + 1.3, 0, 0.72, 0.1, 0.1)
+    } else if (id === 311772580) {
+      // Liškiava: large plated dome, lantern and paired smaller front towers.
+      // Height and roof curvature interpreted from exterior photographs.
+      const dia = Math.min(d * 0.76, 11.8)
+      part(6, 0xd7cfb6, 0, high + 1.55, 0, dia, 3.1, dia)
+      part(7, 0x737e88, 0, high + 3.45, 0, dia * 1.06, dia * 0.79, dia * 1.06)
+      part(
+        6,
+        0xd0c8b7,
+        0,
+        high + dia * 0.58 + 3.4,
+        0,
+        dia * 0.19,
+        2.5,
+        dia * 0.19,
+      )
+      part(
+        7,
+        0x5c6468,
+        0,
+        high + dia * 0.58 + 5.0,
+        0,
+        dia * 0.21,
+        1.85,
+        dia * 0.21,
+      )
+      box(0x484b4b, 0, high + dia * 0.58 + 6.3, 0, 0.12, 1.4, 0.12)
+      const front = nearest(x, z)
+      const side = (front.x - x) * co + (front.z - z) * si > 0 ? 1 : -1
+      for (const b of [-d * 0.34, d * 0.34]) {
+        const l = side * w * 0.34
+        part(0, 0xe3d8b8, l, high + 1.6, b, 3.8, 3.2, 3.8)
+        part(6, 0xcac1aa, l, high + 3.75, b, 2.4, 1.2, 2.4)
+        part(7, 0x69757c, l, high + 4.8, b, 2.8, 2.25, 2.8)
+        box(0x494c49, l, high + 6.05, b, 0.1, 1.35, 0.1)
+      }
+    } else if (id === 766152604) {
+      // The central projecting balcony and steep white gable from the parish photo.
+      const nearRoad = nearest(x, z)
+      const side = (nearRoad.z - z) * co - (nearRoad.x - x) * si > 0 ? 1 : -1
+      const dep = side * (d / 2 + 0.5)
+      const bw = Math.min(4.5, w * 0.38)
+      box(0xe4e1d7, 0, high * 0.52, dep, bw, 0.26, 1.65)
+      box(0xf0eee5, 0, high * 0.52 + 1.05, dep + side * 0.68, bw, 0.1, 0.12)
+      for (let k = 0; k <= 9; k++)
+        box(
+          0xd0cfc8,
+          -bw / 2 + (bw * k) / 9,
+          high * 0.52 + 0.56,
+          dep + side * 0.68,
+          0.065,
+          0.97,
+          0.075,
+        )
+      box(0x5b625e, 0, high * 0.72, side * (d / 2 + 0.05), bw * 0.38, 1.5, 0.1)
+      for (const l of [-bw * 0.43, bw * 0.43])
+        box(0xe5e3d8, l, high * 0.25, dep, 0.19, high * 0.5, 0.19)
     } else if (church) {
-      gable(w * 0.84, d * 0.9, high + 0.22, 6.4)
       const front = si < 0 ? 1 : -1
       const l = front * w * 0.385
-      part(6, brick, l, 21, 0, 6.9, 14, 6.9)
+      part(6, 0x9e5139, l, 21, 0, 6.9, 14, 6.9)
       for (let k = 0; k < 8; k++) {
         const ang = (k * Math.PI) / 4
         part(
@@ -1203,9 +1359,10 @@ export function architecture(
         [0, -d * 0.37, 0.59],
       ]) {
         part(6, white, l, high + f * 1.52, b, f * 4, f * 3.5, f * 4)
-        part(6, blue, l, high + f * 1.6, b, f * 4.12, f * 2.7, f * 4.12)
-        part(7, slate, l, high + f * 4, b, 4 * f, 3.9 * f, 4 * f)
-        part(1, slate, l, high + f * 6, b, f * 3.3, f * 3.6, f * 3.3)
+        part(6, 0x6699c5, l, high + f * 1.6, b, f * 4.12, f * 2.7, f * 4.12)
+        part(7, 0x292c32, l, high + f * 4, b, 4.2 * f, 3.5 * f, 4.2 * f)
+        part(7, 0x292c32, l, high + f * 5.55, b, f * 2.5, f * 2.9, f * 2.5)
+        part(1, 0x292c32, l, high + f * 6.6, b, f * 1.65, f * 2.0, f * 1.65)
         box(0xf4cf80, l, high + f * 8, b, 0.12, 2, 0.12)
         box(0xf4cf80, l, high + f * 8.3, b, 1, 0.13, 0.13)
       }
@@ -1476,13 +1633,15 @@ export function architecture(
     g.computeVertexNormals()
     const obj = new T.Mesh(
       g,
-      i === 9
-        ? detailedRoof
-        : i === 8
-          ? detailedFacade
-          : i === 7
-            ? roofMat
-            : facade[i],
+      i === 10
+        ? schoolBayMaterial
+        : i === 9
+          ? detailedRoof
+          : i === 8
+            ? detailedFacade
+            : i === 7
+              ? roofMat
+              : facade[i],
     )
     obj.castShadow = near
     obj.receiveShadow = true

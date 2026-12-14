@@ -5,6 +5,23 @@ import { canvas, texture } from './surface'
 import venues from './venues.json'
 import { observed } from './facadeV3'
 import { S } from './mapConfig'
+import wineDoorURL from './assets/facades/vynoteka-door.webp?inline'
+import wineGlassURL from './assets/facades/vynoteka-glass.webp?inline'
+import norfaWallURL from './assets/facades/norfa-cladding.webp?inline'
+import schoolDoorURL from './assets/facades/atgimimo-entrance.webp?inline'
+// Real, licensed and perspective-rectified architectural crops, only on the
+// identified source building. Keep shared textures alive across chunk unloads.
+const photographedMaterials = [
+  wineDoorURL,
+  wineGlassURL,
+  norfaWallURL,
+  schoolDoorURL,
+].map((url) => {
+  const map = new T.TextureLoader().load(url)
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  return new T.MeshLambertMaterial({ map })
+})
 
 const ink = 0x29313a,
   white = 0xfaf5e9,
@@ -26,6 +43,7 @@ const fronts: Record<number, Edge> = {
   565364008: [-290, 320, -299, 303.5],
   336277172: [-428.5, -982.5, -443.5, -983.5],
   537120850: [-446, -188, -460.5, -195.5],
+  778771512: [152.5, 52, 171, 51],
 }
 function facing(b: House): Edge | undefined {
   if (fronts[b[9]]) return fronts[b[9]].map((x) => x * S) as Edge
@@ -165,7 +183,16 @@ export function storefronts(
   for (const b of rows) {
     const [x, z, , , , levels, , , title, id] = b
     const stores = (venues as Record<string, (string | number)[][]>)[id]
-    const name = title || String(stores?.[0]?.[0] ?? '')
+    const name =
+      title ||
+      String(
+        stores?.[0]?.[0] ??
+          (id === 596966990
+            ? 'Čia Market'
+            : id === 200029866
+              ? 'Atgimimo mokykla'
+              : ''),
+      )
     if (
       !name ||
       name.length > 34 ||
@@ -226,6 +253,23 @@ export function storefronts(
       m.position.set(u + c * l - s * o, H + y, v + s * l + c * o)
       m.rotation.y = angle
       m.userData.board = true
+      group.add(m)
+    }
+    function photoPanel(
+      index: number,
+      W: number,
+      Ht: number,
+      l: number,
+      y: number,
+      o: number,
+    ) {
+      const m = new T.Mesh(
+        new T.PlaneGeometry(W, Ht),
+        photographedMaterials[index],
+      )
+      m.position.set(u + c * l - s * o, H + y, v + s * l + c * o)
+      m.rotation.y = angle
+      m.receiveShadow = true
       group.add(m)
     }
     function label(
@@ -382,7 +426,7 @@ export function storefronts(
       board.textAlign = 'center'
       board.textBaseline = 'middle'
       if (max) {
-        // Individual letters on brick, blue with a contrasting red X.
+        // Individual lettering on the photographed charcoal frontage.
         board.font = 'italic 900 126px Arial'
         board.lineWidth = 7
         board.strokeStyle = '#eeeef0'
@@ -414,7 +458,7 @@ export function storefronts(
         board.fillText('IKI', 0, 95)
         board.restore()
       }
-      // A transparent plane is used for individual letters on the Maxima brick.
+      // A transparent plane is used for individual letters on the Maxima frontage.
       const W = max ? Math.min(21, L * 0.44) : 8.3
       panel(
         board,
@@ -566,6 +610,172 @@ export function storefronts(
           )
       }
       label('THE HOUSE', '#fffdf3', '#29251f', 4.1, 3.99, 1.76, 0.92)
+      continue
+    }
+    if (id === 200029866) {
+      // Historic verified doorway with its actual school lettering and framing.
+      photoPanel(3, Math.min(7.5, len * 0.46), 3.08, 0, 1.58, 0.36)
+      continue
+    }
+    if (id === 596966990) {
+      label(
+        'Čia',
+        '#4b8a52',
+        '#fff4ec',
+        Math.min(3.4, len * 0.5),
+        2.65,
+        0.17,
+        1.6,
+      )
+      continue
+    }
+    if (id === 778771512 || id === 200029992) {
+      const wine = id === 778771512
+      const h = b[13]?.[0] ?? 4.1
+      const entry = Math.min(
+        len - 0.5,
+        wine ? len * 0.91 : Math.min(7.5, len * 0.44),
+      )
+      if (entry < 2) continue
+      const ym = wine ? 1.65 : 2.65
+      piece(wine ? 0x454d4b : 0x303a3e, 0, ym, 0.12, entry, ym * 1.65, 0.21)
+      for (let k = 0; k <= Math.max(3, Math.floor(entry / 1.05)); k++) {
+        const count = Math.max(3, Math.floor(entry / 1.05))
+        piece(
+          0xd3d9d3,
+          -entry / 2 + (k * entry) / count,
+          ym,
+          0.27,
+          0.11,
+          ym * 1.66,
+          0.13,
+        )
+      }
+      piece(0xb8c0bc, 0, ym + 0.45, 0.28, entry, 0.1, 0.11)
+      if (wine) {
+        const doorW = Math.min(3.35, entry * 0.26)
+        photoPanel(0, doorW, 2.77, -entry * 0.5 + doorW * 0.54, 1.52, 0.38)
+        const remaining = entry - doorW - 0.5
+        const n = Math.max(2, Math.round(remaining / 1.3))
+        for (let k = 0; k < n; k++)
+          photoPanel(
+            1,
+            remaining / n - 0.035,
+            2.62,
+            -entry / 2 + doorW + 0.25 + ((k + 0.5) * remaining) / n,
+            1.64,
+            0.38,
+          )
+      } else {
+        const sideW = (len - entry) / 2
+        if (sideW > 0.8)
+          for (const side of [-1, 1]) {
+            photoPanel(
+              2,
+              sideW - 0.08,
+              Math.max(1, h - 0.68),
+              side * (entry / 2 + sideW / 2),
+              h * 0.5,
+              0.34,
+            )
+          }
+      }
+      const board = canvas(1024, 180)
+      board.fillStyle = wine ? '#8f2754' : '#969d9e'
+      board.fillRect(0, 0, 1024, 180)
+      board.textAlign = 'center'
+      board.textBaseline = 'middle'
+      board.font = wine ? 'bold 117px Arial' : 'italic 900 120px Arial'
+      board.fillStyle = wine ? '#fff9f3' : '#14894f'
+      if (wine) board.fillText('VYNOTEKA', 512, 91, 985)
+      else {
+        board.strokeStyle = '#e7e8d9'
+        board.lineWidth = 7
+        board.strokeText('NORFA', 445, 91, 800)
+        board.fillText('NORFA', 445, 91, 800)
+        board.fillStyle = '#be3036'
+        board.beginPath()
+        board.arc(884, 90, 68, 0, Math.PI * 2)
+        board.fill()
+        board.fillStyle = '#fff'
+        board.font = 'bold 83px Arial'
+        board.fillText('XL', 884, 91)
+      }
+      panel(
+        board,
+        wine ? entry : Math.min(10, entry + 3),
+        wine ? 0.76 : 1.75,
+        0,
+        wine ? Math.min(h - 0.55, 3.35) : Math.min(h - 1.0, 5.9),
+        0.55,
+      )
+      if (!wine) {
+        // Photo-observed recessed entrance with raised landing, stairs,
+        // central paved access ramp and pale metal handrails.
+        const rw = Math.min(2.8, entry * 0.47)
+        const rampLength = 4.7
+        const rise = 0.85
+        const pitch = Math.atan2(rise, rampLength)
+        piece(0x858980, 0, 0.76, 0.64, entry, 0.22, 1.3)
+        piece(
+          0x9c9b92,
+          0,
+          rise / 2,
+          1.25 + rampLength / 2,
+          rw,
+          0.2,
+          Math.hypot(rampLength, rise),
+          0,
+          pitch,
+        )
+        for (let k = 0; k < 5; k++)
+          piece(
+            0x8c8d86,
+            entry * 0.29,
+            0.1 + k * 0.17,
+            1.5 + (4 - k) * 0.28,
+            Math.max(1.35, entry * 0.3),
+            0.22,
+            0.55,
+          )
+        for (const q of [-1, 1]) {
+          for (let k = 0; k <= 4; k++) {
+            const f = k / 4
+            piece(
+              0xe4e5e0,
+              q * (rw / 2 + 0.03),
+              rise * (1 - f) + 0.53,
+              1.25 + rampLength * f,
+              0.065,
+              1.06,
+              0.065,
+            )
+          }
+          piece(
+            0xdfe2dd,
+            q * (rw / 2 + 0.03),
+            rise / 2 + 1.05,
+            1.25 + rampLength / 2,
+            0.08,
+            0.08,
+            Math.hypot(rampLength, rise),
+            0,
+            pitch,
+          )
+          piece(
+            0xdfe2dd,
+            q * (rw / 2 + 0.03),
+            rise / 2 + 0.48,
+            1.25 + rampLength / 2,
+            0.045,
+            0.045,
+            Math.hypot(rampLength, rise),
+            0,
+            pitch,
+          )
+        }
+        piece(0x819898, 0, 4.6, 0.73, entry + 0.52, 0.16, 1.55)
+      }
       continue
     }
     if (id === 537120850) {

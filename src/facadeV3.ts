@@ -17,6 +17,179 @@ export type Profile = {
 // Profiles reflect visually reviewed exterior photographs, with heights from the
 // map where usable. They are reconstructions, not scans of the original facade.
 export const observed: Record<number, Profile> = {
+  // V6 Digital Twin: individually inspected exterior references.
+  // Source links, evidence levels and identity correction in research/v6.
+  778771512: {
+    style: 5,
+    color: 0xe2dfd5,
+    roof: 0x66686b,
+    shape: 'flat',
+    floors: 1,
+    bay: 2.85,
+  },
+  200029992: {
+    style: 6,
+    color: 0x969da0,
+    roof: 0x646b71,
+    shape: 'flat',
+    bay: 3.6,
+  },
+  336992740: {
+    style: 13,
+    color: 0x9e5139,
+    roof: 0xb15a36,
+    shape: 'gabled',
+    floors: 1,
+    eave: 13,
+    peak: 19.4,
+    bay: 5.2,
+  },
+  76210482: {
+    style: 11,
+    color: 0x6699c5,
+    roof: 0x292c32,
+    shape: 'gabled',
+    floors: 1,
+    eave: 7.2,
+    peak: 11.6,
+    bay: 3.0,
+  },
+  537120850: {
+    style: 9,
+    color: 0xe8ddbd,
+    roof: 0x6c6860,
+    shape: 'hipped',
+    floors: 2,
+    eave: 7.5,
+    peak: 10.1,
+    bay: 3.25,
+  },
+  336277172: {
+    style: 4,
+    color: 0x81949e,
+    roof: 0x536673,
+    shape: 'flat',
+    floors: 4,
+    eave: 14.48,
+    peak: 14.48,
+    bay: 2.6,
+    feature: 'curtain',
+  },
+  311772580: {
+    style: 13,
+    color: 0xe3d8b8,
+    roof: 0x6c757d,
+    shape: 'flat',
+    floors: 2,
+    eave: 12.5,
+    peak: 12.5,
+    bay: 4.5,
+    feature: 'pediment',
+  },
+  460138014: {
+    style: 9,
+    color: 0xe9dfc8,
+    roof: 0x494a4a,
+    shape: 'hipped',
+    floors: 2,
+    bay: 3.35,
+    feature: 'columns',
+  },
+  766152604: {
+    style: 9,
+    color: 0xe5e5dd,
+    roof: 0x494e55,
+    shape: 'gabled',
+    floors: 2,
+    bay: 3.1,
+    feature: 'pediment',
+  },
+  // Additional reviewed Commons references, matched to an identified footprint.
+  781894982: {
+    style: 3,
+    color: 0xe4e5e0,
+    roof: 0x75786c,
+    shape: 'hipped',
+    floors: 2,
+    bay: 2.45,
+  },
+  596966990: {
+    style: 2,
+    color: 0x8e5148,
+    roof: 0x69504b,
+    shape: 'hipped',
+    floors: 1,
+    bay: 3.2,
+  },
+  353538734: {
+    style: 13,
+    color: 0xe8e5da,
+    roof: 0x70797f,
+    shape: 'gabled',
+    floors: 1,
+    eave: 10.1,
+    peak: 15.21,
+    bay: 5.9,
+    feature: 'pediment',
+  },
+  460676644: {
+    style: 13,
+    color: 0xe5e2d9,
+    roof: 0x636e75,
+    shape: 'hipped',
+    floors: 2,
+    eave: 9.1,
+    peak: 11.59,
+    bay: 3.5,
+  },
+  200030398: {
+    style: 2,
+    color: 0xa4553e,
+    roof: 0x686b6b,
+    shape: 'flat',
+    floors: 3,
+    bay: 3.15,
+  },
+  200029866: {
+    style: 3,
+    color: 0xe2c472,
+    roof: 0x71777a,
+    shape: 'flat',
+    floors: 2,
+    bay: 2.7,
+  },
+  247443888: {
+    style: 3,
+    color: 0xc3c7c5,
+    roof: 0x707779,
+    shape: 'flat',
+    floors: 3,
+    bay: 3.15,
+  },
+  357629488: {
+    style: 13,
+    color: 0xece9e3,
+    roof: 0x747f85,
+    shape: 'gabled',
+    floors: 1,
+    bay: 3.0,
+  },
+  312173776: {
+    style: 2,
+    color: 0xac624a,
+    roof: 0x686d70,
+    shape: 'flat',
+    floors: 2,
+    bay: 2.8,
+  },
+  353538722: {
+    style: 3,
+    color: 0xdec89e,
+    roof: 0x696e70,
+    shape: 'flat',
+    floors: 3,
+    bay: 2.9,
+  },
   // 2024 restored Markiewicz villa, KPD/Pilotas exterior: dark grey-blue
   // timber, white mullions, hipped standing-seam roof, carved open veranda.
   625974974: {
@@ -73,8 +246,8 @@ export const observed: Record<number, Profile> = {
 
   // August 2026 street-level visual inspection; original geometry is retained.
   244061888: {
-    style: 2,
-    color: 0x806454,
+    style: 6,
+    color: 0x545b60,
     roof: 0x777e84,
     shape: 'flat',
     floors: 1,
@@ -291,7 +464,7 @@ export function buildingProfile(b: House): Profile {
   if (observed[b[9]]) return observed[b[9]]
   const meta = b[13],
     n = hash(b[9]),
-    use = meta?.[6] ?? '',
+    use = meta?.[6] || meta?.[5] || b[15]?.building || '',
     mat = meta?.[7] ?? ''
   let style = 0,
     c = colors[n % colors.length]
@@ -310,7 +483,11 @@ export function buildingProfile(b: House): Profile {
   } else if (/retail|commercial|supermarket|transportation/.test(use)) {
     style = 5
     c = 0xc3c3bb
-  } else if (use === 'apartments' || b[5] >= 4) {
+  } else if (
+    use === 'apartments' ||
+    (b[5] >= 3 && /residential|yes|house/.test(use)) ||
+    b[5] >= 4
+  ) {
     style = 7
     c = [0xd1c2a8, 0xb9b5ad, 0xc7c2b5, 0xe4ddca][n % 4]
   } else if (/school|kindergarten|hospital/.test(use)) style = 3

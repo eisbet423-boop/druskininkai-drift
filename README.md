@@ -1,10 +1,22 @@
-# Druskininkai Drift V5 — release candidate
+# Druskininkai Drift V6 — Digital Twin release candidate
 
 Naršyklinis 3D vairavimo žaidimas su galiniais ratais varomu kupė ir 15 km spindulio žemėlapiu. Startuosi M. K. Čiurlionio gatvėje prie „Aido“. Nuvilk vaizdą į šoną, kad apžiūrėtum pastatus. Automobiliui pajudėjus kamera vėl seka važiavimo kryptį.
 
+
+## V6 — skaitmeninio miesto integracija (2026-12-14)
+
+- **Tikra geometrija:** 18 920 esamų OSM / GRPK pastatų kontūrų, suderintų su paketu. 18 916 kontūrų eilučių susietos su nauju katalogu. 6 632 kontūrų įrašai gavo vienareikšmį registruotą aukštų skaičių; 1 418 pataisyti, 454 anksčiau įvertinti aukščiai perskaičiuoti, o LiDAR aukščiai nepakeisti. 708 nesusieti RC taškai neturi patvirtinto kontūro, todėl jų vietoje nekurti fiktyvūs pastatai.
+- **Keliai:** 23 nauji OSM keliai ir 2 aiškūs GRPK ruožai (~1,518 km), neperdengiami su esamu kelių ir takų tinklu. Išsaugoti 13 šviesoforų, 30 tilto denių, AI eismas, 197 perėjos bei ženklai. Istoriniai 2017 m. vaizdai naudojami kaip nuorodos, ne kaip dabartinio ženklinimo įrodymas.
+- **Reljefas:** visas 15 km regionas remiasi 20 m apskaičiuotu DTM (1 766 365 galiojančių langelių), pereinant į SRTM už patikimų ribų. Tikrinimo MAE ~1,16 m kontroliniuose taškuose. DEM pirminė skiriamoji geba apie 30 m; tai nėra geodezinė nuotrauka.
+- **Ortofoto žaidime:** 290 1,536 × 1,536 km blokų (25 centro 1,5 m/px ir 265 regiono 4 m/px), su aiškiai skaidriomis nepadengtomis vietomis. Naudojami licencijuoto ORT10LT 2024–2026 mozaikos duomenys. Virš jų piešiami kelių, šaligatvių, vandens, pastatų ir aikštelių sluoksniai. Už Lietuvoje padengtos zonos naudojama procedūrinė danga. Atmintyje laikomi daugiausia 8 dekoduoti ortofoto blokai; vietinės tekstūros atlaisvinamos su chunk'u.
+- **Fasadai:** 29 įvesties foto profiliai peržiūrėti + 10 papildomų identifikuotų istorinių eksterjerų. Pataisyta Maxima / IKI katalogo tapatybė (Maxima XX nr. 99, IKI nr. 107); V6 naujos nuotraukų rekonstrukcijos apima Vynoteką, Norfa XL, Liškiavos bažnyčią, Leipalingio dvarą ir bažnyčią, varpinę, Švendubrės koplyčią, Ratnyčios parapijos namus bei septynis mokyklų / prekybos pastatus. Fasadų medžiagų atlasas ir tikros kontūrų formos, atskiri stogai, langai, portalai bei individualios iškabos. Penki originalių licencijuotų Wikimedia nuotraukų perspektyviškai ištiesinti elementai panaudoti Vynotekos, Norfa XL ir Atgimimo mokyklos fasaduose ([autorystė](src/assets/facades/LICENSES.md)). Kiti fasadai tebėra pagal OSM žymas ir aukštų duomenis procedūriškai interpretuoti; tai nėra visų fasadų fotogrametrinis 1:1 skenas.
+- **Atkūrimo atsekamumas:** [pastatų katalogas](research/v6/building-integration.csv.gz), [pagrindinės foto pastabos](research/v6/facade_observations.csv), [papildomi eksterjerai](research/v6/extra-facade-observations.csv), [keliai](research/v6/added-roads.csv), [aukščio profiliai](research/v6/ROAD_PROFILES_summary.csv.gz), [licencijos](research/v6/LICENSES.md). Žemėlapio generatorius: `PYTHONPATH=<GIS dependencies> python scripts/upgrade_v6.py /path/to/digital-twin/output` (pradžiai atkurti V5 public/zone*.bin; V6 atsisako pakartotinai modifikuoti savo duomenis).
+
+**Greitas paleidimas:** parsisiųsk savarankišką V6 HTML ir atidaryk Chrome, Edge arba Firefox naršyklėje; serverio nereikia. V6 vieno failo versija ~23 MB. Low rekomenduojamas silpnesniems kompiuteriams ir mobiliesiems. Žr. [V6 testus](research/validation-v6.md).
+
 ## Kur pradėti
 
-Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 41 pasirinkimas. Siūlomas trumpas maršrutas nuo „Aido“ veda M. K. Čiurlionio gatve vakarų kryptimi pro „The House“ ir bažnyčią iki Druskonio. Norėdamas išbandyti slydimą pasirink A4 žiedą.
+Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 49 pasirinkimai (8 V6 orientyrų peržiūros vietos). Siūlomas trumpas maršrutas nuo „Aido“ veda M. K. Čiurlionio gatve vakarų kryptimi pro „The House“ ir bažnyčią iki Druskonio. Norėdamas išbandyti slydimą pasirink A4 žiedą.
 
 | Vieta | Ką verta apžiūrėti |
 | --- | --- |
@@ -37,7 +49,7 @@ Aukščiai daugiausia paremti GRPK ir LiDAR statistika, o OSM height/levels bei 
 ## V4 – miesto gatvių ir želdinių tikslinimas
 
 - 12 447 chunk kelių atkarpų susietos su 4 058 OSM kelio linijomis; 1 524 atkarpose išsaugotas greičio limitas, 693 – juostų skaičius, 138 – šaligatvių atributai. Fiziniai kelio pločiai ir važiavimo logika išsaugoti.
-- 9 oficialaus ORT10LT klodai (36 km², 0,5 m eksporto pikselis) panaudoti vietinei paviršiaus analizei. Išvestiniai duomenys: 4 352 stogų RGB įverčiai, 10 760 galimų medžių lajų centrų, 274 3 m paviršiaus klasių chunk'ai. Originalios ortofoto nuotraukos nepakuojamos; vieši duomenys pagal CC BY 4.0, © NŽT / SSVA.
+- 9 oficialaus ORT10LT klodai (36 km², 0,5 m eksporto pikselis) panaudoti vietinei paviršiaus analizei. Išvestiniai duomenys: 4 352 stogų RGB įverčiai, 10 760 galimų medžių lajų centrų, 274 3 m paviršiaus klasių chunk'ai. V5 originalios ortofoto nuotraukos nebuvo pakuojamos; V6 prideda optimizuotą vaizdo dangą. Vieši duomenys pagal CC BY 4.0, © NŽT / SSVA.
 - 134 pagal tikras kelių sankryžas išvestos gatvių pavadinimų lentelės; 153 Give Way, 24 Stop, 13 šviesoforų taškų iš OSM; papildomi dviračių stovai, šiukšliadėžės, fontanai, stulpai, informacinės vietos, medžių eilės, gyvatvorės. Mapped points are retained even where a physical model is not yet possible. V4 ženklai buvo tik vizualūs; V5 pridėtas eismas.
 - 73 OSM pavadinimų įrašai fasadų kataloge (21 papildymas nuo V3). M. K. Čiurlionio g. 71, 99 ir prekybos centras 107 tikrinti 2026 m. rugpjūčio Google Street View panoramomis (tik vizualinė peržiūra). Atkurti dekoratyvūs tiltelio turėklai, Maxima XX plytų fasadas, IKI tamsaus fasado juosta, iškabos, papildoma parkavimo aikštelė, gatvės detalės; Ratnyčios bažnyčia, Eglė+, ligoninė, Lidl gavo atskirus profilius. 4 naujos greito perkėlimo vietos.
 - Šaltinių ir pastabų sąrašas: [research/validation-v4.md](research/validation-v4.md). Tyrimų katalogai: [street inventory](research/street-inventory-v4.csv), [stogų spalvos](research/roof-colors-v4.csv.gz). Atkurti duomenis po V3 generavimo nuosekliai: `python scripts/street_inventory.py ../data/lt.pbf ../data/by.pbf`, `python scripts/ortho_fetch.py ../data/ortho-v4`, `python scripts/ortho_enrich.py ../data/ortho-v4`, `python scripts/ground_inventory.py ../data/ortho-v4`. Nevykdyti dviejų zone generatorių lygiagrečiai.
@@ -95,7 +107,7 @@ npm run build
 npm run preview
 ```
 
-Statiniam talpinimui nukopijuok visą `dist/` turinį. Vienam savarankiškam failui paleisk `npm run offline` ir pasiimk `dist/Druskininkai-Drift.html`. Kiekvienas naujas surinkimas išvalo ankstesnį dist katalogą. Dėl įterpto Rapier WASM Vite įspėja apie didesnį nei 500 kB JS paketą. Visas savarankiškas HTML užima apie 7,6 MB.
+Statiniam talpinimui nukopijuok visą `dist/` turinį. Vienam savarankiškam failui paleisk `npm run offline` ir pasiimk `dist/Druskininkai-Drift.html`. Kiekvienas naujas surinkimas išvalo ankstesnį dist katalogą. Dėl įterpto Rapier WASM Vite įspėja apie didesnį nei 500 kB JS paketą. V6 savarankiškas HTML užima apie 23 MB (V5 buvo apie 7,6 MB).
 
 ## Valdymas
 

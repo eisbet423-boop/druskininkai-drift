@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8" /><title>V5 regression</title>
+<!doctype html><meta charset="utf-8" /><title>V6 regression</title>
 <pre></pre>
 <script type="module">
   import {
@@ -11,8 +11,11 @@
     places,
     nearest,
     forestStand,
+    orthoAtlases,
     D,
   } from './src/map'
+  import { floorTile } from './src/surface'
+  import { observed } from './src/facadeV3'
   import { initSignals, signals, phase } from './src/signals'
   import { Traffic } from './src/traffic'
   import { Drive, step } from './src/drive'
@@ -23,6 +26,18 @@
   try {
     await Promise.all([loadMap(), R.init()])
     initSignals()
+    if(Object.keys(orthoAtlases).length!==290)throw Error('Missing ortho atlas cells')
+    const tile=floorTile(tiles['-1,-1'],-D,-D,384)
+    for(let i=0;i<50&&!tile.ground.userData.orthoApplied;i++)
+      await new Promise(resolve=>setTimeout(resolve,30))
+    if(!tile.ground.userData.orthoApplied)throw Error('Ortho image did not composite')
+    tile.cancelOrtho()
+    tile.ground.geometry.dispose()
+    tile.ground.material.map.dispose()
+    tile.ground.material.dispose()
+    if(![778771512,200029992,311772580,200029866,357629488,353538734].every(id=>observed[id]))throw Error('V6 observed facade profile missing')
+    log('V6 ortho atlases',Object.keys(orthoAtlases).length,'image composited; landmark profiles verified')
+
     let buildings = 0,
       added = 0,
       address = 0,

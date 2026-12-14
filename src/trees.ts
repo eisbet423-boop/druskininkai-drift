@@ -6,7 +6,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 const blade = new T.PlaneGeometry(1, 1)
 export const treeMesh = mergeGeometries([
   blade,
-  blade.clone().rotateY(Math.PI / 2),
+  blade.clone().rotateY(Math.PI / 3),
+  blade.clone().rotateY((2 * Math.PI) / 3),
 ])
 function profile(pine: boolean) {
   const c = canvas(512, 768)
@@ -29,11 +30,11 @@ function profile(pine: boolean) {
         dist = Math.sqrt(rand()) * r
       const u = x + Math.sin(a) * dist,
         v = y + Math.cos(a) * dist * 0.8
-      const lum = Math.max(9, light + rand() * 21 - (v - y) * 0.3)
+      const lum = Math.max(13, light + rand() * 26 - (v - y) * 0.3)
       c.fillStyle =
         'hsl(' +
         (pine ? 92 + rand() * 30 : 83 + rand() * 30) +
-        ' 39% ' +
+        ' 34% ' +
         lum +
         '%)'
       c.beginPath()
@@ -80,8 +81,8 @@ function profile(pine: boolean) {
     for (let k = 0; k < 270; k++) {
       const a = rand() * 6.28,
         r = Math.sqrt(rand()),
-        x = 256 + Math.cos(a) * 199 * r,
-        y = 304 + Math.sin(a) * 240 * r
+        x = 256 + Math.cos(a) * (180 + 37 * Math.sin(5 * a)) * r,
+        y = 326 + Math.sin(a) * (205 + 26 * Math.cos(3 * a)) * r
       foliage(
         x,
         y,

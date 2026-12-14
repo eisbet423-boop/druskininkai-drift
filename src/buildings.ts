@@ -325,7 +325,9 @@ export function architecture(
                   variant =
                     f === 0 && k === Math.floor(count / 2) && r % 3 === 0
                       ? 2
-                      : len < 2.1 || (profile.style === 6 && r % 5 !== 0)
+                      : len < 2.1 ||
+                          [244061888, 200030124].includes(id) ||
+                          (profile.style === 6 && r % 5 !== 0)
                         ? 3
                         : r % 3 === 0
                           ? 1
@@ -476,7 +478,11 @@ export function architecture(
         put(0, 0xaca396, U, e + 0.1, V, len + 0.22, 0.27, 0.68, rot)
         const stride = len / Math.max(1, Math.round(len / 3.1))
         if (id % 3 === 0 || floors > 5 || profile.feature === 'balconies') {
-          for (let l = stride * 1.5; l < len - stride * 0.33; l += stride * 3) {
+          for (
+            let l = id === 723355796 ? stride * 0.5 : stride * 1.5;
+            l < len - stride * 0.33;
+            l += stride * (id === 723355796 ? 1 : 3)
+          ) {
             const X = ring[j - 2] + (dx * l) / len,
               Z = ring[j - 1] + (dz * l) / len
             for (let k = 1; k < floors; k++) {
@@ -494,7 +500,11 @@ export function architecture(
               )
               put(
                 0,
-                id % 2 === 0 ? 0xc0b29e : 0x9a8572,
+                id === 723355796
+                  ? 0xa2bec6
+                  : id % 2 === 0
+                    ? 0xc0b29e
+                    : 0x9a8572,
                 X + 0.94 * normX,
                 Y + 0.49,
                 Z + 0.94 * normZ,
@@ -856,7 +866,62 @@ export function architecture(
       }
       put(6, 0x4c5352, px, H + ht + 1.05, pz, R * 2.12, 0.35, R * 2.12)
     }
-    if (church) {
+    if (id === 216192282) {
+      // Distinct Ratnyčia parish church (not a clone of the central church):
+      // two small tower volumes on the square west end, metal-clad octagonal spires.
+      const l = -w * 0.385,
+        bw = Math.min(5.1, d * 0.39)
+      for (const side of [-1, 1]) {
+        const b = side * (d * 0.5 - bw * 0.5)
+        part(0, 0xbca87c, l, 12.6, b, bw, 11.8, bw)
+        for (const shift of [-1, 1]) {
+          part(
+            0,
+            0xa87554,
+            l - bw * 0.47,
+            12.6,
+            b + shift * bw * 0.46,
+            0.2,
+            11.8,
+            0.22,
+          )
+          part(
+            0,
+            0xa87554,
+            l + bw * 0.47,
+            12.6,
+            b + shift * bw * 0.46,
+            0.2,
+            11.8,
+            0.22,
+          )
+        }
+        part(0, 0xa47c59, l, 18.42, b, bw + 0.28, 0.24, bw + 0.28)
+        part(4, 0x657785, l, 22.94, b, bw * 1.03, 9.3, bw * 1.03, Math.PI / 4)
+        part(0, 0x3d4748, l, 27.75, b, 0.1, 1.05, 0.1)
+        part(0, 0x3d4748, l, 27.94, b, 0.7, 0.08, 0.08)
+        for (const q of [-1, 1]) {
+          part(
+            0,
+            0x454e50,
+            l + q * (bw * 0.5 + 0.035),
+            14.9,
+            b,
+            1.0,
+            3.8,
+            0.09,
+            Math.PI / 2,
+          )
+          part(0, 0x454e50, l, 14.9, b + q * (bw * 0.5 + 0.035), 1.0, 3.8, 0.09)
+        }
+      }
+      for (const side of [-1, 1]) {
+        for (let l = -w * 0.38; l < w * 0.47; l += 5.2)
+          part(0, 0xa47c59, l, 5.55, side * (d * 0.48), 0.24, 11.1, 0.38)
+        part(0, 0xa47c59, 0, 10.85, side * d * 0.49, w * 0.88, 0.21, 0.23)
+      }
+      part(0, 0x765741, -w * 0.49, 1.75, 0, 0.12, 3.5, 2.1)
+    } else if (church) {
       gable(w * 0.84, d * 0.9, high + 0.22, 6.4)
       const front = si < 0 ? 1 : -1
       const l = front * w * 0.385

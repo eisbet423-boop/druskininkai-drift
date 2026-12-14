@@ -1,0 +1,22 @@
+# V4 sources and validation
+
+## Geospatial sources
+- [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL: local Lithuania and Belarus PBF extracts. Original OSM IDs retained for road records; mapped street furniture catalog contains node IDs and tags. OpenStreetMap MCP lookup verified OSM ways 36266418 (bridge, asphalt, sidewalk both), 108096141 (Ratnyčia church) and 122030944 (M. K. Čiurlionio g. 99). Broad nearby query timed out; bulk extraction used the local source files. ThreeJS Resources performance guide search and Context7 Three.js documentation were consulted.
+- [ORT10LT open data](https://data.gov.lt/datasets/2564/?resource_version=1276), CC BY 4.0, NŽT. [ArcGIS map service](https://www.geoportal.lt/arcgis/rest/services/NZT/ORT10LT_2024_2026/MapServer), © NŽT / SSVA. 9 tiles at 0.5 m export spacing, 36 km², native LKS-94, 2024–2026 collection. Roof colors and greenery candidate positions are estimated from pixels using scripts, surface classes sampled at 3 m. These are new derived map data, not the original aerial rasters. Shadows, seasonal change and canopy overhang can cause mistakes; heights/species of candidate trees are not measured. 
+- [Druskininkų savivaldybės želdinių planšetės](https://druskininkusavivaldybe.lt/veiklos-sritys/zeldiniu-ir-zeldynu-apsauga-1/zeldynu-ir-zeldiniu-plansetu-zemelapiai) and [2012 inventory report](https://druskininkusavivaldybe.lt/uploads/documents/files/Veiklos%20sritys/Aplinkosauga/file6331.pdf) located. Historical plan sheets not imported as a current tree survey. Existing forest polygons are retained where appropriate.
+
+## Individual visual review
+| Object | Link | Observed or documented characteristics | Implemented |
+|---|---|---|---|
+| M. K. Čiurlionio g. 71, Ratnyčėlė | [Street View Aug 2026](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=54.01490,23.97995) | mature deciduous trees, decorated railings, paved paths, curbs, drainage, continuous line at bridge | canopy candidates, railing, road details, surfaces |
+| Maxima XX, 99 | [Street View Aug 2026](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=54.01261,23.98812) | brown brick, individual blue/red letters, double red X panels, dark entry and paved car park | original brick atlas, modelled glazing, signs |
+| IKI, 107 | [Street View Aug 2026](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=54.01177,23.9906) | dark cladding, yellow-beige band, light front entrance and green lettering, cars along paved forecourt | separate mesh features, IKI sign, digitised forecourt |
+| Ratnyčios church | [municipal event portal photo](https://renginiai.druskininkai.lt/vieta/78/druskininku-ratnycios-sv-apastalo-baltramiejaus-baznycia) | pale brick with rust trim, Gothic windows, two metal spires | measured building body, interpreted twin towers and ornaments |
+| Eglė+ | [public exterior photograph](https://litva.lt/druskininkai/egle-comfort/) | cream exterior, repeated glass balconies, pine surroundings | bay and balcony profile. Photo predates possible more recent renovations. |
+| Hospital | [2023 annual report, cover photo](https://druskligonine.lt/wp-content/uploads/2024/09/2023-m.-ligonines-veiklos-ataskaita.pdf) | light multi-storey façade and red brick wing, entrance canopy | distinct base profile (wing detailing and heights still need survey) |
+| Lidl | [store operator description](https://imone.lidl.lt/pranesimai-ziniasklaidai/pranesimai-ziniasklaidai/2021/druskininkuose-duris-atvere-pirmoji-lidl-parduotuve) | fibre cement and HPL panels, landscaping, parking | retail profile, mapped sign and parking |
+
+No Google or third-party image is used as a game texture. Signs reproduce names and broad appearance through original drawings, without implying endorsement. Not all physical positions of signs, benches and lamps are independently photo-confirmed. Street name signs generated from named connected roads; stop and yield signs located beside OSM control points; signals decorative only. Real road attributes remain available in the map. Generic mapped art, gates and information points are catalogued but not all faithfully modeled; no invented named monuments.
+
+## Performance
+Five-class surface data baked into the existing per-chunk ground texture (no extra per-frame geographic queries). Shared instanced mesh shapes for trees, signals, grates, furniture and building ornamentation; sign textures capped per tile and disposed during unload. Original V3 physics/camera/input code untouched. Low/Medium/High remain available.

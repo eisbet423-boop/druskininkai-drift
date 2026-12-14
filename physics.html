@@ -38,11 +38,22 @@
         }
       }
     }
+    let roadMeta=0,roofRGB=0,canopies=0,surfaceFields=0,streetNames=0,traffic=0
+    for(const t of Object.values(tiles)){
+      roadMeta+=t[0].filter(r=>r[5]?.id).length
+      roofRGB+=t[1].filter(b=>b[14]&&/^#[a-f0-9]{6}$/.test(b[14][0])).length
+      canopies+=t[7].filter(p=>p[0]==='canopy').length
+      streetNames+=t[7].filter(p=>p[0]==='v4_street').length
+      traffic+=t[7].filter(p=>['v4_signal','v4_stop_sign','v4_yield'].includes(p[0])).length
+      if(t[8]){if(t[8].length!==128*128||/[^0-4]/.test(t[8]))throw Error('Invalid surface-class field');surfaceFields++}
+    }
+    if(roadMeta<12000||roofRGB<4000||canopies<10000||surfaceFields<250||streetNames<120||traffic<180)throw Error('V4 layers missing')
+    log('V4 layers',roadMeta,roofRGB,canopies,surfaceFields,streetNames,traffic)
     for (const id of [
       565363908, 527640966, 336277172, 537120852, 537120850, 336992740,
       565364008, 76210482, 349075658, 565363918, 528596590, 200030388, 76210468,
       76210470, 200029970, 337027226, 493359352, 337359986, 646066540,
-      200029840, 337360002,
+      200029840, 337360002, 244061888, 200030124, 216192282, 723355796, 200030024, 244051320,
     ]) {
       if (!ids.has(id)) throw Error('Missing landmark ' + id)
     }

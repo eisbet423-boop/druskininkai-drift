@@ -16,6 +16,63 @@ export type Profile = {
 // Profiles reflect visually reviewed exterior photographs, with heights from the
 // map where usable. They are reconstructions, not scans of the original facade.
 export const observed: Record<number, Profile> = {
+  // Public photo reviewed: Ratnyčia has pale buff brick, rust-red trim, twin metal spires.
+  216192282: {
+    style: 13,
+    color: 0xbba67c,
+    roof: 0x697b86,
+    shape: 'gabled',
+    floors: 1,
+    eave: 11.02,
+    peak: 16.6,
+    bay: 3.75,
+  },
+  // Eglė+ older public exterior photo: pale cream and full rows of glass balconies.
+  723355796: {
+    style: 8,
+    color: 0xe9e5ca,
+    roof: 0x737d85,
+    shape: 'flat',
+    floors: 5,
+    bay: 3.15,
+    feature: 'balconies',
+  },
+  // Hospital 2023 annual report exterior photo; the exact sub-wing heights are unverified.
+  200030024: {
+    style: 3,
+    color: 0xdddad1,
+    roof: 0x727d86,
+    shape: 'flat',
+    floors: 2,
+    bay: 3.4,
+  },
+  // Retailer exterior description specifies fibre cement/HPL panels.
+  244051320: {
+    style: 5,
+    color: 0xa2a7a4,
+    roof: 0x71777a,
+    shape: 'flat',
+    floors: 1,
+    bay: 3.6,
+  },
+
+  // August 2026 street-level visual inspection; original geometry is retained.
+  244061888: {
+    style: 2,
+    color: 0x806454,
+    roof: 0x777e84,
+    shape: 'flat',
+    floors: 1,
+    bay: 3.2,
+  },
+  200030124: {
+    style: 6,
+    color: 0x37484e,
+    roof: 0x777e85,
+    shape: 'flat',
+    floors: 1,
+    bay: 3.8,
+  },
   565363918: {
     style: 15,
     color: 0x697887,
@@ -255,7 +312,7 @@ export function buildingProfile(b: House): Profile {
   return {
     style,
     color: color(b[10], c),
-    roof: color(b[11], roofColors[n % roofColors.length]),
+    roof: color(b[11] || b[14]?.[0] || '', roofColors[n % roofColors.length]),
     bay: style === 6 ? 4.6 : style === 11 ? 2.9 : 3.15,
   }
 }

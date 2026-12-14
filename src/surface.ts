@@ -43,6 +43,27 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
   ctx.translate(-x, -z)
   ctx.fillStyle = '#8c9f61'
   ctx.fillRect(x, z, D, D)
+  // ORT10LT is reduced to five surface classes at 3 m intervals. No photo pixels
+  // or satellite textures are shipped. Mapped polygons and roads take precedence.
+  if (t[8] && t[8].length === 128 * 128) {
+    const c = canvas(128),
+      pixels = c.createImageData(128, 128)
+    const palette = [
+      [140, 159, 97],
+      [152, 165, 101],
+      [106, 132, 81],
+      [133, 133, 130],
+      [170, 160, 139],
+    ]
+    for (let i = 0; i < t[8].length; i++)
+      pixels.data.set(
+        [...(palette[t[8].charCodeAt(i) - 48] ?? palette[0]), 255],
+        i * 4,
+      )
+    c.putImageData(pixels, 0, 0)
+    ctx.imageSmoothingEnabled = true
+    ctx.drawImage(c.canvas, x, z, D, D)
+  }
   areas(ctx, t[2], '#637e4c')
   areas(ctx, t[5], '#82a253')
   for (const [type, , p] of t[6]) {
@@ -83,21 +104,63 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
   for (let pass = 0; pass < 2; pass++)
     for (const r of roads) {
       const major = r[0] >= 2,
-        gravel = r[1] & 2
+        gravel = r[1] & 2,
+        surface = r[5]?.surface,
+        stones =
+          surface === 'paving_stones' ||
+          surface === 'sett' ||
+          surface === 'cobblestone',
+        walk = r[5]?.sidewalk
       ctx.strokeStyle = pass
         ? gravel
           ? '#b19977'
-          : '#67696d'
+          : stones
+            ? '#96938a'
+            : surface === 'concrete'
+              ? '#91918d'
+              : '#67696d'
         : major
           ? '#c5bfaf'
           : '#a3a181'
       ctx.lineWidth =
         width(r) +
-        (pass ? 0 : r[1] & 4 ? 4.6 : major ? (r[2] ? 2.45 : 0.85) : 0.6)
+        (pass
+          ? 0
+          : walk === 'no' || walk === 'separate'
+            ? 0.6
+            : r[1] & 4
+              ? walk === 'left' || walk === 'right'
+                ? 2.5
+                : 4.6
+              : major
+                ? r[2]
+                  ? 2.45
+                  : 0.85
+                : 0.6)
       ctx.beginPath()
       path(ctx, r[3])
       ctx.stroke()
     }
+  for (const r of roads) {
+    const walk = r[5]?.sidewalk
+    if (walk !== 'left' && walk !== 'right') continue
+    const p = r[3],
+      side = (walk === 'left' ? -1 : 1) * Number(r[5]?.direction ?? 1)
+    ctx.strokeStyle = '#c1baab'
+    ctx.lineWidth = 1.75
+    ctx.beginPath()
+    for (let i = 2; i < p.length; i += 2) {
+      const U = p[i - 2],
+        V = p[i - 1],
+        du = p[i] - U,
+        dv = p[i + 1] - V,
+        len = Math.hypot(du, dv) || 1
+      const o = side * (width(r) / 2 + 0.9)
+      ctx.moveTo(U + (dv / len) * o, V - (du / len) * o)
+      ctx.lineTo(p[i] + (dv / len) * o, p[i + 1] - (du / len) * o)
+    }
+    ctx.stroke()
+  }
   // Wheel paths and pale asphalt shoulders fade into the base material.
   for (const r of roads) {
     if (r[0] < 2 || r[1] & 2) continue

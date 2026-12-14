@@ -1,6 +1,7 @@
 import { mapConfig as cfg, S } from './mapConfig'
 export const D = cfg.tileMeters * S
-export type Road = [number, number, string, number[], number?]
+export type RoadMeta = Record<string, string | number>
+export type Road = [number, number, string, number[], number?, RoadMeta?]
 export type BuildingMeta = [
   eave: number,
   peak: number,
@@ -28,6 +29,7 @@ export type House = [
   string,
   string,
   BuildingMeta?,
+  [color: string, source: string, deviation: number]?,
 ]
 type Poly = number[][]
 export type Tile = [
@@ -39,6 +41,7 @@ export type Tile = [
   Poly[],
   [number, string, number[]][],
   [string, number, number, string][],
+  string?,
 ]
 export const blank: Tile = [[], [], [], [], [], [], [], []]
 export let tiles: Record<string, Tile>
@@ -89,6 +92,10 @@ export const places: [string, number, number, [number, number, number]?][] = [
   ['Viešoji biblioteka', 54.0140388, 23.9767858, [-210.5, 107, 0.14]],
   ['Savivaldybė · Vilniaus al.', 54.020152, 23.9740525, [-389.5, -573.5, 0.14]],
   ['Saulės mokykla', 54.0273658, 24.0057826, [1688.5, -1376.5, 0.14]],
+  ['Ratnyčios bažnyčia', 54.015 - 1710.5 / 111315, 23.98 + 2534 / 65490],
+  ['Eglė+ · sanatorija', 54.015 + 661 / 111315, 23.98 + 2293.5 / 65490],
+  ['Druskininkų ligoninė', 54.015 + 157.5 / 111315, 23.98 + 1933.5 / 65490],
+  ['Lidl · Neravų g.', 54.015 + 949 / 111315, 23.98 + 1470.5 / 65490],
 ]
 export function point(lat: number, lon: number) {
   return [

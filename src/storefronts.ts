@@ -348,7 +348,126 @@ export function storefronts(
       ctx.restore()
       continue
     }
-    if (stores) {
+    if (id === 244061888 || id === 200030124) {
+      // Aug 2026 photo review. Original lettering/geometry, not Google imagery.
+      const max = id === 244061888
+      const L = len,
+        ht = b[13]?.[0] ?? 7.3
+      const pos = max ? -L * 0.29 : L * 0.31
+      const entry = Math.min(12.2, L * 0.25)
+      if (!max) {
+        piece(0xcfb484, 0, 3.72, 0.24, L, 0.49, 0.45)
+        for (let i = 0; i < Math.floor((ht - 4) / 0.15); i++)
+          piece(0x293d45, 0, 4.05 + i * 0.15, 0.12, L, 0.035, 0.1)
+        piece(0xdac19a, pos, ht * 0.66, 0.22, entry + 1.8, ht * 0.68, 0.47)
+      } else {
+        piece(0x44484b, pos, ht - 1.11, 0.26, entry + 3, 2.22, 0.58)
+      }
+      piece(0x26373e, pos, 1.64, 0.31, entry, 3.3, 0.32)
+      for (let j = 0; j <= 9; j++)
+        piece(
+          0x909a9c,
+          pos + entry * (j / 9 - 0.5),
+          1.64,
+          0.52,
+          0.085,
+          3.3,
+          0.11,
+        )
+      piece(0xa6b6bb, pos, 1.66, 0.61, 2.38, 3.1, 0.07)
+      piece(0x42494b, pos, 3.4, 1.36, entry + 1.5, 0.18, 2.35)
+      piece(0x535553, pos, 3.34, 0.4, entry + 1.4, 0.08, 0.2)
+      const board = canvas(1024, 180)
+      board.clearRect(0, 0, 1024, 180)
+      board.textAlign = 'center'
+      board.textBaseline = 'middle'
+      if (max) {
+        // Individual letters on brick, blue with a contrasting red X.
+        board.font = 'italic 900 126px Arial'
+        board.lineWidth = 7
+        board.strokeStyle = '#eeeef0'
+        const letters = ['M', 'A', 'X', 'I', 'M', 'A']
+        const widths = letters.map((l) => board.measureText(l).width + 5)
+        let at = (820 - widths.reduce((a, b) => a + b, 0)) / 2
+        letters.forEach((l, i) => {
+          board.fillStyle = l === 'X' ? '#d82939' : '#254a9d'
+          const x = at + widths[i] / 2
+          board.strokeText(l, x, 89)
+          board.fillText(l, x, 89)
+          at += widths[i]
+        })
+        for (let j = 0; j < 2; j++) {
+          board.fillStyle = '#f8f6f2'
+          board.fillRect(832 + j * 87, 35, 74, 112)
+          board.font = '900 83px Arial'
+          board.fillStyle = '#d32839'
+          board.fillText('X', 869 + j * 87, 94)
+        }
+      } else {
+        board.fillStyle = '#f5e9d8'
+        board.fillRect(0, 0, 1024, 180)
+        board.font = 'italic 900 148px Arial'
+        board.fillStyle = '#238b43'
+        board.save()
+        board.translate(512, 0)
+        board.scale(2.5, 1)
+        board.fillText('IKI', 0, 95)
+        board.restore()
+      }
+      // A transparent plane is used for individual letters on the Maxima brick.
+      const W = max ? Math.min(21, L * 0.44) : 8.3
+      panel(
+        board,
+        W,
+        max ? 3.05 : 2.1,
+        max ? L * 0.17 : pos,
+        max ? ht * 0.74 : ht * 0.71,
+        0.67,
+      )
+      const bm = group.children[group.children.length - 1] as T.Mesh<
+        T.PlaneGeometry,
+        T.MeshBasicMaterial
+      >
+      bm.material.transparent = max
+      bm.material.alphaTest = max ? 0.4 : 0
+      if (!max) {
+        label(
+          'PREKYBOS CENTRAS',
+          '#344a46',
+          '#d5e0c3',
+          Math.min(15, L * 0.33),
+          ht - 0.35,
+          0.25,
+          0.68,
+        )
+        piece(0x575955, 0, 0.2, 1.1, L, 0.4, 2.1)
+      } else {
+        piece(0xd56d29, L * 0.33, 0.84, 0.16, 4.4, 1.65, 0.25)
+      }
+      // Additional name boards from the mapped tenants, not a fictional row of glass windows.
+      const others = (stores ?? [])
+        .filter((a) => !String(a[0]).match(/Maxima|IKI/))
+        .slice(0, 4)
+      others.forEach(([n, type], i) => {
+        const tex = canvas(512, 96)
+        tex.fillStyle = type === 'pharmacy' ? '#267945' : '#f3efe0'
+        tex.fillRect(0, 0, 512, 96)
+        tex.fillStyle = type === 'pharmacy' ? '#fff' : '#3a4850'
+        tex.textAlign = 'center'
+        tex.font = 'bold 54px Arial'
+        tex.fillText(String(n), 256, 67, 485)
+        panel(
+          tex,
+          Math.min(4.4, entry / Math.max(1, others.length)),
+          0.67,
+          pos + (i - (others.length - 1) / 2) * 4.3,
+          3.75,
+          0.65,
+        )
+      })
+      continue
+    }
+    if (stores && !title) {
       const L = Math.min(len - 0.25, stores.length > 1 ? 42 : 16)
       const ordered = stores
         .slice()
@@ -530,5 +649,20 @@ export function storefronts(
           0.54,
         )
     } else label(name.toUpperCase(), col, '#fbedd5', w, 2.93, 0.36, 0.78)
+    const tenants = (stores ?? [])
+      .filter((a) => String(a[0]).toLowerCase() !== name.toLowerCase())
+      .slice(0, 3)
+    tenants.forEach(([n, type], i) => {
+      if (String(n).length > 40) return
+      const t = canvas(512, 96)
+      t.fillStyle = type === 'pharmacy' ? '#30834e' : '#f4eedf'
+      t.fillRect(0, 0, 512, 96)
+      t.fillStyle = type === 'pharmacy' ? '#fff' : '#2e3a40'
+      t.font = 'bold 51px Arial'
+      t.textAlign = 'center'
+      t.fillText(String(n), 256, 66, 485)
+      const W = Math.min(3.1, (len - 0.4) / Math.max(1, tenants.length))
+      panel(t, W, 0.59, (i - (tenants.length - 1) / 2) * W, 2.1, 0.41)
+    })
   }
 }

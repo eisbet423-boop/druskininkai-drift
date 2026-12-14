@@ -1,4 +1,6 @@
 import { parking } from './parking'
+import { streetDetails } from './streetDetails'
+import coverage from './orthoCoverage.json'
 import { storefronts } from './storefronts'
 import * as T from 'three'
 import { D, height, key, tiles, blank, width, nearest, type House } from './map'
@@ -121,9 +123,21 @@ function build(i: number, j: number, q: number, near: boolean) {
     [-524, -649, -529, -632],
     [-571, -266, -578, -252],
   ]
-  function tree(u: number, v: number, pine: boolean, mapped = false) {
+  function tree(
+    u: number,
+    v: number,
+    pine: boolean,
+    mapped = false,
+    crown = 0,
+    surveyedHeight = 0,
+  ) {
     const h = height(u, v),
-      y = (pine ? 10 : 6) + rand() * 6,
+      y =
+        surveyedHeight > 2
+          ? surveyedHeight
+          : crown
+            ? Math.min(20, Math.max(5.2, crown * (pine ? 1.65 : 1.28)))
+            : (pine ? 10 : 6) + rand() * 6,
       r = 2.7 + rand() * 3
     const color = choose([0xffffff, 0xe2e5cf, 0xdce9d5, 0xd3e0cc]),
       yaw = rand() * 3.14
@@ -144,16 +158,16 @@ function build(i: number, j: number, q: number, near: boolean) {
       })
     )
       return
-    const breadth = 0.55 + ((Math.abs(Math.sin(u * 23 + v)) * 757) % 1) * 0.52
+    const breadth = 0.74 + ((Math.abs(Math.sin(u * 23 + v)) * 757) % 1) * 0.52
     put(
       pine ? 8 : 9,
       color,
       u,
       h + y * 0.48,
       v,
-      pine ? y * 0.57 : y * breadth,
+      crown || (pine ? y * 0.57 : y * breadth),
       y,
-      pine ? y * 0.57 : y * breadth,
+      crown || (pine ? y * 0.57 : y * breadth),
       yaw,
     )
     if (near)
@@ -173,12 +187,65 @@ function build(i: number, j: number, q: number, near: boolean) {
     ctx.ellipse(u, v, r * 0.71, r * 0.58, 0, 0, 7)
     ctx.fill()
   }
+  const scanned = (u: number, v: number) =>
+    coverage.some(
+      ([l, t, r, b]) => u / S >= l && u / S <= r && v / S >= t && v / S <= b,
+    )
+  const crowns = t[7].filter((a) => a[0] === 'canopy' || a[0] === 'v4_tree')
+  for (const [type, u, v, name] of crowns) {
+    if (!clear(u, v) || nearest(u, v).on) continue
+    const mapped = type === 'v4_tree'
+    if (
+      !mapped &&
+      !near &&
+      q === 0 &&
+      Math.abs(Math.sin(u * 19 + v * 5)) < 0.55
+    )
+      continue
+    const [leafType, , h, w] = name.split('|')
+    const crown = mapped ? Number(w) || 0 : Number(name) || 0
+    tree(
+      u,
+      v,
+      leafType === 'needleleaved',
+      true,
+      crown,
+      mapped ? Number(h) || 0 : 0,
+    )
+  }
+  for (const [k, , p] of t[6]) {
+    if (k !== 11 && k !== 12) continue
+    for (let i = 2; i < p.length; i += 2) {
+      const U = p[i - 2],
+        V = p[i - 1],
+        du = p[i] - U,
+        dv = p[i + 1] - V,
+        len = Math.hypot(du, dv),
+        a = Math.atan2(du, dv),
+        n = Math.max(1, Math.ceil(len / (k === 11 ? 7 : 2.1)))
+      for (let j = 0; j < n; j++) {
+        const u = U + (du * (j + 0.5)) / n,
+          v = V + (dv * (j + 0.5)) / n
+        if (!owns(u, v) || !clear(u, v) || nearest(u, v).on) continue
+        if (k === 11) {
+          if (!crowns.some((c) => Math.hypot(c[1] - u, c[2] - v) < 4))
+            tree(u, v, false, true, 5.5)
+        } else if (near)
+          put(9, 0xc0cfa8, u, height(u, v) + 0.67, v, 2.2, 1.7, 2.2, a)
+      }
+    }
+  }
   const density = quality[q].trees
   for (let k = 0; k < 1900 * density * (near ? 1 : 0.48); k++) {
     const u = x + rand() * D,
       v = z + rand() * D,
       kind = land(u, v)
-    if (!kind || (kind === 1 && rand() > 0.11) || !clear(u, v)) continue
+    if (
+      !kind ||
+      (kind === 1 && (scanned(u, v) || rand() > 0.11)) ||
+      !clear(u, v)
+    )
+      continue
     if (near && rand() < 0.13)
       put(2, 0x486734, u, height(u, v) + 0.5, v, 2.4, 1.6, 2.3)
     else tree(u, v, kind === 2 && rand() < 0.88)
@@ -192,7 +259,8 @@ function build(i: number, j: number, q: number, near: boolean) {
     for (let k = 0; k < 110; k++) {
       const U = x + D * rng(),
         V = z + D * rng()
-      if (land(U, V) !== 1 || !clear(U, V) || nearest(U, V).on) continue
+      if (land(U, V) !== 1 || scanned(U, V) || !clear(U, V) || nearest(U, V).on)
+        continue
       if (k % 2 === 0) tree(U, V, rng() > 0.79)
       else if (near) {
         const size = 1 + rng() * 1.7
@@ -310,7 +378,36 @@ function build(i: number, j: number, q: number, near: boolean) {
                 a,
                 slope,
               )
-            if (flags & 1) {
+            if (
+              flags & 1 &&
+              Math.hypot(ax / S, az / S) < 170 &&
+              r[2]?.startsWith('M. K. Čiurlionio')
+            ) {
+              const [U, V] = at((l + end) / 2, side * (half + 2.25)),
+                H = height(U, V)
+              for (const y of [0.22, 1.09])
+                box(0x777868, U, H + y, V, 0.055, 0.07, end - l, a)
+              box(0x686b5c, U, H + 0.58, V, 0.11, 1.17, 0.11, a)
+              const N = Math.max(1, Math.floor((end - l) * 2.1))
+              for (let j = 0; j < N; j++) {
+                const [A, B] = at(
+                  l + ((end - l) * (j + 0.5)) / N,
+                  side * (half + 2.25),
+                )
+                for (const tilt of [-0.45, 0.45])
+                  box(
+                    0x9b9781,
+                    A,
+                    height(A, B) + 0.62,
+                    B,
+                    0.033,
+                    0.055,
+                    1.01,
+                    a,
+                    Math.PI / 2 + tilt,
+                  )
+              }
+            } else if (flags & 1) {
               box(
                 0x9ca7ad,
                 u,
@@ -326,21 +423,68 @@ function build(i: number, j: number, q: number, near: boolean) {
             }
           }
         }
-        if (type >= 3 && type !== 4 && !(flags & 8))
-          for (let l = (6 - (run % 6)) % 6; l < len; l += 6) {
-            const [u, v] = at(l)
-            if (owns(u, v) && !junction(u, v))
+        // Drain grates and iron access covers as observed along central streets.
+        if (r[2] && Math.hypot(ax / S, az / S) < 2500 && !(flags & 1)) {
+          for (let l = (28 - (run % 28)) % 28; l < len; l += 28) {
+            const [u, v] = at(l, half - 0.23)
+            if (!owns(u, v) || junction(u, v)) continue
+            const H = height(u, v)
+            box(0x484944, u, H + 0.026, v, 0.36, 0.027, 0.59, a)
+            for (let j = 0; j < 5; j++)
               box(
-                0xfff6d8,
-                u,
-                height(u, v) + 0.055,
-                v,
-                0.16,
-                0.022,
-                2.7,
+                0x96948a,
+                u + si * (j - 2) * 0.1,
+                H + 0.042,
+                v + co * (j - 2) * 0.1,
+                0.32,
+                0.01,
+                0.025,
                 a,
-                -Math.atan2(height(u + si, v + co) - height(u - si, v - co), 2),
               )
+            if (Math.floor((l + run) / 28) % 2 === 0) {
+              const [U, V] = at(l, half * 0.45)
+              put(6, 0x535550, U, height(U, V) + 0.03, V, 0.63, 0.03, 0.63)
+              put(6, 0x787970, U, height(U, V) + 0.049, V, 0.46, 0.014, 0.46)
+            }
+          }
+        }
+        const meta = r[5],
+          lanes = Math.max(
+            1,
+            Math.min(
+              5,
+              Number(meta?.lanes) || (flags & 8 ? 1 : type >= 3 ? 2 : 1),
+            ),
+          )
+        const solid =
+          r[2]?.startsWith('M. K. Čiurlionio') &&
+          Math.hypot(ax / S, az / S) < 170
+        const stripeStep = solid ? 3 : 6
+        if (type !== 4 && meta?.lane_markings !== 'no' && lanes > 1)
+          for (
+            let l = (stripeStep - (run % stripeStep)) % stripeStep;
+            l < len;
+            l += stripeStep
+          ) {
+            for (let lane = 1; lane < lanes; lane++) {
+              const offset = width(r) * (lane / lanes - 0.5)
+              const [u, v] = at(l, offset)
+              if (owns(u, v) && !junction(u, v))
+                box(
+                  0xfff6d8,
+                  u,
+                  height(u, v) + 0.055,
+                  v,
+                  0.16,
+                  0.022,
+                  Math.min(solid ? 3.05 : 2.7, len - l + 0.1),
+                  a,
+                  -Math.atan2(
+                    height(u + si, v + co) - height(u - si, v - co),
+                    2,
+                  ),
+                )
+            }
           }
       }
       if (type >= 2 && !(flags & 3)) {
@@ -348,8 +492,9 @@ function build(i: number, j: number, q: number, near: boolean) {
           for (const side of [-1, 1]) {
             const [u, v] = at(l, side * (half + 2.55))
             if (owns(u, v) && land(u, v) && clear(u, v)) {
-              if (rand() < 0.37 && type !== 4) tree(u, v, false)
-              if (near && type >= 3 && rand() < 0.65) {
+              if (!scanned(u, v) && rand() < 0.37 && type !== 4)
+                tree(u, v, false)
+              if (near && type >= 3 && !scanned(u, v) && rand() < 0.65) {
                 for (let n = 0; n < 6; n++) {
                   const [U, V] = at(l + 2 + n * 0.63, side * (half + 2.48))
                   if (!owns(U, V) || !land(U, V)) continue
@@ -369,7 +514,11 @@ function build(i: number, j: number, q: number, near: boolean) {
               }
             }
           }
-        if ((type === 3 || (type === 2 && Math.hypot(x, z) < 1500 * S)) && r[2])
+        if (
+          (type === 3 || (type === 2 && Math.hypot(x, z) < 1500 * S)) &&
+          r[2] &&
+          r[5]?.lit !== 'no'
+        )
           for (let l = (30 - (run % 30)) % 30; l < len; l += 30) {
             const [u, v] = at(l, half + 1.17)
             if (!owns(u, v) || nearest(u, v).on) continue
@@ -384,25 +533,25 @@ function build(i: number, j: number, q: number, near: boolean) {
             box(
               0x67717a,
               u - co * 0.69,
-              h + 6,
+              h + 6.27,
               v + si * 0.69,
               1.52,
-              0.13,
-              0.16,
+              0.085,
+              0.1,
               a,
             )
             put(
               3,
               0xffefd0,
               u - co * 1.5,
-              h + 5.9,
+              h + 6.25,
               v + si * 1.5,
-              0.91,
-              0.16,
-              0.34,
+              0.68,
+              0.11,
+              0.28,
               a,
             )
-            lamps.push(new T.Vector3(u - co * 1.5, h + 5.65, v + si * 1.5))
+            lamps.push(new T.Vector3(u - co * 1.5, h + 6.02, v + si * 1.5))
           }
       }
       run += len
@@ -497,6 +646,7 @@ function build(i: number, j: number, q: number, near: boolean) {
     }
   }
   if (near) {
+    streetDetails(group, t, put, lamps, owns, q)
     for (const [k, u, v, name] of t[7]) {
       const h = height(u, v),
         n = nearest(u, v),

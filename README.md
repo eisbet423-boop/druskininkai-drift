@@ -1,4 +1,4 @@
-# Druskininkai Drift V3
+# Druskininkai Drift V4 — release candidate
 
 Naršyklinis 3D vairavimo žaidimas su galiniais ratais varomu kupė ir 15 km spindulio žemėlapiu. Startuosi M. K. Čiurlionio gatvėje prie „Aido“. Nuvilk vaizdą į šoną, kad apžiūrėtum pastatus. Automobiliui pajudėjus kamera vėl seka važiavimo kryptį.
 
@@ -20,6 +20,15 @@ Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 34 pas
 Žaidimo horizontalioje plokštumoje viena koordinatės atkarpa atitinka maždaug vieną metrą. Naudojama vietinė geografinė projekcija. Pastatų sienos, stogų pagrindai, kiemai, susidūrimų ribos ir mažasis žemėlapis remiasi tais pačiais OSM ir GRPK kontūrais, suapvalintais iki 0,5 m. Kai kuriuose pastatuose vizualinė geometrija atsikiša už kontūro arba yra kiek įtraukta, pavyzdžiui, po balkonais.
 
 Aukščiai daugiausia paremti GRPK ir LiDAR statistika, o OSM height/levels bei roof:shape žymos naudojamos, kai pateiktos. Nežinomi fasadai, aukštų skaičiai ir stogo tipai vertinami procedūriškai; jie nėra išmatuoti. Išskirtinių statinių detalės sumodeliuotos atskirai pagal nuotraukas, likusios sienos ir langai generuojami. Parduotuvių pavadinimai atitinka turėto duomenų rinkinio arba nuotraukos laikotarpį. Vitrinų vietos, medžiai, automobilių išdėstymas aikštelėse ir modernios stoties stoginė yra apytiksliai. Visos teritorijos fasadai nėra fotogrametriškai išmatuoti.
+
+## V4 – miesto gatvių ir želdinių tikslinimas
+
+- 12 447 chunk kelių atkarpų susietos su 4 058 OSM kelio linijomis; 1 524 atkarpose išsaugotas greičio limitas, 693 – juostų skaičius, 138 – šaligatvių atributai. Fiziniai kelio pločiai ir važiavimo logika išsaugoti.
+- 9 oficialaus ORT10LT klodai (36 km², 0,5 m eksporto pikselis) panaudoti vietinei paviršiaus analizei. Išvestiniai duomenys: 4 352 stogų RGB įverčiai, 10 760 galimų medžių lajų centrų, 274 3 m paviršiaus klasių chunk'ai. Originalios ortofoto nuotraukos nepakuojamos; vieši duomenys pagal CC BY 4.0, © NŽT / SSVA.
+- 134 pagal tikras kelių sankryžas išvestos gatvių pavadinimų lentelės; 153 Give Way, 24 Stop, 13 šviesoforų taškų iš OSM; papildomi dviračių stovai, šiukšliadėžės, fontanai, stulpai, informacinės vietos, medžių eilės, gyvatvorės. Mapped points are retained even where a physical model is not yet possible. Signs are visual, traffic simulation is not added.
+- 73 OSM pavadinimų įrašai fasadų kataloge (21 papildymas nuo V3). M. K. Čiurlionio g. 71, 99 ir prekybos centras 107 tikrinti 2026 m. rugpjūčio Google Street View panoramomis (tik vizualinė peržiūra). Atkurti dekoratyvūs tiltelio turėklai, Maxima XX plytų fasadas, IKI tamsaus fasado juosta, iškabos, papildoma parkavimo aikštelė, gatvės detalės; Ratnyčios bažnyčia, Eglė+, ligoninė, Lidl gavo atskirus profilius. 4 naujos greito perkėlimo vietos.
+- Šaltinių ir pastabų sąrašas: [research/validation-v4.md](research/validation-v4.md). Tyrimų katalogai: [street inventory](research/street-inventory-v4.csv), [stogų spalvos](research/roof-colors-v4.csv.gz). Atkurti duomenis po V3 generavimo nuosekliai: `python scripts/street_inventory.py ../data/lt.pbf ../data/by.pbf`, `python scripts/ortho_fetch.py ../data/ortho-v4`, `python scripts/ortho_enrich.py ../data/ortho-v4`, `python scripts/ground_inventory.py ../data/ortho-v4`. Nevykdyti dviejų zone generatorių lygiagrečiai.
+- Tai ne geodeziškai patvirtinta 1:1 fotogrametrija: stogų spalvos, lajų centrai ir dangos klasės yra ortofoto interpretacija (galimos šešėlių/žolės klasifikavimo klaidos), fasadų modeliai – originalios rekonstrukcijos, o ne realių nuotraukų tekstūros. Kiti pastatai ir miškai iš V3 geometrijos šaltinių. Tiksli kiekvieno privataus pastato architektūra ir medžio rūšis dar nėra žinomos. 
 
 ## V3 – duomenimis paremta architektūra
 

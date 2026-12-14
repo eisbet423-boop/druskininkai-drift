@@ -1,5 +1,5 @@
 {
-  "parts": 10,
+  "parts": 15,
   "km": 1974,
   "bridge": 16,
   "roundaboutWays": 9,
@@ -10,5 +10,10 @@
   "wood": 725,
   "park": 4,
   "cable": 1,
+  "stop": 169,
+  "bench": 87,
+  "tree": 35,
+  "walk": 1126,
+  "fence": 149,
   "tiles": 4933
 }

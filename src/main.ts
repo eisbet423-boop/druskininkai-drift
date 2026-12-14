@@ -39,6 +39,15 @@ function radar(d: Drive) {
       areas(c, t[2], '#233e39')
       areas(c, t[3], '#216889')
       areas(c, t[4], '#4c5860')
+      for (const b of t[1]) areas(c, [b[7]], b[8] ? '#a9967c' : '#56646d')
+      for (const [type, , p] of t[6])
+        if (type !== 4) {
+          c.strokeStyle = '#676d63'
+          c.lineWidth = type === 8 ? 5 : 1.4
+          c.beginPath()
+          path(c, p)
+          c.stroke()
+        }
     }
   for (const t of tiles)
     for (const r of t[0]) {
@@ -234,11 +243,15 @@ async function start() {
     py = e.clientY
   }
   surface.onpointermove = (e) => {
-    if (!surface.hasPointerCapture(e.pointerId) || car.mode !== 1) return
+    if (!surface.hasPointerCapture(e.pointerId) || car.mode === 2) return
+    car.orbitHold = Infinity
     car.look += (e.clientX - px) * 0.005
     car.pitch = clamp(car.pitch + (e.clientY - py) * 0.004, -1, 1)
     px = e.clientX
     py = e.clientY
+  }
+  surface.onlostpointercapture = () => {
+    car.orbitHold = 2.8
   }
   document.oncontextmenu = (e) => e.preventDefault()
   function frame(now: number) {

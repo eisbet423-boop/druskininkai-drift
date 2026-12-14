@@ -10,5 +10,6 @@ for country in lithuania belarus; do
  curl -fL --retry 3 "https://download.geofabrik.de/europe/$country-latest.osm.pbf" -o ".cache/$code.pbf"
  python scripts/extract.py ".cache/$code.pbf" > ".cache/$code.ndjson"
 done
+python scripts/paths.py .cache/lt.pbf > .cache/paths.ndjson
 python scripts/map.py .cache
 python scripts/crossings.py .cache/lt.pbf

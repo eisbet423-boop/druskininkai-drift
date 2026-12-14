@@ -4,33 +4,8 @@ import crossings from './crossings.json'
 import { quality, S } from './mapConfig'
 import { floorTile, canvas, texture } from './surface'
 
-const wall = canvas(128)
-wall.fillStyle = '#fff'
-wall.fillRect(0, 0, 128, 128)
-for (let i = 0; i < 128; i += 9) {
-  wall.fillStyle = '#e3e1dc'
-  wall.fillRect(0, i, 128, 1)
-}
-wall.fillStyle = '#faf9ee'
-wall.fillRect(24, 18, 80, 89)
-wall.fillStyle = '#393e48'
-wall.fillRect(29, 23, 70, 78)
-const win = wall.createLinearGradient(0, 20, 0, 96)
-win.addColorStop(0, '#2c3b4e')
-win.addColorStop(0.85, '#7197ae')
-win.addColorStop(1, '#344757')
-wall.fillStyle = win
-wall.fillRect(32, 26, 64, 72)
-wall.fillStyle = '#e3dfd9'
-wall.fillRect(62, 23, 4, 77)
-wall.fillRect(30, 46, 68, 4)
-wall.fillStyle = '#a5a097'
-wall.fillRect(21, 105, 86, 6)
-const facade = new T.MeshLambertMaterial({
-  map: texture(wall),
-  vertexColors: true,
-  side: T.DoubleSide,
-})
+import { architecture } from './buildings'
+import { treeMesh, pine, leaf } from './trees'
 const plain = new T.MeshLambertMaterial({ flatShading: true })
 const lamp = new T.MeshBasicMaterial({ color: 0xffe6ae })
 const sign = canvas(128)
@@ -71,21 +46,13 @@ const shapes = [
   new T.BoxGeometry(),
   new T.ConeGeometry(0.5, 1, 4).rotateY(Math.PI / 4),
   new T.BoxGeometry(),
+  new T.CylinderGeometry(0.5, 0.5, 1, 16),
+  new T.SphereGeometry(0.5, 16, 10),
+  treeMesh,
+  treeMesh,
 ]
 const dummy = new T.Object3D()
 const colour = new T.Color()
-export function dimensions(b: House) {
-  const [x, z, w, d, a] = b
-  const n = nearest(x, z)
-  const margin = Math.max(0, n.dist - width(n.road) / 2 - 0.45)
-  const along = Math.abs((n.x - x) * Math.cos(a) + (n.z - z) * Math.sin(a))
-  const across = Math.abs((n.z - z) * Math.cos(a) - (n.x - x) * Math.sin(a))
-  const factor = Math.min(
-    0.94,
-    (2 * margin * n.dist) / (along * w + across * d + 0.001),
-  )
-  return [w * factor, d * factor]
-}
 function build(i: number, j: number, q: number, near: boolean) {
   const x = i * D,
     z = j * D,
@@ -121,152 +88,7 @@ function build(i: number, j: number, q: number, near: boolean) {
   const box = put.bind(null, 0)
   const owns = (u: number, v: number) =>
     u >= x && u < x + D && v >= z && v < z + D
-  const vert: number[] = [],
-    uv: number[] = [],
-    rgb: number[] = []
-  function face(
-    ax: number,
-    az: number,
-    bx: number,
-    bz: number,
-    y: number,
-    hh: number,
-    levels: number,
-    c: number,
-  ) {
-    const n = Math.max(1, Math.round(Math.hypot(ax - bx, az - bz) / 3.2))
-    vert.push(
-      ax,
-      y,
-      az,
-      bx,
-      y,
-      bz,
-      ax,
-      y + hh,
-      az,
-      ax,
-      y + hh,
-      az,
-      bx,
-      y,
-      bz,
-      bx,
-      y + hh,
-      bz,
-    )
-    uv.push(0, 0, n, 0, 0, levels, 0, levels, n, 0, n, levels)
-    colour.setHex(c)
-    for (let k = 0; k < 6; k++) rgb.push(colour.r, colour.g, colour.b)
-  }
-  const bases: number[][] = []
-  for (const b of t[1]) {
-    const [u, v, , , a, levels, style] = b,
-      [w, d] = dimensions(b)
-    if (d < 1.6 || w < 2.2) continue
-    const co = Math.cos(a),
-      si = Math.sin(a),
-      h = height(u, v),
-      hh = style == 3 ? 12 : style === 5 ? 18 : levels * 2.85 + 0.65
-    const c =
-      style === 0
-        ? choose([0xe5bd88, 0xc1cfbc, 0xf4deaf, 0xe8c5a0, 0xacc6cc])
-        : style === 3
-          ? 0xb66647
-          : choose([0xe7d4be, 0xe9ebeb, 0xb6cfda, 0xc29d82, 0xd4c0a3, 0xb1b5b1])
-    bases.push([u, v, co, si, w / 2, d / 2])
-    const corners = [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, 1],
-    ].map(([l, m]) => [
-      u + (l * w * co - m * d * si) / 2,
-      v + (l * w * si + m * d * co) / 2,
-    ])
-    if (near && style !== 2) {
-      for (let f = 0; f < 4; f++) {
-        const [ax, az] = corners[f],
-          [bx, bz] = corners[(f + 1) % 4]
-        face(ax, az, bx, bz, h - 0.8, hh + 0.8, levels, c)
-      }
-      box(0xc8bcab, u, h + 0.15, v, w + 0.15, 0.45, d + 0.15, -a)
-      if (w > 5) {
-        for (const side of [-1, 1]) {
-          const U = u - side * si * (d / 2 + 0.03),
-            V = v + side * co * (d / 2 + 0.03)
-          box(0x443630, U, h + 1.14, V, 1.5, 2.38, 0.13, -a)
-          box(
-            0xe4dfcd,
-            U - side * si * 0.6,
-            h + 2.42,
-            V + side * co * 0.6,
-            2.7,
-            0.18,
-            1.54,
-            -a,
-          )
-          if (style === 0 || style === 4)
-            for (const edge of [-1, 1]) {
-              box(
-                0xffedc8,
-                U - side * si + edge * co * 1.17,
-                h + 1.16,
-                V + side * co + edge * si * 1.17,
-                0.155,
-                2.47,
-                0.155,
-                -a,
-              )
-            }
-        }
-      }
-      if (style === 1 && levels >= 2) {
-        for (let floor = 1; floor < levels; floor++) {
-          box(0xd9d6c7, u, h + floor * 2.85, v, w + 0.4, 0.16, d + 0.38, -a)
-        }
-      }
-    } else box(c, u, h + hh / 2 - 0.4, v, w, hh + 0.8, d, -a)
-    const roof = choose([0x784c43, 0x475465, 0x99533d, 0x434956])
-    box(roof, u, h + hh, v, w + 0.4, 0.38, d + 0.45, -a)
-    if (style === 0 || style == 4 || style == 6 || style == 3) {
-      put(4, roof, u, h + hh + d * 0.18, v, w * 1.52, d * 0.38, d * 1.55, -a)
-      if (near)
-        box(
-          0x986955,
-          u + co * w * 0.24,
-          h + hh + d * 0.22,
-          v + si * w * 0.24,
-          0.6,
-          d * 0.32,
-          0.7,
-        )
-    }
-    if (style === 3 || style === 4 || style === 6) {
-      const r = style == 3 ? 6 : 3.6,
-        k = style === 3 ? 21 : 10
-      box(c, u, h + k / 2, v, r, k, r, -a)
-      put(4, 0x39464d, u, h + k + r, v, r * 1.6, r * 2, r * 1.6, -a)
-      if (style === 3) {
-        box(0x372f29, u, h + k + 2 * r + 1, v, 0.15, 3, 0.15)
-        box(0x372f29, u, h + k + 2 * r + 1.6, v, 1.6, 0.18, 0.18)
-      }
-    }
-  }
-  if (vert.length) {
-    const g = new T.BufferGeometry()
-    for (const [name, data, size] of [
-      ['position', vert, 3],
-      ['uv', uv, 2],
-      ['color', rgb, 3],
-    ] as const)
-      g.setAttribute(name, new T.Float32BufferAttribute(data, size))
-    g.computeVertexNormals()
-    const m = new T.Mesh(g, facade)
-    m.castShadow = true
-    m.receiveShadow = true
-    group.add(m)
-  }
+  const bases = architecture(group, t[1], put, near, ctx)
   const clear = (u: number, v: number) =>
     !bases.some(
       ([a, b, c, s, w, d]) =>
@@ -277,47 +99,28 @@ function build(i: number, j: number, q: number, near: boolean) {
     const h = height(u, v),
       y = (pine ? 10 : 6) + rand() * 6,
       r = 2.7 + rand() * 3
-    box(0x624731, u, h + 0.3 * y, v, 0.36, y * 0.66, 0.36)
-    if (pine) {
-      put(
-        1,
-        choose([0x254f43, 0x34604a, 0x295344]),
-        u,
-        h + 0.63 * y,
-        v,
-        r * 1.16,
-        0.74 * y,
-        r * 1.16,
-      )
-      if (near)
-        put(1, 0x416f50, u, h + 0.81 * y, v, r * 0.87, 0.56 * y, r * 0.87)
-    } else {
-      const color = choose([0x548043, 0x769149, 0x3c7140, 0x608e45, 0x99a641])
-      put(2, color, u, h + 0.72 * y, v, r * 1.6, y * 0.8, r * 1.5, rand() * 6)
-      if (near)
-        put(
-          2,
-          0x739949,
-          u + 1,
-          h + 0.9 * y,
-          v,
-          r * 1.12,
-          y * 0.52,
-          r,
-          rand() * 6,
-        )
-    }
+    put(
+      pine ? 8 : 9,
+      choose([0xffffff, 0xeee9bf, 0xe3f4db, 0xd3e0cc]),
+      u,
+      h + y * 0.48,
+      v,
+      pine ? y * 0.57 : y * 0.81,
+      y,
+      pine ? y * 0.57 : y * 0.81,
+      rand() * 3.14,
+    )
     ctx.fillStyle = 'rgba(20,40,33,.25)'
     ctx.beginPath()
     ctx.ellipse(u, v, r * 0.71, r * 0.58, 0, 0, 7)
     ctx.fill()
   }
   const density = quality[q].trees
-  for (let k = 0; k < 1350 * density * (near ? 1 : 0.48); k++) {
+  for (let k = 0; k < 1900 * density * (near ? 1 : 0.48); k++) {
     const u = x + rand() * D,
       v = z + rand() * D,
       kind = land(u, v)
-    if (!kind || (kind === 1 && rand() > 0.09) || !clear(u, v)) continue
+    if (!kind || (kind === 1 && rand() > 0.11) || !clear(u, v)) continue
     if (near && rand() < 0.13)
       put(2, 0x486734, u, height(u, v) + 0.5, v, 2.4, 1.6, 2.3)
     else tree(u, v, kind === 2 && rand() < 0.88)
@@ -350,7 +153,7 @@ function build(i: number, j: number, q: number, near: boolean) {
         if (owns(ax, az)) box(0x727674, ax, 11, az, 0.55, 26, 0.55)
         continue
       }
-      if (near && type >= 2 && !(flags & 2)) {
+      if (near && type >= 2 && !(flags & 2) && (type >= 3 || flags & 1)) {
         // End a painted edge where another road crosses it.
         const junction = (u: number, v: number) =>
           t[0].some((other) => {
@@ -403,6 +206,18 @@ function build(i: number, j: number, q: number, near: boolean) {
               a,
               slope,
             )
+            if (!(flags & 1) && r[2] && type === 3)
+              box(
+                0xbab9ad,
+                u + side * 0.37 * co,
+                (low + high) / 2 + 0.05,
+                v - side * 0.37 * si,
+                0.19,
+                0.14,
+                end - l + 0.01,
+                a,
+                slope,
+              )
             if (flags & 1) {
               box(
                 0x9ca7ad,
@@ -419,7 +234,7 @@ function build(i: number, j: number, q: number, near: boolean) {
             }
           }
         }
-        if (type !== 4)
+        if (type >= 3 && type !== 4 && !(flags & 8))
           for (let l = (6 - (run % 6)) % 6; l < len; l += 6) {
             const [u, v] = at(l)
             if (owns(u, v) && !junction(u, v))
@@ -441,7 +256,7 @@ function build(i: number, j: number, q: number, near: boolean) {
           for (const side of [-1, 1]) {
             const [u, v] = at(l, side * (half + 2.55))
             if (owns(u, v) && land(u, v) && clear(u, v)) {
-              if (rand() < 0.7) tree(u, v, false)
+              if (rand() < 0.37 && type !== 4) tree(u, v, false)
               if (near && type >= 3 && rand() < 0.65) {
                 for (let n = 0; n < 6; n++) {
                   const [U, V] = at(l + 2 + n * 0.63, side * (half + 2.48))
@@ -462,14 +277,14 @@ function build(i: number, j: number, q: number, near: boolean) {
               }
             }
           }
-        if (type >= 3)
+        if (type === 3 && r[2])
           for (let l = (30 - (run % 30)) % 30; l < len; l += 30) {
             const [u, v] = at(l, half + 1.17)
             if (!owns(u, v) || nearest(u, v).on) continue
             const h = height(u, v)
-            box(0x36434b, u, h + 3, v, 0.14, 6, 0.14)
+            box(0x67717a, u, h + 3, v, 0.14, 6, 0.14)
             box(
-              0x36434b,
+              0x67717a,
               u - co * 0.69,
               h + 6,
               v + si * 0.69,
@@ -540,11 +355,92 @@ function build(i: number, j: number, q: number, near: boolean) {
         }
       }
     }
+  if (near) {
+    for (const [k, u, v] of t[7]) {
+      const h = height(u, v),
+        n = nearest(u, v),
+        a = n.angle,
+        c = Math.cos(a),
+        s = Math.sin(a)
+      if (k === 'tree' && land(u, v)) tree(u, v, false)
+      if (k === 'bench') {
+        for (const side of [-0.7, 0.7])
+          box(0x282e2e, u + side * s, h + 0.3, v + side * c, 0.55, 0.6, 0.07, a)
+        box(0x996949, u, h + 0.55, v, 0.6, 0.085, 1.95, a)
+        box(0x946043, u + 0.25 * c, h + 0.84, v - 0.25 * s, 0.07, 0.45, 1.95, a)
+      }
+      if (k === 'stop' && n.dist < 18) {
+        const dir = (u - n.x) * c - (v - n.z) * s > 0 ? 1 : -1
+        const w = dir * Math.max(1.6 + width(n.road) / 2, n.dist),
+          X = n.x + w * c,
+          Z = n.z - w * s,
+          Y = height(X, Z)
+        box(0x394251, X, Y + 2.55, Z, 2, 0.19, 4.6, a)
+        box(
+          0x719398,
+          X + c * 0.76 * dir,
+          Y + 1.23,
+          Z - s * 0.76 * dir,
+          0.08,
+          2.4,
+          4.3,
+          a,
+        )
+        box(0x9a6549, X, Y + 0.52, Z, 0.53, 0.13, 3.8, a)
+        for (const o of [-2, 2])
+          box(0x303f46, X + s * o, Y + 1.25, Z + c * o, 0.12, 2.5, 0.12, a)
+        box(0x265999, X + s * 2, Y + 2.14, Z + c * 2, 0.68, 0.77, 0.24, a)
+      }
+    }
+    for (const [type, , p] of t[6])
+      if (type === 4 || type === 7 || type === 8) {
+        for (let m = 2; m < p.length; m += 2) {
+          const dx = p[m] - p[m - 2],
+            dz = p[m + 1] - p[m - 1],
+            len = Math.hypot(dx, dz),
+            a = Math.atan2(dx, dz)
+          if (len < 0.1) continue
+          for (const side of type === 4 ? [0] : [-1, 1]) {
+            const n = Math.ceil(len / (type === 8 ? 19 : 3)),
+              l = len / n
+            for (let j = 0; j < n; j++) {
+              const u =
+                p[m - 2] +
+                ((j + 0.5) * dx) / n +
+                ((side * dz) / len) * (type === 8 ? 4.7 : 1.55)
+              const v =
+                p[m - 1] +
+                ((j + 0.5) * dz) / n -
+                ((side * dx) / len) * (type === 8 ? 4.7 : 1.55)
+              if (!owns(u, v) || nearest(u, v).on) continue
+              const h = height(u, v)
+              if (type === 8) {
+                if (l < 6) continue
+                box(0x303939, u, h + 1.9, v, 0.092, 3.8, 0.092)
+                put(7, 0xffefbf, u, h + 3.8, v, 0.46, 0.54, 0.46)
+                continue
+              }
+              box(0x4c554f, u, h + 0.56, v, 0.11, 1.2, 0.11, a)
+              for (const y of [0.5, 1.05])
+                box(0x555f58, u, h + y, v, 0.068, 0.095, l + 0.05, a)
+            }
+          }
+        }
+      }
+  }
   buckets.forEach((items, id) => {
     if (!items.length) return
     const m = new T.InstancedMesh(
       shapes[id],
-      id === 3 ? lamp : id === 5 ? signMat : plain,
+      id === 8
+        ? pine
+        : id === 9
+          ? leaf
+          : id === 3
+            ? lamp
+            : id === 5
+              ? signMat
+              : plain,
       items.length / 9,
     )
     for (let k = 0; k < items.length; k += 9) {

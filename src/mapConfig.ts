@@ -1,7 +1,7 @@
 export const mapConfig = {
   origin: [54.015, 23.98],
-  worldScale: 0.65,
-  roadWidth: 1.18,
+  worldScale: 0.92,
+  roadWidth: 1.09,
   activeZone: 'full' as 'center' | 'full',
   radius: { center: 3000, full: 15000 },
   terrainStrength: 0.55,

@@ -1,10 +1,33 @@
 import { mapConfig as cfg, S } from './mapConfig'
 export const D = cfg.tileMeters * S
-export type Road = [number, number, string, number[]]
-export type House = [number, number, number, number, number, number, number]
+export type Road = [number, number, string, number[], number?]
+export type House = [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  Poly,
+  string,
+  number,
+  string,
+  string,
+  string,
+]
 type Poly = number[][]
-export type Tile = [Road[], House[], Poly[], Poly[], Poly[], Poly[]]
-export const blank: Tile = [[], [], [], [], [], []]
+export type Tile = [
+  Road[],
+  House[],
+  Poly[],
+  Poly[],
+  Poly[],
+  Poly[],
+  [number, string, number[]][],
+  [string, number, number, string][],
+]
+export const blank: Tile = [[], [], [], [], [], [], [], []]
 export let tiles: Record<string, Tile>
 let heights: number[]
 export const key = (i: number, j: number) => i + ',' + j
@@ -12,8 +35,7 @@ export const tileAt = (x: number, z: number) =>
   tiles[key(Math.floor(x / D), Math.floor(z / D))] || blank
 export const clamp = (n: number, a: number, b: number) =>
   Math.min(b, Math.max(a, n))
-export const width = (r: Road) =>
-  [3.5, 4.2, 6.6, 8.6, 6.8][r[0]] * cfg.roadWidth
+export const width = (r: Road) => (r[4] ?? 5.8) * cfg.roadWidth
 export const places: [string, number, number][] = [
   ['Kurorto centras', 54.01465, 23.981],
   ['Druskonis', 54.0163, 23.9725],
@@ -23,6 +45,10 @@ export const places: [string, number, number][] = [
   ['Snow Arena', 54.0316, 23.957],
   ['A4 žiedas', 54.007198, 24.025892],
   ['Liškiava', 54.0805, 24.0568],
+  ['Bažnyčia ir muziejus', 54.01624, 23.9749],
+  ['Laisvės aikštė', 54.02117, 23.97016],
+  ['Grand SPA Lietuva', 54.01782, 23.97477],
+  ['Autobusų stotis', 54.01234, 23.9747],
   ['Leipalingis', 54.0875, 23.8587],
 ]
 export function point(lat: number, lon: number) {
@@ -54,8 +80,14 @@ export async function loadMap() {
   for (const t of Object.values(tiles)) {
     for (const r of t[0]) scale(r[3])
     for (const b of t[1]) {
-      for (let i = 0; i < 4; i++) b[i] *= S / 2
+      for (const i of [0, 1, 2, 3] as const) b[i] *= S / 2
       b[4] /= 1000
+      for (const ring of b[7]) scale(ring)
+    }
+    for (const a of t[6]) scale(a[2])
+    for (const a of t[7]) {
+      a[1] *= S / 2
+      a[2] *= S / 2
     }
     for (const layer of [t[2], t[3], t[4], t[5]])
       for (const poly of layer) for (const ring of poly) scale(ring)

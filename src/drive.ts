@@ -1,7 +1,6 @@
 import R from '@dimforge/rapier3d-compat'
 import { D, clamp, inside, nearest, tileAt, point, places } from './map'
 import { S, mapConfig as cfg } from './mapConfig'
-import { dimensions } from './world'
 
 export const step = 1 / 90
 export const delta = (a: number, b: number) =>
@@ -87,20 +86,34 @@ export class Drive {
     for (let i = -1; i <= 1; i++)
       for (let j = -1; j <= 1; j++) {
         for (const b of tileAt(this.x + D * i, this.z + D * j)[1]) {
-          const [x, z, , , a] = b
+          const [x, z] = b
           if (Math.hypot(x - this.x, z - this.z) > 85 + Math.max(b[2], b[3]))
             continue
-          const [w, d] = dimensions(b)
-          if (d < 1.6 || w < 2.2) continue
-          const shape = R.ColliderDesc.cuboid(w / 2, 1, d / 2)
-            .setTranslation(x, 0, z)
-            .setRotation({
-              x: 0,
-              y: -Math.sin(a / 2),
-              z: 0,
-              w: Math.cos(a / 2),
-            })
-          this.barriers.push(this.world.createCollider(shape))
+          // Follow actual exterior and courtyard walls, including concave buildings.
+          for (const ring of b[7])
+            for (let n = 2; n < ring.length; n += 2) {
+              const ax = ring[n - 2],
+                az = ring[n - 1],
+                bx = ring[n],
+                bz = ring[n + 1]
+              const len = Math.hypot(ax - bx, az - bz)
+              if (
+                len < 0.08 ||
+                Math.hypot((ax + bx) / 2 - this.x, (az + bz) / 2 - this.z) >
+                  78 + len / 2
+              )
+                continue
+              const a = Math.atan2(bz - az, bx - ax)
+              const shape = R.ColliderDesc.cuboid(len / 2, 0.95, 0.09)
+                .setTranslation((ax + bx) / 2, 0, (az + bz) / 2)
+                .setRotation({
+                  x: 0,
+                  y: -Math.sin(a / 2),
+                  z: 0,
+                  w: Math.cos(a / 2),
+                })
+              this.barriers.push(this.world.createCollider(shape))
+            }
         }
       }
   }

@@ -28,11 +28,42 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
     s = res / D
   ctx.scale(s, s)
   ctx.translate(-x, -z)
-  ctx.fillStyle = '#92aa65'
+  ctx.fillStyle = '#8c9f61'
   ctx.fillRect(x, z, D, D)
   areas(ctx, t[2], '#637e4c')
   areas(ctx, t[5], '#82a253')
-  areas(ctx, t[3], '#388eaa')
+  for (const [type, , p] of t[6]) {
+    if (type === 4 || type === 5) continue
+    ctx.beginPath()
+    path(ctx, p)
+    ctx.lineJoin = ctx.lineCap = 'round'
+    ctx.strokeStyle =
+      type === 2 ? '#b47a62' : type === 3 ? '#b5a689' : '#c6baaa'
+    ctx.lineWidth = [1.9, 4.2, 2.1, 1.1, 0, 0, 2, 2.8, 8.5][type]
+    if (type === 6) {
+      ctx.fillStyle = ctx.strokeStyle
+      ctx.fill()
+    }
+    ctx.stroke()
+  }
+  areas(ctx, t[3], '#307886')
+  for (const [kind, , p] of t[6])
+    if (kind === 7) {
+      ctx.lineWidth = 3.5
+      ctx.strokeStyle = '#c9bc9e'
+      ctx.beginPath()
+      path(ctx, p)
+      ctx.stroke()
+    }
+  for (const b of t[1]) {
+    ctx.beginPath()
+    path(ctx, b[7][0])
+    ctx.lineWidth = 3
+    ctx.strokeStyle = '#8c8d78'
+    ctx.stroke()
+    ctx.fillStyle = '#817e72'
+    ctx.fill()
+  }
   areas(ctx, t[4], '#858889')
   ctx.lineJoin = ctx.lineCap = 'round'
   const roads = t[0].filter((r) => r[0] >= 0).sort((a, b) => a[0] - b[0])
@@ -43,11 +74,13 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
       ctx.strokeStyle = pass
         ? gravel
           ? '#b19977'
-          : '#626470'
+          : '#515459'
         : major
           ? '#c5bfaf'
           : '#a3a181'
-      ctx.lineWidth = width(r) + (pass ? 0 : major ? 3.5 : 1.2)
+      ctx.lineWidth =
+        width(r) +
+        (pass ? 0 : r[1] & 4 ? 4.6 : major ? (r[2] ? 2.45 : 0.85) : 0.6)
       ctx.beginPath()
       path(ctx, r[3])
       ctx.stroke()
@@ -86,10 +119,16 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
  float fleck=texture2D(grit,p*.19).r;
  float broad=texture2D(grit,p*.013).r;
  float haze=texture2D(grit,p*.0016).r;
- if(diffuseColor.b>diffuseColor.r*2.0){
- float wave=texture2D(grit,p*vec2(.02,.19)+vec2(0.,timer*.028)).r;
- diffuseColor.rgb+=vec3(.23,.34,.4)*smoothstep(.85,1.,wave)+vec3(.04,.04,.05)*(1.+sin(p.y*4.+timer+4.*broad));
- }else{diffuseColor.rgb*=max(.25,1.+(fleck-.75)*1.1+(broad-.75)*.5+(haze-.75)*.5);}
+ if(diffuseColor.b>diffuseColor.r*2.0 && diffuseColor.g>diffuseColor.r*1.6){
+ float wave=texture2D(grit,p*vec2(.014,.092)+vec2(0.,timer*.028)).r;
+ diffuseColor.rgb+=vec3(.23,.34,.4)*smoothstep(.85,1.,wave)+vec3(.019,.019,.02)*(1.+sin(p.y*1.5+timer+6.*broad));
+ }else{
+ if(diffuseColor.r>.39 && diffuseColor.r>diffuseColor.b){
+ vec2 v=vec2(p.x*2.,p.y*3.);v.x+=.5*mod(floor(v.y),2.);
+ vec2 e=min(fract(v),1.-fract(v));float joint=min(e.x,e.y);
+ diffuseColor.rgb*=.78+.22*smoothstep(.0,.037,joint);
+ }
+ diffuseColor.rgb*=max(.25,1.+(fleck-.75)*1.1+(broad-.75)*.5+(haze-.75)*.5);}
  `,
       )
   }

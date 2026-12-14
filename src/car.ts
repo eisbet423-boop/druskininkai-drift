@@ -62,6 +62,7 @@ export class Car {
   hood = new T.Group()
   wheels: T.Group[] = []
   beams: T.SpotLight[] = []
+  orbitHold = 0
   look = 0
   pitch = 0
   follow = 0
@@ -304,18 +305,32 @@ export class Car {
     const cam = this.cam,
       portrait = cam.aspect < 0.86
     if (!this.mode) {
-      const r = 6.9 + Math.min(1.7, v * 0.038) + (portrait ? 1.9 : 0),
-        u = x - Math.sin(this.follow) * r,
-        w = z - Math.cos(this.follow) * r
+      this.orbitHold -= dt
+      if (this.orbitHold <= 0 && v > 1) {
+        this.look = delta(this.look, 0) * Math.exp(-dt * 3)
+        this.pitch *= Math.exp(-dt * 3)
+      }
+      const dir = this.follow + this.look
+      const r = 7.6 + Math.min(1.7, v * 0.038) + (portrait ? 1.9 : 0),
+        u = x - Math.sin(dir) * r,
+        w = z - Math.cos(dir) * r
       cam.position.set(
         u,
         Math.max(
           height(u, w) + 1.4,
-          y + 3.03 - r * slope + Math.min(0.6, v * 0.015),
+          y +
+            2.98 -
+            r * this.pitch * 0.66 -
+            r * slope +
+            Math.min(0.6, v * 0.015),
         ),
         w,
       )
-      cam.lookAt(x + sn * 3, y + 0.74 + 3 * slope, z + cs * 3)
+      cam.lookAt(
+        x + Math.sin(dir) * 3,
+        y + 1.14 + 3 * slope + this.pitch * 3.1,
+        z + Math.cos(dir) * 3,
+      )
     } else {
       const eye = this.mode === 1,
         offset = eye ? 0.06 : 0.85

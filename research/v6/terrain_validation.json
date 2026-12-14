@@ -1,0 +1,19 @@
+{
+  "control_points": 17174,
+  "official_spot_points": 585,
+  "building_dtm_points": 16589,
+  "accepted_points": 17174,
+  "spatial_bins": 10289,
+  "holdout_bins": 1470,
+  "holdout_dsm_mae_m": 1.8732454051555187,
+  "holdout_corrected_mae_m": 1.1605228483638288,
+  "holdout_corrected_rmse_m": 2.2013380739487527,
+  "max_sample_distance_m": 6505.27978515625,
+  "cell_size_m": 20,
+  "center_lon_lat": [
+    23.98,
+    54.015
+  ],
+  "height_datum": "Copernicus EGM2008; GRPK Z/DTM values as published; empirical residual alignment only; no verified vertical datum transformation",
+  "method": "Copernicus DSM plus locally interpolated GRPK minus DSM residual, exponentially faded when farther from observed points; not surveyed DTM"
+}

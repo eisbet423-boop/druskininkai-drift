@@ -78,7 +78,7 @@ function build(i: number, j: number, q: number, near: boolean) {
     z = j * D,
     t = tiles[key(i, j)] || blank,
     group = new T.Group()
-  const { ctx, ground, land } = floorTile(
+  const { ctx, ground, land, cancelOrtho } = floorTile(
     t,
     x,
     z,
@@ -865,6 +865,7 @@ function build(i: number, j: number, q: number, near: boolean) {
     group.add(m)
   })
   function dispose() {
+    cancelOrtho()
     group.removeFromParent()
     ground.material.map?.dispose()
     ground.material.dispose()

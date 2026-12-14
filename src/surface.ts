@@ -2,7 +2,7 @@ import * as T from 'three'
 import asphaltURL from './assets/asphalt_02.webp?inline'
 import pavementURL from './assets/pavement_02.webp?inline'
 import earthURL from './assets/grass_path_2.webp?inline'
-import { D, areas, path, width, height, type Tile } from './map'
+import { D, areas, path, width, height, orthoAtlases, type Tile } from './map'
 export function canvas(w: number, h = w) {
   const c = document.createElement('canvas')
   c.width = w
@@ -35,6 +35,29 @@ function photographed(url: string) {
 const asphalt = photographed(asphaltURL),
   pavement = photographed(pavementURL),
   earth = photographed(earthURL)
+// Only nearby atlas images are decoded. The atlas payload is part of the
+// compressed zone, so the exact same map also runs in offline single-file builds.
+const atlasCache = new Map<string, Promise<HTMLImageElement>>()
+function atlasImage(key: string) {
+  const data = orthoAtlases[key]
+  if (!data) return
+  const existing = atlasCache.get(key)
+  if (existing) {
+    atlasCache.delete(key)
+    atlasCache.set(key, existing)
+    return existing
+  }
+  const promise = new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = reject
+    img.src = 'data:image/webp;base64,' + data
+  })
+  atlasCache.set(key, promise)
+  while (atlasCache.size > 8) atlasCache.delete(atlasCache.keys().next().value!)
+  return promise
+}
+
 export const clock = { value: 0 }
 export function floorTile(t: Tile, x: number, z: number, res: number) {
   const ctx = canvas(res),
@@ -254,5 +277,81 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
   geo.computeVertexNormals()
   const ground = new T.Mesh(geo, mat)
   ground.receiveShadow = true
-  return { ground, ctx, land }
+  // Orthophoto is geographically aligned, underneath the authored road, water,
+  // sidewalk and parking surfaces. Do not duplicate photographed buildings or
+  // road markings. Blend photographed vegetation with the 3D stand canopy.
+  const ax = Math.floor(x / (D * 4)),
+    az = Math.floor(z / (D * 4))
+  const source = atlasImage(ax + ',' + az)
+  let disposed = false
+  if (source)
+    void source
+      .then((img) => {
+        if (disposed) return
+        const px = img.width / 4,
+          py = img.height / 4
+        const c = canvas(Math.min(res, 512))
+        const n = c.canvas.width
+        c.drawImage(
+          img,
+          (x / D - 4 * ax) * px,
+          (z / D - 4 * az) * py,
+          px,
+          py,
+          0,
+          0,
+          n,
+          n,
+        )
+        c.scale(n / D, n / D)
+        c.translate(-x, -z)
+        c.globalCompositeOperation = 'destination-out'
+        c.lineJoin = c.lineCap = 'round'
+        c.strokeStyle = '#000'
+        for (const r of roads) {
+          c.beginPath()
+          path(c, r[3])
+          c.lineWidth =
+            width(r) + (r[5]?.sidewalk === 'no' ? 1.4 : r[1] & 4 ? 5.2 : 2.8)
+          c.stroke()
+        }
+        areas(c, t[3], '#000')
+        areas(c, t[4], '#000')
+        for (const b of t[1]) {
+          c.beginPath()
+          for (const ring of b[7]) path(c, ring)
+          c.fill('evenodd')
+          c.lineWidth = 2.4
+          c.stroke()
+        }
+        for (const [type, , p] of t[6]) {
+          if (type === 4 || type === 5 || type >= 9) continue
+          c.beginPath()
+          path(c, p)
+          c.lineWidth = [2.4, 4.8, 2.8, 1.8, 0, 0, 2.8, 4, 9.2][type]
+          if (type === 6) c.fill()
+          c.stroke()
+        }
+        // A lower opacity on forest makes aerial canopy and real-time tree shadows
+        // complement, rather than compete with, one another.
+        areas(c, t[2], 'rgba(0,0,0,0.44)')
+        ctx.save()
+        ctx.resetTransform()
+        ctx.globalAlpha = 0.81
+        ctx.drawImage(c.canvas, 0, 0, res, res)
+        ctx.restore()
+        map.needsUpdate = true
+        ground.userData.orthoApplied = true
+      })
+      .catch(() => {
+        /* vector terrain remains valid if a texture fails to decode */
+      })
+  return {
+    ground,
+    ctx,
+    land,
+    cancelOrtho: () => {
+      disposed = true
+    },
+  }
 }

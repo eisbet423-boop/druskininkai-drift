@@ -47,6 +47,7 @@ export type Tile = [
 ]
 export const blank: Tile = [[], [], [], [], [], [], [], []]
 export let tiles: Record<string, Tile>
+export let orthoAtlases: Record<string, string> = {}
 let heights: number[]
 let fine: [number, number, number, number, number[]] | undefined
 export type Bridge = {
@@ -131,6 +132,19 @@ export const places: [string, number, number, [number, number, number]?][] = [
     23.98 + 858.5 / 65490,
     [858.5, 9, 0.14],
   ],
+  ['Vynoteka · V. Krėvės g.', 54.014469, 23.982253, [161, 39, 0.12]],
+  ['Norfa XL · Vytauto g.', 54.014708, 23.987519, [486.5, 38.5, 0.13]],
+  ['Atgimimo mokykla', 54.011552, 23.991587, [772.5, 327.5, 0.12]],
+  ['Čia Market · Veisiejų g.', 54.005753, 23.983036, [196.7, 1044.5, 0.12]],
+  ['Liškiavos bažnyčia', 54.08044141, 24.05633509, [5051.8, -7284, 0.18]],
+  [
+    'Leipalingio bažnyčia ir varpinė',
+    54.087731,
+    23.859092,
+    [-7921.4, -8083.5, 0.18],
+  ],
+  ['Leipalingio dvaras', 54.098236, 23.860257, [-7842.3, -9266.7, 0.14]],
+  ['Švendubrės koplyčia', 53.982271, 23.949783, [-1981.2, 3642, 0.12]],
 ]
 export function point(lat: number, lon: number) {
   return [
@@ -157,6 +171,7 @@ export async function loadMap() {
     bin.stream().pipeThrough(new DecompressionStream('gzip')),
   ).json()
   tiles = data.tiles
+  orthoAtlases = data.orthoV6 ?? {}
   heights = data.heights
   fine = data.terrainFine
   for (const t of Object.values(tiles)) {

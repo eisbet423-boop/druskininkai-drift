@@ -1,5 +1,5 @@
 {
-  "parts": 29,
+  "parts": 103,
   "km": 1974,
   "bridge": 16,
   "roundaboutWays": 9,
@@ -97,5 +97,21 @@
     "inferred_markings": 12392,
     "explicit_markings": 55,
     "oneway_segments": 139
+  },
+  "v6": {
+    "linked_inventory": 18916,
+    "floor_count_corrected": 1418,
+    "RC_floor_linked": 6632,
+    "photo_profiles_matched": 29,
+    "estimated_height_corrected": 454,
+    "added_road_m": 1518,
+    "added_OSM_ways": 23,
+    "added_GRPK_segments": 2,
+    "DTM_valid_cells": 1766365,
+    "ortho_regional_atlases": 265,
+    "ortho_high_atlases": 25,
+    "ortho_encoded_bytes": 8133368,
+    "building_total": 18920,
+    "tiles": 4934
   }
 }

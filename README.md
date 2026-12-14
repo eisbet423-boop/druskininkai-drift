@@ -1,10 +1,10 @@
-# Druskininkai Drift V2
+# Druskininkai Drift V3
 
 Naršyklinis 3D vairavimo žaidimas su galiniais ratais varomu kupė ir 15 km spindulio žemėlapiu. Startuosi M. K. Čiurlionio gatvėje prie „Aido“. Nuvilk vaizdą į šoną, kad apžiūrėtum pastatus. Automobiliui pajudėjus kamera vėl seka važiavimo kryptį.
 
 ## Kur pradėti
 
-Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 22 pasirinkimai. Siūlomas trumpas maršrutas nuo „Aido“ veda M. K. Čiurlionio gatve vakarų kryptimi pro „The House“ ir bažnyčią iki Druskonio. Norėdamas išbandyti slydimą pasirink A4 žiedą.
+Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 34 pasirinkimai. Siūlomas trumpas maršrutas nuo „Aido“ veda M. K. Čiurlionio gatve vakarų kryptimi pro „The House“ ir bažnyčią iki Druskonio. Norėdamas išbandyti slydimą pasirink A4 žiedą.
 
 | Vieta | Ką verta apžiūrėti |
 | --- | --- |
@@ -17,9 +17,29 @@ Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 22 pas
 
 ### Kiek tikslus atkūrimas
 
-Žaidimo horizontalioje plokštumoje viena koordinatės atkarpa atitinka maždaug vieną metrą. Naudojama vietinė geografinė projekcija. Pastatų sienos, stogų pagrindai, kiemai, susidūrimų ribos ir mažasis žemėlapis remiasi tais pačiais OSM kontūrais, suapvalintais iki 0,5 m. Kai kuriuose pastatuose vizualinė geometrija atsikiša už kontūro arba yra kiek įtraukta, pavyzdžiui, po balkonais.
+Žaidimo horizontalioje plokštumoje viena koordinatės atkarpa atitinka maždaug vieną metrą. Naudojama vietinė geografinė projekcija. Pastatų sienos, stogų pagrindai, kiemai, susidūrimų ribos ir mažasis žemėlapis remiasi tais pačiais OSM ir GRPK kontūrais, suapvalintais iki 0,5 m. Kai kuriuose pastatuose vizualinė geometrija atsikiša už kontūro arba yra kiek įtraukta, pavyzdžiui, po balkonais.
 
-Aukštai, medžiagos ir stogai remiasi OSM, kai žymos pateiktos. Trūkstamos reikšmės apskaičiuojamos. Išskirtinių statinių detalės sumodeliuotos atskirai pagal nuotraukas, likusios sienos ir langai generuojami. Parduotuvių pavadinimai atitinka turėto duomenų rinkinio arba nuotraukos laikotarpį. Vitrinų vietos, medžiai, automobilių išdėstymas aikštelėse ir modernios stoties stoginė yra apytiksliai. Visos teritorijos fasadai nėra fotogrametriškai išmatuoti.
+Aukščiai daugiausia paremti GRPK ir LiDAR statistika, o OSM height/levels bei roof:shape žymos naudojamos, kai pateiktos. Nežinomi fasadai, aukštų skaičiai ir stogo tipai vertinami procedūriškai; jie nėra išmatuoti. Išskirtinių statinių detalės sumodeliuotos atskirai pagal nuotraukas, likusios sienos ir langai generuojami. Parduotuvių pavadinimai atitinka turėto duomenų rinkinio arba nuotraukos laikotarpį. Vitrinų vietos, medžiai, automobilių išdėstymas aikštelėse ir modernios stoties stoginė yra apytiksliai. Visos teritorijos fasadai nėra fotogrametriškai išmatuoti.
+
+## V3 – duomenimis paremta architektūra
+
+- Atsisiųsti 22 471 oficialūs GRPK objektai aplink miestą; apskritime rasta 17 946 poligonų dalių. Susiejimas atliktas geometriniu persidengimu, vengiant artimiausio taško klaidų.
+- 14 633 OSM kontūrų susieti su GRPK, 12 288 anoniminių kontūrų pakeisti tikslesniais GRPK kontūrais, pridėti 1 494 papildomi objektai, kurių OSM žemėlapyje nebuvo. Galutinis skaičius 17 780 (V2: 16 286).
+- 15 539 modelių aukščiai apskaičiuoti pagal LiDAR aukščių kvantilius, 4 turi OSM aukštį, 16 remiasi OSM aukštų skaičiumi; 2 221 liko su apytiksliu aukščiu. Tikras stogo tipas iš OSM žinomas 79 įrašams; likę tipai įvertinti pagal aukščių sklaidą, formą ir foto profilius. GRPK apima Lietuvos teritoriją, ne Baltarusiją.
+- 19 papildomų foto profilių (18 skirtingų pastatų pavadinimų, du „Galia“ korpusai) aprašyti [photo-profiles.json](research/photo-profiles.json). Tai rekonstruoti architektūros bruožai, o ne fotogrametriniai modeliai. Biblioteka turi išlenktą stogą ir stoglangius, vilos individualius frontonus, gydyklos kolonų ritmą ir sanatorijos balkonų juostas. Nuotraukų tekstūros nekopijuotos.
+- 2K bendras fasadų atlasas su 64 skirtingais langų, durų, medienos, betono, vitrinų ir balkonų variantais; stogo geometrija kerpama pagal pastato poligoną, o ne pastato stačiakampį. Specialios V2 skulptūrinės detalės išsaugotos.
+- Poly Haven CC0 fotografinių asfalto, šaligatvių ir grunto medžiagų mažos WebP versijos, filmic spalvų atvaizdavimas ir atnaujintos medžių siluetų tekstūros. InstancedMesh ir chunk LOD išsaugoti.
+- Įkelti 42 OSM pažymėtų oro elektros linijų objektai ir 613 pažymėtų stulpų bei bokštų. Laidų aukštis, įlinkis ir stulpo forma apytiksliai.
+- Pilną įrašų katalogą galima rekonstruoti: `cat research/catalog/buildings-v3.csv.gz.part-* > buildings-v3.csv.gz`. Kataloge saugomi šaltinių ID, centroidai ir LiDAR statistika, V3 bazinis modelis bei atskiri vaizdinio profilio laukai. Foto profilio rankinės pataisos nėra geodeziniai matavimai.
+
+### Papildomi šaltiniai
+
+Valstybės duomenų agentūra ir SSVA: [GRPK pastatų aukščiai ir tūriai](https://www.arcgis.com/home/item.html?id=0e060a133ea847558125bfb5d8f31d72), CC BY 4.0. GRPK kontūrai 2026 m. vasario mėn., Lidar_DR_LT 2019–2022 m. Objektų rekonstrukcija, geometrijos supaprastinimas ir duomenų sujungimas yra šio projekto darbas. Kombinuotas OSM išvestinis žemėlapis – ODbL 1.0; pirminis GRPK – CC BY 4.0.
+
+Vaizdinė informacija: [Druskininkų turizmo katalogas](https://druskininkai.lt/apgyvendinimas/), [medinė architektūra](https://druskininkai.lt/poilsio-zemelapiai/medine-architektura/), [istorinės gydyklos](https://pastataikalba.lt/druskininkai/pastatas/viesbutis-europa-royale-druskininkai-buv-senosios-gydyklos/), [bibliotekos apdaila](https://www.etexfibrecement.com/lt-lt/igyvendinti-objektai/druskininku-savivaldybes-viesoji-biblioteka/). Detalūs nuotraukų URL pateikti foto profilių kataloge.
+
+[Poly Haven Asphalt 02](https://polyhaven.com/a/asphalt_02), [Pavement 02](https://polyhaven.com/a/pavement_02), [Grass Path 2](https://polyhaven.com/a/grass_path_2), CC0. 
+Nė vienas Hoodas.lt žaidimo modelis, tekstūra ar sąsaja nekopijuota.
 
 ## Paleidimas
 
@@ -96,10 +116,10 @@ Centras 54.015, 23.980. Pateiktas rinkinys sudarytas iš 2026-12-13 [Lietuvos](h
 
 | Duomenys | Kiekis |
 | --- | ---: |
-| Užpildytos erdvinės dalys | 4 933 |
+| Užpildytos erdvinės dalys | 4 934 |
 | OSM kelių objektai | 4 058 |
 | Kelių, privažiavimų ir miško keliukų ašių ilgis prieš mastelio pakeitimą | apie 1 974 km |
-| Pastatų kontūrų įrašai | 16 286 |
+| Pastatų kontūrų įrašai | 17 780 |
 | Takų ir pėsčiųjų zonų objektai | 1 126 |
 | Stotelių taškai / suolai / tvoros | 169 / 87 / 149 |
 | Stovėjimo aikštelių objektai | 131 |
@@ -129,13 +149,13 @@ bash scripts/download.sh
 npm run offline
 ```
 
-Skriptas parsisiunčia naujausius PBF ir HGT failus, todėl rezultatas gali skirtis. `extract.py` atrenka linijas ir daugiakampius, `map.py` sujungia išrašus, iškerpa spindulį, skaičiuoja pastatų orientaciją, sukuria reljefą ir suspaudžia atlasą. `zone*.bin` yra vieno gzip srauto dalys, jungiamos skaitine tvarka. `crossings.py` atskirai paruošia sankryžų perėjas. `paths.py` atrenka Lietuvos pusės takus ir gatvės objektus. `shopfronts.py` pagal taško patekimą į poligoną susieja OSM įstaigas su pastatais 4,75 km spinduliu ir įrašo [venues.json](src/venues.json).
+Skriptas parsisiunčia naujausius PBF ir HGT failus bei GRPK geometriją ir aukščių statistiką, todėl rezultatas gali skirtis. `extract.py` atrenka linijas ir daugiakampius, `map.py` sujungia išrašus, iškerpa spindulį, skaičiuoja pastatų orientaciją, sukuria reljefą ir suspaudžia atlasą. `zone*.bin` yra vieno gzip srauto dalys, jungiamos skaitine tvarka. `crossings.py` atskirai paruošia sankryžų perėjas. `paths.py` atrenka Lietuvos pusės takus ir gatvės objektus. `shopfronts.py` pagal taško patekimą į poligoną susieja OSM įstaigas su pastatais 4,75 km spinduliu ir įrašo [venues.json](src/venues.json).
 
 Pridėdamas savitą pastatą, surask jo OSM ID, patikrink kontūrą ir įrašyk apdailos logiką į [buildings.ts](src/buildings.ts) arba [storefronts.ts](src/storefronts.ts). Gatvės pusės briaunos nurodomos nesumažintais vietiniais metrais iš kairės į dešinę, žiūrint iš lauko. Apžvalgos vietas keisk [map.ts](src/map.ts). Atnaujinus PBF patikrink, ar individualių modelių ID ir briaunos tebeatitinka pastatus.
 
 ## Patikra ir ribos
 
-Paleidęs Vite kūrimo serverį atverk [physics.html](http://localhost:5173/physics.html). Šis testas pereina per visas 22 vietas, atlieka 470 fiksuotų fizikos žingsnių, tikrina pastatų poligonus, vidinius kiemus, devynis orientyrus, aikštelės susidūrimų zonas, įsibėgėjimą, taškus ir grįžimą į kelią. Paskutinė eilutė turi būti **PASS**.
+Paleidęs Vite kūrimo serverį atverk [physics.html](http://localhost:5173/physics.html). Šis testas pereina per visas 34 vietas, atlieka 470 fiksuotų fizikos žingsnių, tikrina pastatų poligonus, vidinius kiemus, devynis orientyrus, aikštelės susidūrimų zonas, įsibėgėjimą, taškus ir grįžimą į kelią. Paskutinė eilutė turi būti **PASS**.
 
 Rapier 3D skaičiuoja kėbulo judėjimą horizontalioje plokštumoje su 90 Hz žingsniu, padangų impulsais ties ašimis ir pastatų sienomis bei stovinčių automobilių kliūtimis. Vaizduojamas automobilio aukštis ir pasvirimas seka reljefą. Vandenyje automobilis grąžinamas į kelią. Medžiai, atitvarai ir žibintai yra dekoratyvūs. Nėra eismo, nepriklausomos pakabos, tikslių daugiaaukščių sankryžų ar pilnos kiekvieno pastato rekonstrukcijos. Miškų tankis, fasadai, perėjų ženklai ir apšvietimas stilizuoti. Galimi ženklinimo persidengimai.
 

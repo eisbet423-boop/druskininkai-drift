@@ -1,4 +1,7 @@
 import * as T from 'three'
+import asphaltURL from './assets/asphalt_02.webp?inline'
+import pavementURL from './assets/pavement_02.webp?inline'
+import earthURL from './assets/grass_path_2.webp?inline'
 import { D, areas, path, width, height, type Tile } from './map'
 export function canvas(w: number, h = w) {
   const c = document.createElement('canvas')
@@ -22,6 +25,16 @@ noise.putImageData(pixels, 0, 0)
 const grit = texture(noise)
 grit.colorSpace = T.NoColorSpace
 grit.anisotropy = 4
+function photographed(url: string) {
+  const t = new T.TextureLoader().load(url)
+  t.colorSpace = T.SRGBColorSpace
+  t.wrapS = t.wrapT = T.RepeatWrapping
+  t.anisotropy = 4
+  return t
+}
+const asphalt = photographed(asphaltURL),
+  pavement = photographed(pavementURL),
+  earth = photographed(earthURL)
 export const clock = { value: 0 }
 export function floorTile(t: Tile, x: number, z: number, res: number) {
   const ctx = canvas(res),
@@ -33,7 +46,7 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
   areas(ctx, t[2], '#637e4c')
   areas(ctx, t[5], '#82a253')
   for (const [type, , p] of t[6]) {
-    if (type === 4 || type === 5) continue
+    if (type === 4 || type === 5 || type >= 9) continue
     ctx.beginPath()
     path(ctx, p)
     ctx.lineJoin = ctx.lineCap = 'round'
@@ -119,6 +132,9 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.grit = { value: grit }
     shader.uniforms.timer = clock
+    shader.uniforms.asphaltTex = { value: asphalt }
+    shader.uniforms.pavingTex = { value: pavement }
+    shader.uniforms.earthTex = { value: earth }
     shader.vertexShader =
       'varying vec3 wp;\n' +
       shader.vertexShader.replace(
@@ -126,7 +142,7 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
         '#include <begin_vertex>\nwp=position;',
       )
     shader.fragmentShader =
-      'varying vec3 wp; uniform sampler2D grit; uniform float timer;\n' +
+      'varying vec3 wp; uniform sampler2D grit, asphaltTex, pavingTex, earthTex; uniform float timer;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -136,7 +152,9 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
  float haze=texture2D(grit,p*.0016).r;
  if(diffuseColor.b>diffuseColor.r && diffuseColor.b<diffuseColor.r*1.45){
   float dust=texture2D(grit,p*vec2(.036,.052)).r;
-  diffuseColor.rgb*=max(.5,1.0+.73*(dust-.75)+.43*(haze-.75));
+  vec3 aggregate=texture2D(asphaltTex,p*.22).rgb;
+  float grain=dot(aggregate,vec3(.2126,.7152,.0722));
+  diffuseColor.rgb*=clamp(.65+grain*3.1+(dust-.75)*.45+(haze-.75)*.33,.58,1.45);
  }
  if(diffuseColor.b>diffuseColor.r*2.0 && diffuseColor.g>diffuseColor.r*1.6){
  float wave=texture2D(grit,p*vec2(.014,.092)+vec2(0.,timer*.028)).r;
@@ -145,9 +163,14 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
  if(diffuseColor.r>.39 && diffuseColor.r>diffuseColor.b){
  vec2 v=vec2(p.x*2.,p.y*3.);v.x+=.5*mod(floor(v.y),2.);
  vec2 e=min(fract(v),1.-fract(v));float joint=min(e.x,e.y);
- diffuseColor.rgb*=.78+.22*smoothstep(.0,.037,joint);
+ float stone=dot(texture2D(pavingTex,p*.36).rgb,vec3(.2126,.7152,.0722));
+ diffuseColor.rgb*=clamp(.72+stone*1.1,.74,1.22)*(.91+.09*smoothstep(.0,.037,joint));
  }
- diffuseColor.rgb*=max(.25,1.+(fleck-.75)*1.1+(broad-.75)*.5+(haze-.75)*.5);}
+ if(diffuseColor.g>diffuseColor.r*1.12 && diffuseColor.g>diffuseColor.b*1.3){
+ float soil=dot(texture2D(earthTex,p*.25).rgb,vec3(.2126,.7152,.0722));
+ diffuseColor.rgb*=clamp(.70+soil*1.65,.72,1.32);
+ }
+ diffuseColor.rgb*=max(.45,1.+(fleck-.75)*.43+(broad-.75)*.36+(haze-.75)*.45);}
  `,
       )
   }

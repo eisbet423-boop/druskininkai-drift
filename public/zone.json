@@ -15,7 +15,7 @@
   "tree": 35,
   "walk": 1126,
   "fence": 149,
-  "tiles": 4933,
+  "tiles": 4934,
   "grpk_in_radius": 17946,
   "grpk_downloaded": 22471,
   "building_v3": {
@@ -31,5 +31,7 @@
     "osm-levels": 16,
     "osm-height": 4,
     "GRPK added": 1494
-  }
+  },
+  "overhead_power_ways": 42,
+  "mapped_power_poles_towers": 613
 }

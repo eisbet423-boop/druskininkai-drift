@@ -117,12 +117,15 @@ function build(i: number, j: number, q: number, near: boolean) {
     [-123, -43, -134, -80],
     [-626, -710, -578, -688],
     [-256, 336, -291, 330],
+    [-492, -359, -495, -341],
+    [-524, -649, -529, -632],
+    [-571, -266, -578, -252],
   ]
   function tree(u: number, v: number, pine: boolean, mapped = false) {
     const h = height(u, v),
       y = (pine ? 10 : 6) + rand() * 6,
       r = 2.7 + rand() * 3
-    const color = choose([0xffffff, 0xeee9bf, 0xe3f4db, 0xd3e0cc]),
+    const color = choose([0xffffff, 0xe2e5cf, 0xdce9d5, 0xd3e0cc]),
       yaw = rand() * 3.14
     if (
       !mapped &&
@@ -153,6 +156,18 @@ function build(i: number, j: number, q: number, near: boolean) {
       pine ? y * 0.57 : y * breadth,
       yaw,
     )
+    if (near)
+      put(
+        6,
+        pine ? 0x746451 : 0x807566,
+        u,
+        h + y * 0.23,
+        v,
+        pine ? 0.24 : 0.18,
+        y * 0.46,
+        pine ? 0.24 : 0.18,
+        yaw,
+      )
     ctx.fillStyle = 'rgba(20,40,33,.25)'
     ctx.beginPath()
     ctx.ellipse(u, v, r * 0.71, r * 0.58, 0, 0, 7)
@@ -438,6 +453,49 @@ function build(i: number, j: number, q: number, near: boolean) {
         }
       }
     }
+  // OSM overhead power lines only; never draw fictitious trolleybus cables.
+  for (const [kind, , p] of t[6]) {
+    if (kind !== 9 && kind !== 10) continue
+    for (let i = 2; i < p.length; i += 2) {
+      const A = p[i - 2],
+        B = p[i - 1],
+        U = p[i],
+        V = p[i + 1],
+        dx = U - A,
+        dz = V - B,
+        len = Math.hypot(dx, dz)
+      if (len < 0.1) continue
+      const tower = kind === 10,
+        h = tower ? 16 : 7,
+        n = Math.min(14, Math.max(3, Math.ceil(len / 9)))
+      for (const row of tower ? [-1.2, 0, 1.2] : [-0.34, 0.34]) {
+        const xx = (dz / len) * row,
+          zz = (-dx / len) * row
+        const sample = (t: number) => [
+          A + dx * t + xx,
+          (height(A, B) + h) * (1 - t) +
+            (height(U, V) + h) * t -
+            Math.min(tower ? 4 : 1.55, len * 0.025) * 4 * t * (1 - t),
+          B + dz * t + zz,
+        ]
+        for (let j = 0; j < n; j++) {
+          const [x, y, z] = sample(j / n),
+            [u, v, w] = sample((j + 1) / n)
+          box(
+            0x424442,
+            (x + u) / 2,
+            (y + v) / 2,
+            (z + w) / 2,
+            tower ? 0.035 : 0.024,
+            tower ? 0.035 : 0.024,
+            Math.hypot(u - x, v - y, w - z) + 0.03,
+            Math.atan2(u - x, w - z),
+            -Math.atan2(v - y, Math.hypot(u - x, w - z)),
+          )
+        }
+      }
+    }
+  }
   if (near) {
     for (const [k, u, v, name] of t[7]) {
       const h = height(u, v),
@@ -445,6 +503,32 @@ function build(i: number, j: number, q: number, near: boolean) {
         a = n.angle,
         c = Math.cos(a),
         s = Math.sin(a)
+      if (k === 'power_pole' || k === 'power_tower') {
+        const large = k === 'power_tower',
+          ht = large ? 16 : 7
+        put(
+          6,
+          large ? 0x727d7b : 0x88867a,
+          u,
+          h + ht / 2,
+          v,
+          large ? 0.55 : 0.23,
+          ht,
+          large ? 0.55 : 0.23,
+        )
+        box(0x626963, u, h + ht, v, large ? 3.2 : 1.02, 0.12, 0.17, a)
+        for (const offset of large ? [-1.2, 0, 1.2] : [-0.34, 0.34])
+          put(
+            6,
+            0xc0c2ae,
+            u + offset * Math.cos(a),
+            h + ht + 0.12,
+            v - offset * Math.sin(a),
+            0.11,
+            0.22,
+            0.11,
+          )
+      }
       if (k === 'tree' && land(u, v)) tree(u, v, false, true)
       if (k === 'bench') {
         for (const side of [-0.7, 0.7])

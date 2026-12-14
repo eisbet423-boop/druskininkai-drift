@@ -1,7 +1,18 @@
 import { mapConfig as cfg, S } from './mapConfig'
 export const D = cfg.tileMeters * S
 export type Road = [number, number, string, number[], number?]
-export type BuildingMeta = [eave: number, peak: number, heightSource: string, roofSource: string, grpk: string, use: string, osm: string, material: string, roofMaterial: string, geometrySource: string]
+export type BuildingMeta = [
+  eave: number,
+  peak: number,
+  heightSource: string,
+  roofSource: string,
+  grpk: string,
+  use: string,
+  osm: string,
+  material: string,
+  roofMaterial: string,
+  geometrySource: string,
+]
 export type House = [
   number,
   number,
@@ -61,6 +72,23 @@ export const places: [string, number, number, [number, number, number]?][] = [
   ['Sicilia · M. K. Čiurlionio g.', 54.01507, 23.97938, [-54, -30, 0.105]],
   ['Prekybos centras · IKI', 54.01177, 23.9906, [680, 410, 0.13]],
   ['Maxima XX · M. K. Čiurlionio g.', 54.01261, 23.98812, [519, 311, 0.145]],
+  ['Dalija · Laisvės a.', 54.0206776, 23.9719224, [-529.0, -632.0, 0.14]],
+  ['Art Hotel · Šv. Jokūbo g.', 54.0180634, 23.972434, [-495.5, -341.0, 0.14]],
+  ['Vila Arnika', 54.0172638, 23.9711819, [-577.5, -252.0, 0.14]],
+  [
+    'Europa Royale · Vilniaus al.',
+    54.0212166,
+    23.9761063,
+    [-255.0, -692.0, 0.14],
+  ],
+  ['Dainava · Maironio g.', 54.0244462, 23.9723958, [-498.0, -1051.5, 0.14]],
+  ['Druskininkų gydykla', 54.0224428, 23.9752206, [-313.0, -828.5, 0.14]],
+  ['Draugystės sanatorija', 54.0169135, 23.9842373, [277.5, -213.0, 0.14]],
+  ['Mineral SPA Draugystė', 54.0178433, 23.9823439, [153.5, -316.5, 0.14]],
+  ['UPA · Sveikatos g.', 54.0175244, 24.0103176, [1985.5, -281.0, 0.14]],
+  ['Viešoji biblioteka', 54.0140388, 23.9767858, [-210.5, 107, 0.14]],
+  ['Savivaldybė · Vilniaus al.', 54.020152, 23.9740525, [-389.5, -573.5, 0.14]],
+  ['Saulės mokykla', 54.0273658, 24.0057826, [1688.5, -1376.5, 0.14]],
 ]
 export function point(lat: number, lon: number) {
   return [

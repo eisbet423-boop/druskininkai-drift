@@ -148,7 +148,16 @@ blob=gzip.compress(json.dumps(data,ensure_ascii=False,separators=(',',':')).enco
 for f in dest.glob('zone*.bin'):f.unlink()
 for i in range(0,len(blob),126000):(dest/f'zone{i//126000}.bin').write_bytes(blob[i:i+126000])
 (dest/'zone.json').write_text(json.dumps({'parts':math.ceil(len(blob)/126000),**stats},ensure_ascii=False,indent=2))
-Path('research').mkdir(exist_ok=True)
-with gzip.open('research/buildings-v3.csv.gz','wt',encoding='utf-8',newline='') as f:
- w=csv.DictWriter(f,fieldnames=catalog[0].keys());w.writeheader();w.writerows(catalog)
+folder=Path('research/catalog');folder.mkdir(exist_ok=True,parents=True)
+profile_path=Path('research/photo-profiles.json')
+profiles=json.loads(profile_path.read_text()) if profile_path.exists() else {}
+for row in catalog:
+ p=profiles.get(str(row['id']),{})
+ row.update(profile_floors=p.get('profile_floors',''),profile_roof=p.get('profile_roof',''),photo_reference=p.get('photo',''),observed_visual_features=p.get('observations',''))
+import io
+csvout=io.StringIO(newline='')
+w=csv.DictWriter(csvout,fieldnames=catalog[0].keys());w.writeheader();w.writerows(catalog)
+packed=gzip.compress(csvout.getvalue().encode('utf-8-sig'),compresslevel=8,mtime=0)
+for f in folder.glob('buildings-v3.csv.gz.part-*'):f.unlink()
+for i in range(0,len(packed),120000):(folder/f'buildings-v3.csv.gz.part-{i//120000:02}').write_bytes(packed[i:i+120000])
 print(json.dumps(stats,ensure_ascii=False,indent=2))

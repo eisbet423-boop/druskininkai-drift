@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { quality } from './mapConfig'
 import { nightWindows } from './buildings'
+import { facadeNight } from './facadeV3'
 import { World } from './world'
 const themes = [
   [0x326cba, 0xe7f0f9, 0xfff6dc, 0xcbe5ff, 0xd1ae8d, 2.1, 1.9],
@@ -81,6 +82,8 @@ export class Stage {
     sh.camera.updateProjectionMatrix()
     sh.bias = -0.0003
     sh.normalBias = 0.045
+    this.renderer.toneMapping = T.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.13
     this.renderer.shadowMap.type = T.PCFShadowMap
     document.body.prepend(this.renderer.domElement)
   }
@@ -101,9 +104,10 @@ export class Stage {
     this.uniforms.top.value.setHex(sky)
     this.uniforms.horizon.value.setHex(horizon)
     this.uniforms.night.value = +(mode === 2)
-    nightWindows.value = mode === 2 ? 1 : mode === 1 ? 0.26 : 0
+    facadeNight.value = nightWindows.value =
+      mode === 2 ? 1 : mode === 1 ? 0.26 : 0
     this.uniforms.sunDir.value.set(-50, mode === 1 ? 32 : 75, -32).normalize()
-    this.scene.fog = new T.Fog(horizon, qt.radius * 0.21, qt.radius * 0.95)
+    this.scene.fog = new T.Fog(horizon, qt.radius * 0.36, qt.radius * 1.1)
     sun.castShadow = r.shadowMap.enabled = qt.shadow > 0
     if (qt.shadow && sun.shadow.mapSize.x !== qt.shadow) {
       sun.shadow.mapSize.set(qt.shadow, qt.shadow)

@@ -38,7 +38,7 @@ export function fade(color: string) {
 }
 const metal = (color: number, shininess = 36) =>
   new T.MeshPhongMaterial({ color, specular: 0x5d6068, shininess })
-const paint = metal(0xff4926, 68),
+const paint = metal(0xc4372d, 86),
   trim = metal(0x151820),
   glass = metal(0x172736, 95),
   alloy = metal(0xd0cdc6),
@@ -52,6 +52,17 @@ glass.onBeforeCompile = (shader) => {
  float glassH=smoothstep(-.17,.54,reflected.y);
  float skyLine=.06*abs(sin(29.*reflected.x)+sin(21.*reflected.z));
  outgoingLight+=mix(vec3(.004,.006,.009),vec3(.105,.157,.21),glassH)*(.6+.4*smoothstep(skyLine,skyLine+.025,reflected.y));
+ #include <opaque_fragment>`,
+  )
+}
+paint.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    `
+ vec3 reflection=transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition),normal),viewMatrix);
+ float sky=smoothstep(-.05,.72,reflection.y);
+ float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
+ outgoingLight+=mix(vec3(.006,.009,.012),vec3(.12,.17,.23),sky)*(.15+.65*rim);
  #include <opaque_fragment>`,
   )
 }

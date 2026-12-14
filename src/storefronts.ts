@@ -3,6 +3,7 @@ import { height, nearest, type House } from './map'
 import type { Place } from './buildings'
 import { canvas, texture } from './surface'
 import venues from './venues.json'
+import { observed } from './facadeV3'
 import { S } from './mapConfig'
 
 const ink = 0x29313a,
@@ -516,6 +517,17 @@ export function storefronts(
           levels * 3.04 + 0.9,
           0.85,
           1.77,
+        )
+    } else if (observed[id]) {
+      if ([76210468, 349075662, 646066540, 406566274, 200029840].includes(id))
+        label(
+          name.toUpperCase(),
+          '#695f51',
+          '#f4ebda',
+          Math.min(4.4, w),
+          2.85,
+          0.17,
+          0.54,
         )
     } else label(name.toUpperCase(), col, '#fbedd5', w, 2.93, 0.36, 0.78)
   }

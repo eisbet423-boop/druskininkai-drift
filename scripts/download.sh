@@ -14,3 +14,6 @@ python scripts/paths.py .cache/lt.pbf > .cache/paths.ndjson
 python scripts/map.py .cache
 python scripts/crossings.py .cache/lt.pbf
 python scripts/shopfronts.py .cache/lt.pbf
+python scripts/grpk_fetch.py .cache
+python scripts/enrich_buildings.py .cache
+python scripts/utilities.py .cache/lt.pbf .cache/by.pbf

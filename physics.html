@@ -12,10 +12,19 @@
   try {
     await Promise.all([loadMap(), R.init()])
     const ids = new Set()
-    let courtyards = 0
+    let courtyards = 0,
+      measured = 0,
+      official = 0
     for (const t of Object.values(tiles)) {
       for (const row of t[1]) {
         ids.add(row[9])
+        const m = row[13]
+        if (m) {
+          if (!m.slice(0, 2).every(Number.isFinite) || m[0] <= 0 || m[1] < m[0])
+            throw Error('Invalid height ' + row[9])
+          if (m[2] === 'lidar-quantiles') measured++
+          if (m[9] === 'GRPK added') official++
+        }
         if (row[7].length > 1) courtyards++
         for (const ring of row[7]) {
           if (
@@ -31,12 +40,16 @@
     }
     for (const id of [
       565363908, 527640966, 336277172, 537120852, 537120850, 336992740,
-      565364008, 76210482, 349075658,
+      565364008, 76210482, 349075658, 76210468, 76210470, 200029970, 337027226,
+      493359352, 337359986, 646066540, 200029840, 337360002,
     ]) {
       if (!ids.has(id)) throw Error('Missing landmark ' + id)
     }
     if (!courtyards) throw Error('Missing courtyards')
     log('Buildings with courtyards', courtyards)
+    if (measured < 14000 || official < 1000)
+      throw Error('Missing official building data')
+    log('Measured height records', measured, 'GRPK added', official)
     const d = new Drive()
     for (const [i, [name]] of places.entries()) {
       d.travel(i)

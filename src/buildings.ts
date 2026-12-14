@@ -2,6 +2,15 @@ import * as T from 'three'
 import { height, nearest, type House } from './map'
 import { S } from './mapConfig'
 import { canvas, texture } from './surface'
+import {
+  buildingProfile,
+  bayUV,
+  detailedFacade,
+  detailedRoof,
+  hash,
+  observed,
+} from './facadeV3'
+import { roofField } from './roofV3'
 
 export type Place = (
   id: number,
@@ -100,6 +109,7 @@ const roofMat = new T.MeshLambertMaterial({
   vertexColors: true,
   side: T.DoubleSide,
 })
+const jitter = (x: number, z: number) => Math.round(x * 171 + z * 79)
 const palette = [0xffe6c6, 0xf2e5d7, 0xf0f0e9, 0xc0cfd2, 0xd5c0ae, 0xe3c7b5]
 export function architecture(
   group: T.Group,
@@ -108,7 +118,7 @@ export function architecture(
   near: boolean,
   ctx: CanvasRenderingContext2D,
 ) {
-  const buckets = Array.from({ length: 8 }, () => ({
+  const buckets = Array.from({ length: 10 }, () => ({
     p: [] as number[],
     uv: [] as number[],
     c: [] as number[],
@@ -122,21 +132,23 @@ export function architecture(
     for (let k = 0; k < 3; k++) f.c.push(col.r, col.g, col.b)
   }
   const bases: number[][] = []
-  for (const [
-    x,
-    z,
-    w,
-    d,
-    a,
-    levels,
-    kind,
-    rings,
-    name,
-    id,
-    wall,
-    roof,
-    shape,
-  ] of rows) {
+  for (const row of rows) {
+    const [
+      x,
+      z,
+      w,
+      d,
+      a,
+      levels,
+      kind,
+      rings,
+      name,
+      id,
+      wall,
+      roof,
+      shape,
+      meta,
+    ] = row
     const co = Math.cos(a),
       si = Math.sin(a)
     bases.push([x, z, co, si, w / 2, d / 2])
@@ -146,8 +158,23 @@ export function architecture(
       orth = id === 76210482,
       aqua = id === 336277172,
       snow = id === 337028316
-    const high =
-      id === 625975506
+    const legacy = [
+      336992740, 76210482, 537120850, 336277172, 337028316, 527640966,
+      537120852, 565363908, 625975506, 565364008, 2179672716,
+    ].includes(id)
+    const profile = buildingProfile(row),
+      known = observed[id]
+    const shape3 = profile.shape ?? shape ?? 'flat'
+    let peak = profile.peak ?? meta?.[1] ?? levels * 3.04 + 0.48
+    let eaves = profile.eave ?? meta?.[0] ?? levels * 3.04 + 0.48
+    if (shape3 !== 'flat' && peak - eaves < 0.25) {
+      eaves = Math.max(2.2, peak - Math.min(d * 0.24, 3.8, peak * 0.38))
+    }
+    if (shape3 === 'flat') eaves = peak
+    const floors = Math.max(1, profile.floors ?? levels)
+    const high = !legacy
+      ? eaves
+      : id === 625975506
         ? 6.6
         : id === 537120852
           ? 6.62
@@ -189,8 +216,9 @@ export function architecture(
                               : id % 2
                                 ? 1
                                 : 6
-    const c =
-      id === 527640966
+    const c = !legacy
+      ? profile.color
+      : id === 527640966
         ? 0xffddb4
         : id === 537120852
           ? white
@@ -209,8 +237,9 @@ export function architecture(
                       : /^#[0-9a-f]{6}$/i.test(wall)
                         ? parseInt(wall.slice(1), 16)
                         : palette[id % palette.length]
-    const rc =
-      id === 537120852
+    const rc = !legacy
+      ? profile.roof
+      : id === 537120852
         ? 0x655a52
         : church
           ? 0x9d3e2c
@@ -226,6 +255,14 @@ export function architecture(
       id === 527640966
         ? rings.map((r) => r.map((v, i) => 0.827 * v + 0.173 * (i % 2 ? z : x)))
         : rings
+    const field = roofField(
+      facadeRings,
+      x,
+      z,
+      a,
+      shape3,
+      Math.max(0, peak - eaves),
+    )
     const outline = facadeRings
       .map((r) => {
         const pts: T.Vector2[] = []
@@ -261,17 +298,82 @@ export function architecture(
               [0, repeat, n, 0, n, repeat],
             )
           }
-          face(
-            style,
-            H + 0.27,
-            e,
-            c,
-            id === 625975506 || id === 537120852
-              ? 2
-              : church || orth
-                ? 1
-                : levels,
-          )
+          if (legacy) {
+            face(
+              style,
+              H + 0.27,
+              e,
+              c,
+              id === 625975506 || id === 537120852
+                ? 2
+                : church || orth
+                  ? 1
+                  : levels,
+            )
+          } else {
+            // Use one UV cell per real-height floor/bay. Far tiles retain the same
+            // silhouette and texture detail while limiting wall subdivisions.
+            const count = Math.max(
+              1,
+              Math.min(near ? 42 : 28, Math.round(len / (profile.bay ?? 3.2))),
+            )
+            const floorCount = Math.max(1, Math.min(26, floors))
+            const seed = hash(id + jitter(u, v))
+            for (let f = 0; f < floorCount; f++)
+              for (let k = 0; k < count; k++) {
+                const r = hash(seed + f * 97 + k * 1481),
+                  variant =
+                    f === 0 && k === Math.floor(count / 2) && r % 3 === 0
+                      ? 2
+                      : len < 2.1 || (profile.style === 6 && r % 5 !== 0)
+                        ? 3
+                        : r % 3 === 0
+                          ? 1
+                          : 0
+                const U0 = u + ((U - u) * k) / count,
+                  V0 = v + ((V - v) * k) / count,
+                  U1 = u + ((U - u) * (k + 1)) / count,
+                  V1 = v + ((V - v) * (k + 1)) / count
+                const y = H + 0.27 + ((high - 0.27) * f) / floorCount,
+                  Y = H + 0.27 + ((high - 0.27) * (f + 1)) / floorCount
+                const [l, b, rgt, t] = bayUV(profile.style, variant)
+                tri(
+                  8,
+                  c,
+                  [U0, y, V0, U1, y, V1, U0, Y, V0],
+                  [l, b, rgt, b, l, t],
+                )
+                tri(
+                  8,
+                  c,
+                  [U0, Y, V0, U1, y, V1, U1, Y, V1],
+                  [l, t, rgt, b, rgt, t],
+                )
+              }
+            // Close gable/skillion end walls precisely under the polygonal roof.
+            const A: [number, number] = [u, v],
+              B: [number, number] = [U, V],
+              cuts = field.breaks(A, B)
+            const segments = cuts.slice(1).map((Q, i) => [cuts[i], Q])
+            for (const [P, Q] of segments) {
+              const h0 = field.level(P),
+                h1 = field.level(Q)
+              if (h0 + h1 < 0.001) continue
+              const [l, b, r, t] = bayUV(profile.style, 3)
+              tri(
+                8,
+                c,
+                [P[0], e, P[1], Q[0], e, Q[1], P[0], e + h0, P[1]],
+                [l, b, r, b, l, t],
+              )
+              tri(
+                8,
+                c,
+                [P[0], e + h0, P[1], Q[0], e, Q[1], Q[0], e + h1, Q[1]],
+                [l, t, r, b, r, t],
+              )
+            }
+          }
           face(
             7,
             Math.min(height(u, v), height(U, V), H) - 1,
@@ -279,7 +381,8 @@ export function architecture(
             0x807d72,
             1,
           )
-          face(7, e, e + 0.28, church ? 0x8a4837 : 0xd9d6c9, 1)
+          if (legacy || shape3 === 'flat')
+            face(7, e, e + 0.14, church ? 0x8a4837 : legacy ? 0xd9d6c9 : rc, 1)
         }
         return pts
       })
@@ -287,13 +390,52 @@ export function architecture(
     if (!outline.length) continue
     const indices = T.ShapeUtils.triangulateShape(outline[0], outline.slice(1)),
       points = outline.flat()
-    for (const f of indices)
-      tri(
-        7,
-        rc,
-        f.flatMap((i) => [points[i].x, e + 0.27, points[i].y]),
-        [0, 0, 0, 0, 0, 0],
-      )
+    if (legacy)
+      for (const f of indices)
+        tri(
+          7,
+          rc,
+          f.flatMap((i) => [points[i].x, e + 0.27, points[i].y]),
+          [0, 0, 0, 0, 0, 0],
+        )
+    if (!legacy) {
+      for (const f of field.faces(points, indices)) {
+        tri(
+          9,
+          rc,
+          f.flatMap((p) => [p[0], e + 0.16 + field.level(p), p[1]]),
+          f.flatMap((p) => [
+            (p[0] * co + p[1] * si) * 0.26,
+            (-p[0] * si + p[1] * co) * 0.26,
+          ]),
+        )
+      }
+    }
+    if (id === 565363918) {
+      const at = (l: number, b: number) => {
+        const X = x + l * co - b * si,
+          Z = z + l * si + b * co
+        return [X, e + 0.21 + field.level([X, Z]), Z]
+      }
+      // Groups of glazed roof lights follow the barrel curvature, with narrow
+      // white mullions. Location along the roof is interpreted from photographs.
+      for (const mid of [-w * 0.3, -w * 0.01, w * 0.28])
+        for (const side of [-1, 1]) {
+          for (let j = 0; j < 4; j++)
+            for (let k = 0; k < 4; k++) {
+              const a0 = mid - 4.1 + j * 2.08,
+                a1 = a0 + 1.97,
+                b0 = side * d * (0.12 + k * 0.062),
+                b1 = side * d * (0.12 + (k + 0.91) * 0.062)
+              const A = at(a0, b0),
+                B = at(a1, b0),
+                C = at(a0, b1),
+                D = at(a1, b1)
+              tri(7, 0xa0bac7, [...A, ...B, ...C], [0, 0, 1, 0, 0, 1])
+              tri(7, 0x829eaf, [...C, ...B, ...D], [0, 1, 1, 0, 1, 1])
+            }
+        }
+    }
     ctx.lineWidth = 3.3
     ctx.strokeStyle = 'rgba(33,38,33,.3)'
     ctx.beginPath()
@@ -305,8 +447,11 @@ export function architecture(
     // Offset sills, concrete ledges and balcony fronts, batched with the building.
     if (
       near &&
-      levels >= 3 &&
+      floors >= 3 &&
       kind === 1 &&
+      (legacy ||
+        meta?.[6] === 'apartments' ||
+        profile.feature === 'balconies') &&
       !church &&
       !aqua &&
       !snow &&
@@ -330,12 +475,12 @@ export function architecture(
           V = ring[j - 1] + dz / 2
         put(0, 0xaca396, U, e + 0.1, V, len + 0.22, 0.27, 0.68, rot)
         const stride = len / Math.max(1, Math.round(len / 3.1))
-        if (id % 3 === 0 || levels > 5) {
+        if (id % 3 === 0 || floors > 5 || profile.feature === 'balconies') {
           for (let l = stride * 1.5; l < len - stride * 0.33; l += stride * 3) {
             const X = ring[j - 2] + (dx * l) / len,
               Z = ring[j - 1] + (dz * l) / len
-            for (let k = 1; k < levels; k++) {
-              const Y = H + 0.39 + k * 3.04
+            for (let k = 1; k < floors; k++) {
+              const Y = H + 0.39 + (k * (high - 0.48)) / floors
               put(
                 0,
                 0xddd6c9,
@@ -437,6 +582,279 @@ export function architecture(
           [0, 0, 0, 0, 0, 0],
         )
       }
+    }
+    if (known && near) {
+      // Find the prominent mapped edge facing a road. Keep individual columns,
+      // pilasters and ledges attached to the real building, not a rotated box.
+      const ring = rings[0]
+      let best: number[] | undefined,
+        rank = -Infinity
+      let area = 0
+      for (let j = 2; j < ring.length; j += 2)
+        area += ring[j - 2] * ring[j + 1] - ring[j] * ring[j - 1]
+      for (let j = 2; j < ring.length; j += 2) {
+        const A = ring[j - 2],
+          B = ring[j - 1],
+          U = ring[j],
+          V = ring[j + 1],
+          dx = U - A,
+          dz = V - B,
+          len = Math.hypot(dx, dz)
+        if (len < 5) continue
+        const nx = (dz / len) * Math.sign(area),
+          nz = (-dx / len) * Math.sign(area),
+          X = (A + U) / 2,
+          Z = (B + V) / 2
+        const road = nearest(X, Z),
+          score =
+            (id === 76210470 &&
+            X < -315 * S &&
+            Z < -790 * S &&
+            Z > -855 * S &&
+            len > 25
+              ? 150
+              : 0) +
+            Math.min(28, len) -
+            road.dist * 0.27 +
+            ((nx * (road.x - X) + nz * (road.z - Z)) / (1 + road.dist)) * 12
+        if (score > rank) {
+          rank = score
+          best = [A, B, U, V, nx, nz, len]
+        }
+      }
+      if (best) {
+        const [A, B, U, V, nx, nz, len] = best,
+          dx = (U - A) / len,
+          dz = (V - B) / len,
+          rot = -Math.atan2(dz, dx),
+          X = (A + U) / 2,
+          Z = (B + V) / 2
+        const local = (
+          type: number,
+          col: number,
+          l: number,
+          yy: number,
+          o: number,
+          W: number,
+          Y: number,
+          D: number,
+        ) =>
+          put(
+            type,
+            col,
+            X + dx * l + nx * o,
+            H + yy,
+            Z + dz * l + nz * o,
+            W,
+            Y,
+            D,
+            rot,
+          )
+        const L = Math.min(len - 1, known.feature === 'columns' ? 22 : len - 1)
+        if (
+          id !== 200029970 &&
+          (known.feature === 'columns' || known.feature === 'pediment')
+        ) {
+          const colHeight = Math.min(
+              high * 0.76,
+              known.feature === 'columns' ? 9.5 : 5.7,
+            ),
+            dep = known.feature === 'columns' ? 1.8 : 0.72
+          for (let k = 0; k < 6; k++) {
+            const l = -L * 0.43 + k * L * 0.172
+            local(
+              6,
+              0xe9e5d4,
+              l,
+              colHeight * 0.5 + 0.15,
+              dep,
+              0.46,
+              colHeight,
+              0.46,
+            )
+            local(0, 0xeae3d2, l, colHeight + 0.07, dep, 0.75, 0.32, 0.75)
+            local(0, 0xd4c9b2, l, 0.18, dep, 0.75, 0.36, 0.75)
+          }
+          local(0, 0xd8d1bd, 0, colHeight + 0.21, dep, L, 0.45, dep * 1.35)
+          local(0, 0xbcb2a0, 0, 0.12, dep * 0.7, L + 0.45, 0.24, dep * 1.8)
+          if (known.feature === 'pediment') {
+            tri(
+              7,
+              c,
+              [
+                X - dx * L * 0.5 + nx * dep,
+                H + colHeight + 0.42,
+                Z - dz * L * 0.5 + nz * dep,
+                X + dx * L * 0.5 + nx * dep,
+                H + colHeight + 0.42,
+                Z + dz * L * 0.5 + nz * dep,
+                X + nx * dep,
+                H + colHeight + 1.9,
+                Z + nz * dep,
+              ],
+              [0, 0, 1, 0, 0.5, 1],
+            )
+          }
+        }
+        if (known.feature === 'timber') {
+          const n = Math.max(2, Math.round(len / (known.bay ?? 2.6)))
+          for (let k = 0; k <= n; k++)
+            local(
+              0,
+              0xe5ddd0,
+              -len / 2 + (k * len) / n,
+              high * 0.5,
+              0.035,
+              0.075,
+              high,
+              0.095,
+            )
+          local(0, 0xe2d6c4, 0, high * 0.49, 0.04, len, 0.17, 0.12)
+          local(0, 0x645b51, 0, high + 0.05, 0.06, len, 0.19, 0.3)
+        }
+        if (
+          known.feature === 'timber' &&
+          [493359352, 337359986, 646066540].includes(id)
+        ) {
+          // Photo-specific front motifs: triple small gables on Art Hotel;
+          // one projecting timber bay and balcony on Arnika/Dalija.
+          const nG = id === 493359352 ? 3 : 1
+          const spacing = len / (nG + 0.4),
+            W = Math.min(5.6, spacing * 0.85)
+          const ridge = Math.max(0.85, Math.min(peak - high, 2.9))
+          const at = (l: number, o: number, y: number) => [
+            X + dx * l + nx * o,
+            H + y,
+            Z + dz * l + nz * o,
+          ]
+          const quad = (
+            layer: number,
+            col: number,
+            p: number[],
+            q: number[],
+            r: number[],
+            u: number[],
+          ) => {
+            tri(layer, col, [...p, ...q, ...r], [0, 0, 1, 0, 0, 1])
+            tri(layer, col, [...r, ...q, ...u], [0, 1, 1, 0, 1, 1])
+          }
+          for (let k = 0; k < nG; k++) {
+            const l = (k - (nG - 1) / 2) * spacing
+            const left = at(l - W / 2, 0.27, high - 0.06),
+              right = at(l + W / 2, 0.27, high - 0.06),
+              tip = at(l, 0.27, high + ridge)
+            tri(7, c, [...left, ...right, ...tip], [0, 0, 1, 0, 0.5, 1])
+            quad(
+              9,
+              rc,
+              left,
+              tip,
+              at(l - W / 2, -3.0, high + 0.05),
+              at(l, -3.0, high + ridge),
+            )
+            quad(
+              9,
+              rc,
+              tip,
+              right,
+              at(l, -3.0, high + ridge),
+              at(l + W / 2, -3.0, high + 0.05),
+            )
+            // White border follows the cross gable pitch, including scalloped trim.
+            for (const sign of [-1, 1]) {
+              const edge = at(l + (sign * W) / 2, 0.34, high - 0.04),
+                inner = at(l + sign * (W / 2 - 0.16), 0.35, high + 0.18)
+              quad(
+                7,
+                0xf0e9d8,
+                edge,
+                tip,
+                inner,
+                at(l, 0.35, high + ridge - 0.22),
+              )
+            }
+            local(0, 0xe8e3d8, l, high + 0.55, 0.32, 1.22, 1.06, 0.07)
+            local(0, 0x354752, l, high + 0.55, 0.37, 0.99, 0.86, 0.06)
+            local(0, 0xf0e9d8, l, high + 0.55, 0.41, 0.07, 0.87, 0.035)
+            if (id !== 337359986) {
+              const by = high / floors
+              local(0, 0xdacdb9, l, by, 0.75, W, 0.18, 1.48)
+              local(0, 0xe5ddcc, l, by + 0.93, 1.47, W, 0.08, 0.08)
+              for (let j = 0; j <= 12; j++)
+                local(
+                  0,
+                  0xece4d0,
+                  l - W / 2 + (j * W) / 12,
+                  by + 0.49,
+                  1.47,
+                  0.055,
+                  0.92,
+                  0.07,
+                )
+              for (const sign of [-1, 1])
+                local(
+                  0,
+                  0xe6dcc8,
+                  l + sign * (W / 2 - 0.1),
+                  by / 2,
+                  1.37,
+                  0.13,
+                  by,
+                  0.13,
+                )
+            }
+          }
+        }
+        if (known.feature === 'curtain') {
+          for (let k = 1; k < floors; k++)
+            local(0, 0x565c60, 0, (k * high) / floors, 0.045, len, 0.12, 0.13)
+          const n = Math.max(2, Math.round(len / 2.5))
+          for (let k = 1; k < n; k++)
+            local(
+              0,
+              0x4e5659,
+              -len / 2 + (k * len) / n,
+              high * 0.5,
+              0.06,
+              0.085,
+              high,
+              0.12,
+            )
+        }
+      }
+    }
+    if (id === 200029970) {
+      // The cadastral central bow identifies the circular portico visible in
+      // the historical sanatorium photograph (front to the south).
+      const px = 277 * S,
+        pz = -195 * S,
+        R = 8.5 * S,
+        ht = Math.min(10.7, high * 0.82)
+      for (let j = 0; j < 9; j++) {
+        const a = -1.42 + (j * 2.84) / 8,
+          U = px + R * Math.sin(a),
+          V = pz + R * Math.cos(a)
+        put(6, 0xe6d6ad, U, H + ht * 0.5 + 0.25, V, 0.62, ht, 0.62)
+        put(6, 0xe6ddc9, U, H + ht + 0.31, V, 0.9, 0.42, 0.9)
+        put(6, 0xc0ad8e, U, H + 0.24, V, 0.88, 0.42, 0.88)
+        if (j < 8) {
+          const b = a + 2.84 / 8,
+            X = px + R * Math.sin(b),
+            Z = pz + R * Math.cos(b)
+          put(
+            0,
+            0xe1cfa8,
+            (U + X) / 2,
+            H + ht + 0.68,
+            (V + Z) / 2,
+            0.98,
+            0.46,
+            Math.hypot(X - U, Z - V) + 0.09,
+            Math.atan2(X - U, Z - V),
+          )
+        }
+      }
+      put(6, 0x4c5352, px, H + ht + 1.05, pz, R * 2.12, 0.35, R * 2.12)
     }
     if (church) {
       gable(w * 0.84, d * 0.9, high + 0.22, 6.4)
@@ -736,16 +1154,10 @@ export function architecture(
             d + 0.58,
           )
       }
-    } else if (
-      (id === 537120852 || kind === 0 || shape === 'gabled') &&
-      rings[0].length <= 20 &&
-      w < 35
-    ) {
-      gable(w * 0.97, d * 0.95, high + 0.2, Math.min(d * 0.34, 4))
-      if (near) box(0x9b684d, w * 0.29, high + 2, 0, 0.62, 3.2, 0.72)
     }
     if (
       near &&
+      legacy &&
       id !== 537120852 &&
       id !== 2179672716 &&
       kind !== 2 &&
@@ -773,7 +1185,16 @@ export function architecture(
     g.setAttribute('color', new T.Float32BufferAttribute(c, 3))
     g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
     g.computeVertexNormals()
-    const obj = new T.Mesh(g, i === 7 ? roofMat : facade[i])
+    const obj = new T.Mesh(
+      g,
+      i === 9
+        ? detailedRoof
+        : i === 8
+          ? detailedFacade
+          : i === 7
+            ? roofMat
+            : facade[i],
+    )
     obj.castShadow = near
     obj.receiveShadow = true
     group.add(obj)

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p .cache
+for tile in N53E023 N53E024 N54E023 N54E024; do
+ curl -fL --retry 3 "https://s3.amazonaws.com/elevation-tiles-prod/skadi/${tile:0:3}/$tile.hgt.gz" -o ".cache/$tile.hgt.gz"
+done
+for country in lithuania belarus; do
+ code=lt
+ if [[ "$country" == belarus ]]; then code=by; fi
+ curl -fL --retry 3 "https://download.geofabrik.de/europe/$country-latest.osm.pbf" -o ".cache/$code.pbf"
+ python scripts/extract.py ".cache/$code.pbf" > ".cache/$code.ndjson"
+done
+python scripts/map.py .cache

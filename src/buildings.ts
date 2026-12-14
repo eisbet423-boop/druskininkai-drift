@@ -132,6 +132,14 @@ export function architecture(
     for (let k = 0; k < 3; k++) f.c.push(col.r, col.g, col.b)
   }
   const bases: number[][] = []
+  const plaques: {
+    name: string
+    x: number
+    y: number
+    z: number
+    angle: number
+  }[] = []
+
   for (const row of rows) {
     const [
       x,
@@ -263,8 +271,36 @@ export function architecture(
       shape3,
       Math.max(0, peak - eaves),
     )
+    // Choose a front edge facing the nearest actual street. This placement is
+    // inferred, but the address itself is sourced from OSM.
+    let frontage = -1,
+      frontScore = Infinity
+    if (!legacy && near && kind !== 2 && !known && facadeRings[0]) {
+      const r = facadeRings[0]
+      let area = 0
+      for (let j = 2; j < r.length; j += 2)
+        area += r[j - 2] * r[j + 1] - r[j] * r[j - 1]
+      for (let j = 2; j < r.length; j += 2) {
+        const dx = r[j] - r[j - 2],
+          dz = r[j + 1] - r[j - 1],
+          len = Math.hypot(dx, dz)
+        if (len < 2.8) continue
+        const u = (r[j] + r[j - 2]) / 2,
+          v = (r[j + 1] + r[j - 1]) / 2,
+          side = area > 0 ? 1 : -1,
+          nx = (side * dz) / len,
+          nz = (-side * dx) / len
+        const road = nearest(u + nx * 1.5, v + nz * 1.5)
+        const dot = (road.x - u) * nx + (road.z - v) * nz
+        const score = road.dist + (dot < 0 ? 65 : 0) - Math.min(len, 20) * 0.4
+        if (score < frontScore) {
+          frontScore = score
+          frontage = j
+        }
+      }
+    }
     const outline = facadeRings
-      .map((r) => {
+      .map((r, ringIndex) => {
         const pts: T.Vector2[] = []
         for (let i = 2; i < r.length; i += 2) {
           const u = r[i - 2],
@@ -323,7 +359,10 @@ export function architecture(
               for (let k = 0; k < count; k++) {
                 const r = hash(seed + f * 97 + k * 1481),
                   variant =
-                    f === 0 && k === Math.floor(count / 2) && r % 3 === 0
+                    f === 0 &&
+                    k === Math.floor(count / 2) &&
+                    ((ringIndex === 0 && i === frontage) ||
+                      ((known || !near) && r % 3 === 0))
                       ? 2
                       : len < 2.1 ||
                           [244061888, 200030124].includes(id) ||
@@ -352,6 +391,117 @@ export function architecture(
                   [l, t, rgt, b, rgt, t],
                 )
               }
+            if (near && kind !== 2 && !known && ringIndex === 0) {
+              const dX = U - u,
+                dZ = V - v,
+                angle = Math.atan2(dZ, dX),
+                mx = (u + U) / 2,
+                mz = (v + V) / 2
+              let area = 0
+              for (let j = 2; j < r.length; j += 2)
+                area += r[j - 2] * r[j + 1] - r[j] * r[j - 1]
+              const side = area > 0 ? 1 : -1,
+                nx = (side * dZ) / len,
+                nz = (-side * dX) / len
+              // A sill/coping band gives depth to residential facade, with a
+              // different front entrance width, canopy and trim by building ID.
+              if (
+                len > 2.8 &&
+                profile.style !== 6 &&
+                profile.style !== 5 &&
+                high > 2.3
+              ) {
+                put(
+                  0,
+                  0xafa99a,
+                  mx + nx * 0.035,
+                  H + 0.38,
+                  mz + nz * 0.035,
+                  len,
+                  0.17,
+                  0.13,
+                  -angle,
+                )
+                if (i === frontage) {
+                  const seed = hash(id),
+                    doorW = Math.min(
+                      1.43,
+                      Math.max(0.84, (len / count) * 0.49),
+                    ),
+                    entryX = u + (dX * (Math.floor(count / 2) + 0.5)) / count,
+                    entryZ = v + (dZ * (Math.floor(count / 2) + 0.5)) / count
+                  const hw = Math.min(high * 0.75, 2.4)
+                  put(
+                    0,
+                    0x72695e,
+                    entryX + nx * 0.055,
+                    H + hw / 2 + 0.24,
+                    entryZ + nz * 0.055,
+                    doorW,
+                    0.0 + hw,
+                    0.09,
+                    -angle,
+                  )
+                  put(
+                    0,
+                    0x374b51,
+                    entryX + nx * 0.109,
+                    H + hw * 0.71,
+                    entryZ + nz * 0.109,
+                    doorW * 0.78,
+                    hw * 0.34,
+                    0.02,
+                    -angle,
+                  )
+                  put(
+                    0,
+                    0xb9b5a5,
+                    entryX + nx * 0.3,
+                    H + 0.16,
+                    entryZ + nz * 0.3,
+                    doorW + 0.45,
+                    0.31,
+                    0.64,
+                    -angle,
+                  )
+                  if (seed % 3 !== 0)
+                    put(
+                      0,
+                      profile.roof,
+                      entryX + nx * 0.36,
+                      H + hw + 0.28,
+                      entryZ + nz * 0.36,
+                      doorW + 0.72,
+                      0.13,
+                      0.86,
+                      -angle,
+                    )
+                  const number = row[15]?.['addr:housenumber']
+                  if (number && plaques.length < 125) {
+                    const e = entryX + (dX / len) * (doorW * 0.5 + 0.35),
+                      f = entryZ + (dZ / len) * (doorW * 0.5 + 0.35)
+                    plaques.push({
+                      name: number,
+                      x: e + nx * 0.095,
+                      y: H + 1.95,
+                      z: f + nz * 0.095,
+                      angle: Math.atan2(nx, nz),
+                    })
+                  }
+                }
+              }
+              if (len > 3.2 && high > 3.1)
+                put(
+                  0,
+                  0x8e8f86,
+                  u + dX * 0.06 + nx * 0.08,
+                  H + high * 0.5,
+                  v + dZ * 0.06 + nz * 0.08,
+                  0.075,
+                  high,
+                  0.075,
+                )
+            }
             // Close gable/skillion end walls precisely under the polygonal roof.
             const A: [number, number] = [u, v],
               B: [number, number] = [U, V],
@@ -815,6 +965,61 @@ export function architecture(
             }
           }
         }
+        if (known.feature === 'veranda') {
+          const W = Math.min(8.7, len * 0.58),
+            dep = 1.35,
+            Ht = Math.min(3.2, high - 0.35)
+          local(0, 0x40525e, 0, 0.24, dep * 0.45, W + 0.3, 0.36, dep * 1.35)
+          for (let st = 0; st < 3; st++)
+            local(
+              0,
+              0x4c555c,
+              0,
+              0.055 + st * 0.095,
+              dep + 0.21 * (2 - st),
+              2.0,
+              0.13,
+              0.3,
+            )
+          local(
+            0,
+            0x656d6e,
+            0,
+            Ht + 0.24,
+            dep * 0.44,
+            W + 0.45,
+            0.15,
+            dep * 1.6,
+          )
+          local(0, 0xa9bdc2, 0, Ht - 0.11, dep, W, 0.22, 0.11)
+          for (let k = 0; k < 4; k++) {
+            const l = -W * 0.49 + k * W * 0.326
+            local(0, 0x96aab5, l, Ht * 0.5 + 0.2, dep, 0.16, Ht, 0.16)
+            if (k !== 1 && k !== 2)
+              local(
+                0,
+                0xa2b4bc,
+                l + (k === 0 ? 1 : -1) * W * 0.155,
+                0.92,
+                dep,
+                W * 0.31,
+                0.065,
+                0.09,
+              )
+          }
+          // Repeated original geometric openwork captures the carved valance.
+          for (let k = 0; k < Math.floor(W / 0.27); k++) {
+            const l = -W / 2 + (k + 0.5) * 0.27
+            local(6, 0xc0c9cd, l, Ht - 0.29, dep, 0.115, 0.22, 0.095)
+            local(6, 0xc0c9cd, l, Ht - 0.02, dep, 0.12, 0.12, 0.1)
+          }
+          local(0, 0xe3e1d3, -W * 0.38, 1.93, 0.11, 1.25, 1.78, 0.09)
+          local(0, 0x3f5157, -W * 0.38, 1.93, 0.17, 1.05, 1.57, 0.035)
+          local(0, 0xe2e1d7, -W * 0.38, 1.93, 0.2, 0.045, 1.55, 0.025)
+          local(0, 0xe3e1d3, W * 0.38, 1.93, 0.11, 1.25, 1.78, 0.09)
+          local(0, 0x3f5157, W * 0.38, 1.93, 0.17, 1.05, 1.57, 0.035)
+          local(0, 0xe2e1d7, W * 0.38, 1.93, 0.2, 0.045, 1.55, 0.025)
+        }
         if (known.feature === 'curtain') {
           for (let k = 1; k < floors; k++)
             local(0, 0x565c60, 0, (k * high) / floors, 0.045, len, 0.12, 0.13)
@@ -832,6 +1037,25 @@ export function architecture(
             )
         }
       }
+    }
+    if (id === 257551266 && near) {
+      // Confirmed refurbishment of Ateities g. 9 includes rooftop solar
+      // generation; precise panel layout is interpreted, not a survey.
+      for (let j = 0; j < 4; j++)
+        for (let k = 0; k < 6; k++) {
+          part(
+            0,
+            0x293d53,
+            (k - 2.5) * 1.62,
+            high + 0.48,
+            (j - 1.5) * 1.68,
+            1.45,
+            0.09,
+            1.34,
+            0,
+            0.18,
+          )
+        }
     }
     if (id === 200029970) {
       // The cadastral central bow identifies the circular portico visible in
@@ -1264,5 +1488,49 @@ export function architecture(
     obj.receiveShadow = true
     group.add(obj)
   })
+  if (plaques.length) {
+    const c = canvas(1024, Math.ceil(plaques.length / 8) * 64),
+      p: number[] = [],
+      uv: number[] = []
+    for (let i = 0; i < plaques.length; i++) {
+      const a = plaques[i],
+        X = (i % 8) * 128,
+        Y = Math.floor(i / 8) * 64
+      c.fillStyle = '#194775'
+      c.fillRect(X + 2, Y + 2, 124, 60)
+      c.strokeStyle = '#e7e8e4'
+      c.lineWidth = 3
+      c.strokeRect(X + 5, Y + 5, 118, 54)
+      c.font = 'bold 41px Arial'
+      c.fillStyle = '#fff'
+      c.textAlign = 'center'
+      c.textBaseline = 'middle'
+      c.fillText(a.name, X + 64, Y + 32, 111)
+      const w = 0.43,
+        h = 0.23,
+        s = Math.cos(a.angle),
+        t = Math.sin(a.angle)
+      const A = [a.x - (s * w) / 2, a.y - h / 2, a.z + (t * w) / 2],
+        B = [a.x + (s * w) / 2, a.y - h / 2, a.z - (t * w) / 2],
+        C = [A[0], a.y + h / 2, A[2]],
+        E = [B[0], a.y + h / 2, B[2]]
+      p.push(...A, ...B, ...C, ...C, ...B, ...E)
+      const l = (X + 2) / 1024,
+        r = (X + 126) / 1024,
+        b = 1 - (Y + 62) / c.canvas.height,
+        top = 1 - (Y + 2) / c.canvas.height
+      uv.push(l, b, r, b, l, top, l, top, r, b, r, top)
+    }
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+    g.computeVertexNormals()
+    const m = new T.Mesh(
+      g,
+      new T.MeshBasicMaterial({ map: texture(c), side: T.DoubleSide }),
+    )
+    m.userData.board = true
+    group.add(m)
+  }
   return bases
 }

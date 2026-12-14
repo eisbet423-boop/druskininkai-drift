@@ -11,11 +11,26 @@ export type Profile = {
   eave?: number
   peak?: number
   bay?: number
-  feature?: 'columns' | 'pediment' | 'timber' | 'balconies' | 'curtain'
+  feature?:
+    'columns' | 'pediment' | 'timber' | 'balconies' | 'curtain' | 'veranda'
 }
 // Profiles reflect visually reviewed exterior photographs, with heights from the
 // map where usable. They are reconstructions, not scans of the original facade.
 export const observed: Record<number, Profile> = {
+  // 2024 restored Markiewicz villa, KPD/Pilotas exterior: dark grey-blue
+  // timber, white mullions, hipped standing-seam roof, carved open veranda.
+  625974974: {
+    style: 11,
+    color: 0x566774,
+    roof: 0x777777,
+    shape: 'hipped',
+    floors: 1,
+    eave: 3.85,
+    peak: 7.3,
+    bay: 2.55,
+    feature: 'veranda',
+  },
+
   // Public photo reviewed: Ratnyčia has pale buff brick, rust-red trim, twin metal spires.
   216192282: {
     style: 13,
@@ -307,13 +322,37 @@ export function buildingProfile(b: House): Profile {
     style = 6
     c = 0xb7b0a1
   } else if (b[6] === 0 && b[12] !== 'flat') {
-    style = 11
+    // Individual deterministic alternatives for unsurveyed residential facades.
+    // Source materials and observed architectural profiles always win.
+    style = [0, 1, 2, 11, 15, 0][n % 6]
+    c =
+      style === 1 || style === 11
+        ? [0xceae8b, 0xb5b8a2, 0xdfd5bd, 0x92755b][n % 4]
+        : style === 2 || style === 15
+          ? [0xc7ab94, 0xaf8066, 0xc0ad8e][n % 3]
+          : c
+  } else if (b[6] === 0) {
+    style = [0, 2, 3, 0, 15][n % 5]
+  }
+  if (!b[10]) {
+    const tint = new T.Color(c)
+    const hsl = { h: 0, s: 0, l: 0 }
+    tint.getHSL(hsl)
+    tint.setHSL(
+      hsl.h,
+      Math.max(0, Math.min(1, hsl.s + (((n >>> 8) % 19) - 9) * 0.004)),
+      Math.max(0.26, Math.min(0.88, hsl.l + (((n >>> 16) % 19) - 9) * 0.003)),
+    )
+    c = tint.getHex()
   }
   return {
     style,
     color: color(b[10], c),
     roof: color(b[11] || b[14]?.[0] || '', roofColors[n % roofColors.length]),
-    bay: style === 6 ? 4.6 : style === 11 ? 2.9 : 3.15,
+    bay:
+      style === 6
+        ? 4.6
+        : (style === 11 ? 2.9 : 3.15) * (0.87 + ((n >>> 14) % 31) / 100),
   }
 }
 // 64 individual bays in a 2048² atlas: no per-building texture allocations.

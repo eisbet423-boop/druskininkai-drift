@@ -16,7 +16,10 @@ import {
 import { quality, mapConfig as cfg, S } from './mapConfig'
 import { Drive, keys, step } from './drive'
 import { Car } from './car'
+import { vehicles } from './bmw'
 import { Sound, Effects, gear, revs } from './fx'
+import { Traffic } from './traffic'
+import { initSignals } from './signals'
 import { clock } from './surface'
 const el = (s: string) => document.getElementById(s)!
 const select = (s: string) => el(s) as HTMLSelectElement
@@ -81,26 +84,56 @@ function radar(d: Drive) {
 }
 async function start() {
   await Promise.all([loadMap(), R.init()])
+  initSignals()
   const stage = new Stage(),
     d = new Drive(),
     car = new Car(stage.scene, stage.camera),
     audio = new Sound(),
-    fx = new Effects(stage.scene)
-  let q = matchMedia('(pointer:coarse)').matches ? 0 : 1,
+    fx = new Effects(stage.scene),
+    traffic = new Traffic(stage.scene, d)
+  let q =
+      matchMedia('(pointer:coarse)').matches ||
+      (navigator.hardwareConcurrency || 8) <= 4 ||
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ??
+        8) <= 4
+        ? 0
+        : 1,
     day = 0,
     snap = true,
     toastTime = 0,
     last = performance.now(),
     acc = 0,
-    refresh = 0
+    refresh = 0,
+    statTime = 0,
+    frameSum = 0,
+    frameCount = 0,
+    frameMs = 16
   const dialog = el('settings') as HTMLDialogElement
   const travel = select('travel'),
     view = select('view')
   const configure = () => stage.configure(q, day)
+  const garage = select('vehicle')
+  vehicles.forEach((v, i) => garage.add(new Option(v, String(i))))
+  garage.selectedIndex = 2
+  car.select(2)
+  garage.onchange = () => {
+    car.select(garage.selectedIndex)
+    ;(el('paint') as HTMLInputElement).value = [
+      '#c4372d',
+      '#dfdfdc',
+      '#264c86',
+      '#858b8e',
+    ][garage.selectedIndex]
+    snap = true
+    toast(vehicles[garage.selectedIndex])
+  }
+  el('paint').oninput = (e) =>
+    car.setColor((e.target as HTMLInputElement).value)
   configure()
   select('quality').selectedIndex = q
   select('day').selectedIndex = day
   function arrive(i: number) {
+    traffic.clear()
     d.travel(i)
     car.pitch = car.look = car.orbitHold = 0
     const target = places[i][3]
@@ -175,6 +208,11 @@ async function start() {
     audio.volume = Number((e.target as HTMLInputElement).value) / 100
     audio.muted = false
     waves()
+  }
+  select('adaptive').onchange = () => configure()
+  select('traffic').onchange = () => {
+    traffic.enabled = select('traffic').selectedIndex === 0
+    if (!traffic.enabled) traffic.clear()
   }
   select('quality').onchange = () => {
     q = select('quality').selectedIndex
@@ -273,22 +311,50 @@ async function start() {
   }
   document.oncontextmenu = (e) => e.preventDefault()
   function frame(now: number) {
-    const dt = clamp((now - last) / 1000, 0, 0.1)
+    const elapsed = Math.max(0, now - last)
+    const dt = clamp(elapsed / 1000, 0, 0.1)
     last = now
     if (!dialog.open && !document.hidden) {
       acc += dt
       while (acc >= step) {
+        traffic.tick(q)
         d.tick()
         acc -= step
       }
       clock.value += dt
       stage.world.update(d.x, d.z, q, day === 2, snap)
+      traffic.render()
+      stage.world.signalUpdate(traffic.time)
       car.update(d, dt, day === 2, snap)
       fx.update(d, dt, q)
       audio.update(d, false)
       stage.draw(d.x, height(d.x, d.z), d.z)
+      frameSum += elapsed
+      frameCount++
+      statTime += elapsed / 1000
+      if (statTime >= 2.2 && !snap) {
+        frameMs = frameSum / Math.max(1, frameCount)
+        if (select('adaptive').selectedIndex === 0) stage.adapt(frameMs, q)
+        const info = stage.renderer.info.render
+        el('perf').textContent =
+          Math.round(1000 / Math.max(1, frameMs)) +
+          ' FPS · ' +
+          stage.pixelRatio.toFixed(2) +
+          '× · ' +
+          traffic.agents.length +
+          ' auto'
+        ;(window as any).__driftStats = {
+          fps: 1000 / Math.max(1, frameMs),
+          calls: info.calls,
+          triangles: info.triangles,
+          dpr: stage.pixelRatio,
+          traffic: traffic.agents.length,
+          trafficEdges: traffic.graph.edges.length,
+        }
+        frameSum = statTime = frameCount = 0
+      }
       if ((refresh -= dt) <= 0 || snap) {
-        refresh = 0.065
+        refresh = q === 0 ? 0.12 : 0.065
         radar(d)
         el('street').textContent =
           d.current.road[2] ||

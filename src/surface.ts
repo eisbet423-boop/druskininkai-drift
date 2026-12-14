@@ -100,7 +100,9 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
   }
   areas(ctx, t[4], '#858889')
   ctx.lineJoin = ctx.lineCap = 'round'
-  const roads = t[0].filter((r) => r[0] >= 0).sort((a, b) => a[0] - b[0])
+  const roads = t[0]
+    .filter((r) => r[0] >= 0 && !(r[1] & 1))
+    .sort((a, b) => a[0] - b[0])
   for (let pass = 0; pass < 2; pass++)
     for (const r of roads) {
       const major = r[0] >= 2,
@@ -194,6 +196,7 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
   const mat = new T.MeshLambertMaterial({ map })
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.grit = { value: grit }
+    shader.uniforms.fastGround = { value: res <= 768 ? 1 : 0 }
     shader.uniforms.timer = clock
     shader.uniforms.asphaltTex = { value: asphalt }
     shader.uniforms.pavingTex = { value: pavement }
@@ -205,12 +208,15 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
         '#include <begin_vertex>\nwp=position;',
       )
     shader.fragmentShader =
-      'varying vec3 wp; uniform sampler2D grit, asphaltTex, pavingTex, earthTex; uniform float timer;\n' +
+      'varying vec3 wp; uniform sampler2D grit, asphaltTex, pavingTex, earthTex; uniform float timer,fastGround;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
  vec2 p=wp.xz;
  float fleck=texture2D(grit,p*.19).r;
+ if(fastGround>.5){
+   diffuseColor.rgb*=clamp(.65+fleck*.45,.68,1.15);
+ } else {
  float broad=texture2D(grit,p*.013).r;
  float haze=texture2D(grit,p*.0016).r;
  if(diffuseColor.b>diffuseColor.r && diffuseColor.b<diffuseColor.r*1.45){
@@ -234,10 +240,11 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
  diffuseColor.rgb*=clamp(.70+soil*1.65,.72,1.32);
  }
  diffuseColor.rgb*=max(.45,1.+(fleck-.75)*.43+(broad-.75)*.36+(haze-.75)*.45);}
+ }
  `,
       )
   }
-  const grid = 48,
+  const grid = res >= 1280 ? 64 : 48,
     geo = new T.PlaneGeometry(D, D, grid, grid)
       .rotateX(-Math.PI / 2)
       .translate(x + D / 2, 0, z + D / 2)

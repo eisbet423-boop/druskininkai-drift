@@ -4,12 +4,12 @@ export const mapConfig = {
   roadWidth: 1.09,
   activeZone: 'full' as 'center' | 'full',
   radius: { center: 3000, full: 15000 },
-  terrainStrength: 0.55,
+  terrainStrength: 1,
   tileMeters: 384,
 }
 export const S = mapConfig.worldScale
 export const quality = [
-  { name: 'Low', dpr: 1, radius: 290, trees: 0.38, shadow: 0, smoke: 16 },
+  { name: 'Low', dpr: 0.85, radius: 265, trees: 0.29, shadow: 0, smoke: 16 },
   {
     name: 'Medium',
     dpr: 1.35,

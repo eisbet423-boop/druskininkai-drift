@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { makeBMW, type BMW } from './bmw'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Preserve moving wheel groups while combining the fixed parts of each material.
@@ -23,7 +24,7 @@ function batch(parent: T.Group) {
 }
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { canvas, texture } from './surface'
-import { height, clamp } from './map'
+import { roadHeight as height, clamp } from './map'
 import { delta, type Drive } from './drive'
 
 export function fade(color: string) {
@@ -90,6 +91,26 @@ export class Car {
   pitch = 0
   follow = 0
   mode = 0
+  vehicle = 0
+  variants = new Map<number, BMW>()
+  select(index: number) {
+    this.vehicle = index
+    if (index && !this.variants.has(index)) {
+      const v = makeBMW(index)
+      this.variants.set(index, v)
+      this.root.add(v.root, v.hood)
+    }
+    for (const [i, v] of this.variants) {
+      v.root.visible = i === index && this.mode === 0
+      v.hood.visible = i === index && this.mode === 2
+    }
+    this.shell.visible = index === 0 && this.mode === 0
+    this.hood.visible = index === 0 && this.mode === 2
+  }
+  setColor(color: string) {
+    const v = this.variants.get(this.vehicle)
+    ;(v?.paint ?? paint).color.set(color)
+  }
   constructor(
     public scene: T.Scene,
     public cam: T.PerspectiveCamera,
@@ -318,9 +339,16 @@ export class Car {
     this.root.position.set(x, y + 0.01, z)
     this.root.rotation.set(-slope, a, bank, 'YXZ')
     this.shell.rotation.z = clamp(d.slip * 0.08, -0.05, 0.05)
-    this.shell.visible = this.mode === 0
-    this.hood.visible = this.mode === 2
-    for (const w of this.wheels) {
+    this.shell.visible = this.mode === 0 && this.vehicle === 0
+    this.hood.visible = this.mode === 2 && this.vehicle === 0
+    const active = this.variants.get(this.vehicle)
+    for (const [i, v] of this.variants) {
+      v.root.visible = i === this.vehicle && this.mode === 0
+      v.hood.visible = i === this.vehicle && this.mode === 2
+      v.root.rotation.z = this.shell.rotation.z
+      v.brake.color.setHex(d.hand || d.braking ? 0xff654b : 0xca2525)
+    }
+    for (const w of active?.wheels ?? this.wheels) {
       if (w.position.z > 0) w.rotation.y = d.steer
       w.rotation.order = 'YXZ'
       w.rotation.x += (d.forward * dt) / 0.37

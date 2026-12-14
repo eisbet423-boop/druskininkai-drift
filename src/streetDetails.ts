@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { signalAt, phase, type Signal } from './signals'
 import { height, nearest, width, type Tile } from './map'
 import { canvas, texture } from './surface'
 import type { Place } from './buildings'
@@ -191,20 +192,29 @@ export function streetDetails(
       if (n.dist > 10) continue
       post(x, z, 3.8)
       box(0x30383a, x, height(x, z) + 3.55, z, 0.31, 0.8, 0.24, a)
-      for (let j = 0; j < 3; j++) {
-        const U = x + s * 0.13,
-          V = z + c * 0.13
-        put(
-          7,
-          [0x532c2b, 0xffac20, 0x294e3f][j],
-          U,
-          height(x, z) + 3.81 - j * 0.25,
-          V,
-          0.19,
-          0.19,
-          0.1,
-          a,
-        )
+      const signal = signalAt(u, v, 1.5)
+      if (signal) {
+        const lights: T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[] = []
+        for (let j = 0; j < 3; j++) {
+          const m = new T.Mesh(
+            new T.SphereGeometry(0.095, 9, 7),
+            new T.MeshBasicMaterial({ color: 0x383939 }),
+          )
+          m.position.set(
+            x + s * 0.145,
+            height(x, z) + 3.81 - j * 0.25,
+            z + c * 0.145,
+          )
+          m.userData.ownMaterial = true
+          group.add(m)
+          lights.push(m)
+        }
+        const heads = (group.userData.signalHeads ??= []) as {
+          signal: Signal
+          angle: number
+          lights: typeof lights
+        }[]
+        heads.push({ signal, angle: a, lights })
       }
     } else if (type === 'v4_lamp') {
       box(0x777e81, u, h + 3, v, 0.12, 6, 0.12)

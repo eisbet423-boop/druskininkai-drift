@@ -1,10 +1,10 @@
-# Druskininkai Drift V4 — release candidate
+# Druskininkai Drift V5 — release candidate
 
 Naršyklinis 3D vairavimo žaidimas su galiniais ratais varomu kupė ir 15 km spindulio žemėlapiu. Startuosi M. K. Čiurlionio gatvėje prie „Aido“. Nuvilk vaizdą į šoną, kad apžiūrėtum pastatus. Automobiliui pajudėjus kamera vėl seka važiavimo kryptį.
 
 ## Kur pradėti
 
-Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 34 pasirinkimai. Siūlomas trumpas maršrutas nuo „Aido“ veda M. K. Čiurlionio gatve vakarų kryptimi pro „The House“ ir bažnyčią iki Druskonio. Norėdamas išbandyti slydimą pasirink A4 žiedą.
+Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 41 pasirinkimas. Siūlomas trumpas maršrutas nuo „Aido“ veda M. K. Čiurlionio gatve vakarų kryptimi pro „The House“ ir bažnyčią iki Druskonio. Norėdamas išbandyti slydimą pasirink A4 žiedą.
 
 | Vieta | Ką verta apžiūrėti |
 | --- | --- |
@@ -21,11 +21,24 @@ Spustelėk mažąjį žemėlapį ir pasirink **Vieta**. Visoje zonoje yra 34 pas
 
 Aukščiai daugiausia paremti GRPK ir LiDAR statistika, o OSM height/levels bei roof:shape žymos naudojamos, kai pateiktos. Nežinomi fasadai, aukštų skaičiai ir stogo tipai vertinami procedūriškai; jie nėra išmatuoti. Išskirtinių statinių detalės sumodeliuotos atskirai pagal nuotraukas, likusios sienos ir langai generuojami. Parduotuvių pavadinimai atitinka turėto duomenų rinkinio arba nuotraukos laikotarpį. Vitrinų vietos, medžiai, automobilių išdėstymas aikštelėse ir modernios stoties stoginė yra apytiksliai. Visos teritorijos fasadai nėra fotogrametriškai išmatuoti.
 
+
+## V5 – pastatai, miško kadastras, eismas ir BMW
+
+- 1 140 papildomų GRPK pastatų kontūrų, iš viso 18 920. 541 papildomo statinio aukštis paremtas LiDAR, 599 – įvertintas. 5 826 OSM adresų žymos; namų numeriai rodomi prie artimų pastatų. Fasadai individualizuojami pagal geometriją, paskirtį, turimus architektūrinius atributus ir deterministinį variantą, tačiau ne visi patikrinti nuotraukose.
+- Šv. Jokūbo g. 17 istorinė vila ir Ateities g. 9 daugiabutis patikslinti pagal viešus restauravimo / renovavimo šaltinius. Žaidime yra 41 greito perkėlimo vieta.
+- 22 859 miškų sklypų atributai iš oficialaus miškų kadastro, 3 649 medžių duomenų chunk'ai. Atskiri pušų, eglių, beržų ir kitų lapuočių modeliai; sklypo vyraujanti rūšis ir vidutinis aukštis naudojami kartu su V4 ortofoto išvestiniais lajų centrais. Želdiniai nėra kiekvieno realaus medžio inventorizacija.
+- 16 588 DTM aukščio statistikos taškai, interpoliuojami 16 m žingsniu centrinėje 8,192 km pločio srityje, toliau – ankstesnis SRTM. 30 tiltų kelio linijų aukščio profilių, atskira pakelta važiuojamoji dalis, turėklai ir atramos. Tilto konstrukcija bei kelių nuolydis yra interpretacija, ne inžinerinis matavimas.
+- 12 447 atkarpų ir 321 gatvės auditavimo katalogas. Tik 55 atkarpose yra tiesioginiai OSM ženklinimo atributai; likusios 12 392 interpretuojamos pagal kelių klasę, juostų skaičių ir papildomas žymas.
+- 13 veikiančių šviesoforų taškų, AI eismo grafas (20 761 kryptinė briauna), eismo kryptys, sustojimai ir praleidimas, reakcija į žaidėją. Eismo tankis pagal grafikos režimą 7 / 13 / 22, galima išjungti. Tik žaidimo šviesoforų ciklai, ne realių sankryžų valdiklių duomenys.
+- Garaže – BMW M3 E30, E36 ir E46 originalūs stilizuoti modeliai bei ankstesnis automobilis; keičiama spalva. Išsaugota ankstesnė bendra drifto fizika, kameros ir valdymas. Modeliai nėra gamintojo skenuoti ar licencijuoti modeliai, o jų fizika nėra individualaus BMW simuliacija.
+- Automatinis Low silpniems / mobiliems įrenginiams, kintamas DPR, ribotas aktyvių chunk'ų ir AI automobilių skaičius. Diagnostika pauzės lange.
+- V5 audito duomenys: [added buildings](research/added-buildings-v5.csv), [road marking audit](research/road-marking-audit-v5.csv), [validation](research/validation-v5.md). V5 atnaujinimas vykdomas ant V4 duomenų (atkūrus V4 zone failus); su pirminiais V4 geoduomenų cache failais ir Python priklausomybėmis paleisti `python scripts/forest_fetch.py ../data/forest-v5`, tada `python scripts/upgrade_v5.py ../data`. Pirmiau atsisiųsti išrašus kaip aprašyta ankstesnių etapų skyriuje.
+
 ## V4 – miesto gatvių ir želdinių tikslinimas
 
 - 12 447 chunk kelių atkarpų susietos su 4 058 OSM kelio linijomis; 1 524 atkarpose išsaugotas greičio limitas, 693 – juostų skaičius, 138 – šaligatvių atributai. Fiziniai kelio pločiai ir važiavimo logika išsaugoti.
 - 9 oficialaus ORT10LT klodai (36 km², 0,5 m eksporto pikselis) panaudoti vietinei paviršiaus analizei. Išvestiniai duomenys: 4 352 stogų RGB įverčiai, 10 760 galimų medžių lajų centrų, 274 3 m paviršiaus klasių chunk'ai. Originalios ortofoto nuotraukos nepakuojamos; vieši duomenys pagal CC BY 4.0, © NŽT / SSVA.
-- 134 pagal tikras kelių sankryžas išvestos gatvių pavadinimų lentelės; 153 Give Way, 24 Stop, 13 šviesoforų taškų iš OSM; papildomi dviračių stovai, šiukšliadėžės, fontanai, stulpai, informacinės vietos, medžių eilės, gyvatvorės. Mapped points are retained even where a physical model is not yet possible. Signs are visual, traffic simulation is not added.
+- 134 pagal tikras kelių sankryžas išvestos gatvių pavadinimų lentelės; 153 Give Way, 24 Stop, 13 šviesoforų taškų iš OSM; papildomi dviračių stovai, šiukšliadėžės, fontanai, stulpai, informacinės vietos, medžių eilės, gyvatvorės. Mapped points are retained even where a physical model is not yet possible. V4 ženklai buvo tik vizualūs; V5 pridėtas eismas.
 - 73 OSM pavadinimų įrašai fasadų kataloge (21 papildymas nuo V3). M. K. Čiurlionio g. 71, 99 ir prekybos centras 107 tikrinti 2026 m. rugpjūčio Google Street View panoramomis (tik vizualinė peržiūra). Atkurti dekoratyvūs tiltelio turėklai, Maxima XX plytų fasadas, IKI tamsaus fasado juosta, iškabos, papildoma parkavimo aikštelė, gatvės detalės; Ratnyčios bažnyčia, Eglė+, ligoninė, Lidl gavo atskirus profilius. 4 naujos greito perkėlimo vietos.
 - Šaltinių ir pastabų sąrašas: [research/validation-v4.md](research/validation-v4.md). Tyrimų katalogai: [street inventory](research/street-inventory-v4.csv), [stogų spalvos](research/roof-colors-v4.csv.gz). Atkurti duomenis po V3 generavimo nuosekliai: `python scripts/street_inventory.py ../data/lt.pbf ../data/by.pbf`, `python scripts/ortho_fetch.py ../data/ortho-v4`, `python scripts/ortho_enrich.py ../data/ortho-v4`, `python scripts/ground_inventory.py ../data/ortho-v4`. Nevykdyti dviejų zone generatorių lygiagrečiai.
 - Tai ne geodeziškai patvirtinta 1:1 fotogrametrija: stogų spalvos, lajų centrai ir dangos klasės yra ortofoto interpretacija (galimos šešėlių/žolės klasifikavimo klaidos), fasadų modeliai – originalios rekonstrukcijos, o ne realių nuotraukų tekstūros. Kiti pastatai ir miškai iš V3 geometrijos šaltinių. Tiksli kiekvieno privataus pastato architektūra ir medžio rūšis dar nėra žinomos. 
@@ -128,7 +141,7 @@ Centras 54.015, 23.980. Pateiktas rinkinys sudarytas iš 2026-12-13 [Lietuvos](h
 | Užpildytos erdvinės dalys | 4 934 |
 | OSM kelių objektai | 4 058 |
 | Kelių, privažiavimų ir miško keliukų ašių ilgis prieš mastelio pakeitimą | apie 1 974 km |
-| Pastatų kontūrų įrašai | 17 780 |
+| Pastatų kontūrų įrašai | 18 920 |
 | Takų ir pėsčiųjų zonų objektai | 1 126 |
 | Stotelių taškai / suolai / tvoros | 169 / 87 / 149 |
 | Stovėjimo aikštelių objektai | 131 |
@@ -164,8 +177,8 @@ Pridėdamas savitą pastatą, surask jo vidinį Osmium Area ID (way × 2, relati
 
 ## Patikra ir ribos
 
-Paleidęs Vite kūrimo serverį atverk [physics.html](http://localhost:5173/physics.html). Šis testas pereina per visas 34 vietas, atlieka 470 fiksuotų fizikos žingsnių, tikrina pastatų poligonus, vidinius kiemus, devynis orientyrus, aikštelės susidūrimų zonas, įsibėgėjimą, taškus ir grįžimą į kelią. Paskutinė eilutė turi būti **PASS**.
+Paleidęs Vite kūrimo serverį atverk [physics.html](http://localhost:5173/physics.html). Šis testas pereina per visas 41 vietą, atlieka 470 fiksuotų fizikos žingsnių, tikrina pastatų poligonus, vidinius kiemus, devynis orientyrus, aikštelės susidūrimų zonas, įsibėgėjimą, taškus ir grįžimą į kelią. Paskutinė eilutė turi būti **PASS**.
 
-Rapier 3D skaičiuoja kėbulo judėjimą horizontalioje plokštumoje su 90 Hz žingsniu, padangų impulsais ties ašimis ir pastatų sienomis bei stovinčių automobilių kliūtimis. Vaizduojamas automobilio aukštis ir pasvirimas seka reljefą. Vandenyje automobilis grąžinamas į kelią. Medžiai, atitvarai ir žibintai yra dekoratyvūs. Nėra eismo, nepriklausomos pakabos, tikslių daugiaaukščių sankryžų ar pilnos kiekvieno pastato rekonstrukcijos. Miškų tankis, fasadai, perėjų ženklai ir apšvietimas stilizuoti. Galimi ženklinimo persidengimai.
+Rapier 3D skaičiuoja kėbulo judėjimą horizontalioje plokštumoje su 90 Hz žingsniu, padangų impulsais ties ašimis ir pastatų sienomis bei stovinčių automobilių kliūtimis. Vaizduojamas automobilio aukštis ir pasvirimas seka reljefą. Vandenyje automobilis grąžinamas į kelią. Medžiai, atitvarai ir žibintai yra dekoratyvūs. V5 AI eismas veikia ir atsižvelgia į šviesoforus, tačiau nėra nepriklausomos pakabos, tikslių daugiaaukščių sankryžų fizikos ar pilnos kiekvieno pastato foto rekonstrukcijos. Miškų tankis, fasadai, perėjų ženklai ir apšvietimas stilizuoti. Galimi ženklinimo persidengimai.
 
-Tikrinant naudota „Chromium“ ir jutiklinio ekrano emuliacija. Realių telefonų FPS neišmatuotas. Tolesni darbai pagal svarbą būtų fizinių telefonų profiliavimas su renderer.info, ratų kontaktų ir tiltų aukščio modeliavimas, paskui tikslesni fasadai pagal originalius eskizus.
+Tikrinant naudota „Chromium“ ir jutiklinio ekrano emuliacija. Realių telefonų FPS neišmatuotas. V5 testų rezultatai ir neišspręstos ribos aprašyti [research/validation-v5.md](research/validation-v5.md).

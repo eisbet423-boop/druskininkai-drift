@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { height, clamp } from './map'
+import { roadHeight as height, clamp } from './map'
 import { fade } from './car'
 import { quality } from './mapConfig'
 import type { Drive } from './drive'

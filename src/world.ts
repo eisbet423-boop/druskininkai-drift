@@ -1,15 +1,27 @@
+import { phase, type Signal } from './signals'
+import { bridgeDecor } from './bridges'
 import { parking } from './parking'
 import { streetDetails } from './streetDetails'
 import coverage from './orthoCoverage.json'
 import { storefronts } from './storefronts'
 import * as T from 'three'
-import { D, height, key, tiles, blank, width, nearest, type House } from './map'
+import {
+  D,
+  height,
+  key,
+  tiles,
+  blank,
+  width,
+  nearest,
+  forestStand,
+  type House,
+} from './map'
 import crossings from './crossings.json'
 import { quality, S } from './mapConfig'
 import { floorTile, canvas, texture } from './surface'
 
 import { architecture } from './buildings'
-import { treeMesh, pine, leaf } from './trees'
+import { treeMesh, pine, leaf, spruce, birch, broadleaf } from './trees'
 const plain = new T.MeshLambertMaterial({ flatShading: true })
 const lamp = new T.MeshBasicMaterial({ color: 0xffe6ae })
 const sign = canvas(128)
@@ -55,6 +67,9 @@ const shapes = [
   treeMesh,
   treeMesh,
   new T.CylinderGeometry(0.5, 0.5, 1, 10).rotateZ(Math.PI / 2),
+  treeMesh,
+  treeMesh,
+  treeMesh,
 ]
 const dummy = new T.Object3D()
 const colour = new T.Color()
@@ -130,6 +145,7 @@ function build(i: number, j: number, q: number, near: boolean) {
     mapped = false,
     crown = 0,
     surveyedHeight = 0,
+    species = 0,
   ) {
     const h = height(u, v),
       y =
@@ -160,7 +176,15 @@ function build(i: number, j: number, q: number, near: boolean) {
       return
     const breadth = 0.74 + ((Math.abs(Math.sin(u * 23 + v)) * 757) % 1) * 0.52
     put(
-      pine ? 8 : 9,
+      species === 2
+        ? 11
+        : species === 3
+          ? 12
+          : species === 4
+            ? 13
+            : pine
+              ? 8
+              : 9,
       color,
       u,
       h + y * 0.48,
@@ -173,7 +197,7 @@ function build(i: number, j: number, q: number, near: boolean) {
     if (near)
       put(
         6,
-        pine ? 0x746451 : 0x807566,
+        species === 3 ? 0xb7b9aa : pine ? 0x746451 : 0x807566,
         u,
         h + y * 0.23,
         v,
@@ -199,18 +223,28 @@ function build(i: number, j: number, q: number, near: boolean) {
       !mapped &&
       !near &&
       q === 0 &&
-      Math.abs(Math.sin(u * 19 + v * 5)) < 0.55
+      Math.abs(Math.sin(u * 19 + v * 5)) < 0.65
     )
       continue
-    const [leafType, , h, w] = name.split('|')
+    const [leafType, sp, h, w] = name.split('|')
+    const [st, sh] = forestStand(t, u, v)
+    const species = /betula|berž/i.test(sp ?? '')
+      ? 3
+      : /picea|eglė/i.test(sp ?? '')
+        ? 2
+        : /pinus|puš/i.test(sp ?? '')
+          ? 1
+          : st
+
     const crown = mapped ? Number(w) || 0 : Number(name) || 0
     tree(
       u,
       v,
-      leafType === 'needleleaved',
+      leafType === 'needleleaved' || species === 1 || species === 2,
       true,
       crown,
-      mapped ? Number(h) || 0 : 0,
+      mapped ? Number(h) || sh || 0 : sh || 0,
+      species,
     )
   }
   for (const [k, , p] of t[6]) {
@@ -248,7 +282,18 @@ function build(i: number, j: number, q: number, near: boolean) {
       continue
     if (near && rand() < 0.13)
       put(2, 0x486734, u, height(u, v) + 0.5, v, 2.4, 1.6, 2.3)
-    else tree(u, v, kind === 2 && rand() < 0.88)
+    else {
+      const [species, mean] = forestStand(t, u, v)
+      tree(
+        u,
+        v,
+        species ? species <= 2 : kind === 2 && rand() < 0.88,
+        false,
+        0,
+        mean ? mean * (0.85 + rand() * 0.28) : 0,
+        species,
+      )
+    }
   }
   // Shrubs planted in the park belts. A separate seed keeps the neighbourhood stable across LOD changes.
   if (Math.hypot(x, z) < 1950 * S) {
@@ -279,8 +324,10 @@ function build(i: number, j: number, q: number, near: boolean) {
     }
     seed = oldSeed
   }
+  bridgeDecor(group, i, j, put, near)
   for (const r of t[0]) {
     const [type, flags, , p] = r
+    if (type >= 0 && flags & 1) continue
     const half = type < 0 ? 0 : width(r) / 2
     let run = 0
     for (let k = 2; k < p.length; k += 2) {
@@ -354,7 +401,7 @@ function build(i: number, j: number, q: number, near: boolean) {
             const low = height(...(at(l, o) as [number, number])),
               high = height(...(at(end, o) as [number, number]))
             const slope = -Math.atan2(high - low, end - l)
-            if (type >= 3 || flags & 1)
+            if ((type >= 3 || flags & 1) && r[5]?.lane_markings !== 'no')
               box(
                 0xece5ce,
                 u,
@@ -457,8 +504,10 @@ function build(i: number, j: number, q: number, near: boolean) {
             ),
           )
         const solid =
-          r[2]?.startsWith('M. K. Čiurlionio') &&
-          Math.hypot(ax / S, az / S) < 170
+          meta?.overtaking === 'no' ||
+          meta?.['change:lanes'] === 'no' ||
+          (r[2]?.startsWith('M. K. Čiurlionio') &&
+            Math.hypot(ax / S, az / S) < 170)
         const stripeStep = solid ? 3 : 6
         if (type !== 4 && meta?.lane_markings !== 'no' && lanes > 1)
           for (
@@ -785,15 +834,21 @@ function build(i: number, j: number, q: number, near: boolean) {
     if (!items.length) return
     const m = new T.InstancedMesh(
       shapes[id],
-      id === 8
-        ? pine
-        : id === 9
-          ? leaf
-          : id === 3
-            ? lamp
-            : id === 5
-              ? signMat
-              : plain,
+      id === 11
+        ? spruce
+        : id === 12
+          ? birch
+          : id === 13
+            ? broadleaf
+            : id === 8
+              ? pine
+              : id === 9
+                ? leaf
+                : id === 3
+                  ? lamp
+                  : id === 5
+                    ? signMat
+                    : plain,
       items.length / 9,
     )
     for (let k = 0; k < items.length; k += 9) {
@@ -817,6 +872,7 @@ function build(i: number, j: number, q: number, near: boolean) {
       if (m instanceof T.InstancedMesh) m.dispose()
       else if (m instanceof T.Mesh) {
         m.geometry.dispose()
+        if (m.userData.ownMaterial) m.material.dispose()
         if (m.userData.board) {
           m.material.map.dispose()
           m.material.dispose()
@@ -833,6 +889,23 @@ export class World {
   )
   constructor(public scene: T.Scene) {
     scene.add(...this.lights)
+  }
+  signalUpdate(time: number) {
+    for (const t of this.active.values())
+      for (const h of (t.group.userData.signalHeads ?? []) as {
+        signal: Signal
+        angle: number
+        lights: T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[]
+      }[]) {
+        const n = phase(h.signal, h.angle, time)
+        h.lights.forEach((m, i) =>
+          m.material.color.setHex(
+            i === n
+              ? [0xff2222, 0xffb12c, 0x43f17c][i]
+              : [0x4c201f, 0x4d4022, 0x21422b][i],
+          ),
+        )
+      }
   }
   clear() {
     for (const t of this.active.values()) t.dispose()
@@ -862,7 +935,8 @@ export class World {
     let budget = instant ? 8 : 1
     for (const { i, j, d, id } of list.sort((a, b) => a.d - b.d)) {
       const old = this.active.get(id),
-        near = d < D * (old?.near ? 1.5 : 1.15)
+        near =
+          d < D * (q === 0 ? (old?.near ? 1.12 : 0.9) : old?.near ? 1.5 : 1.15)
       if (old && old.near === near) continue
       if (!budget--) break
       old?.dispose()

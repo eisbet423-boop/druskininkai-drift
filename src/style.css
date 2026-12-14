@@ -516,3 +516,18 @@ select {
     width: 85px;
   }
 }
+
+#perf {
+  font:
+    600 11px Manrope,
+    sans-serif;
+  color: #95a6b6;
+  text-align: center;
+  margin: 5px 0 12px;
+}
+#paint {
+  height: 34px;
+  padding: 3px;
+  background: #24313f;
+  border: 1px solid #ffffff35;
+}

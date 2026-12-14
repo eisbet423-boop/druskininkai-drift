@@ -1,0 +1,153 @@
+<!doctype html><meta charset="utf-8" /><title>V5 regression</title>
+<pre></pre>
+<script type="module">
+  import {
+    loadMap,
+    tiles,
+    bridges,
+    bridgeY,
+    roadHeight,
+    height,
+    places,
+    nearest,
+    forestStand,
+    D,
+  } from './src/map'
+  import { initSignals, signals, phase } from './src/signals'
+  import { Traffic } from './src/traffic'
+  import { Drive, step } from './src/drive'
+  import * as T from 'three'
+  import R from '@dimforge/rapier3d-compat'
+  const log = (...x) =>
+    (document.querySelector('pre').textContent += x.join(' ') + '\n')
+  try {
+    await Promise.all([loadMap(), R.init()])
+    initSignals()
+    let buildings = 0,
+      added = 0,
+      address = 0,
+      forest = 0
+    for (const [k, t] of Object.entries(tiles)) {
+      buildings += t[1].length
+      for (const b of t[1]) {
+        if (b[13]?.[9] === 'GRPK V5 added') added++
+        if (b[15]?.['addr:housenumber']) address++
+      }
+      if (t[9]) {
+        if (atob(t[9]).length !== 1152) throw Error('Forest grid ' + k)
+        forest++
+      }
+    }
+    if (buildings < 18800 || added < 1000 || address < 5800 || forest < 3500)
+      throw Error('V5 map layers')
+    log(
+      'Buildings',
+      buildings,
+      'new',
+      added,
+      'address',
+      address,
+      'forest chunks',
+      forest,
+    )
+    if (bridges.length < 16) throw Error('No bridge deck data')
+    for (const b of bridges) {
+      if (
+        ![b.length, b.y0, b.y1, bridgeY(b, b.length / 2)].every(Number.isFinite)
+      )
+        throw Error('Bridge ' + b.id)
+      for (let i = 2; i < b.p.length; i += 2) {
+        const x = (b.p[i] + b.p[i - 2]) / 2,
+          z = (b.p[i + 1] + b.p[i - 1]) / 2
+        if (
+          !Number.isFinite(roadHeight(x, z)) ||
+          roadHeight(x, z) < height(x, z) - 0.01
+        )
+          throw Error('Deck height')
+      }
+    }
+    log('Bridge profiles', bridges.length)
+    if (signals.length !== 13) throw Error('Signal count ' + signals.length)
+    for (const s of signals) {
+      const a = new Set(
+        Array.from({ length: 47 }, (_, t) => phase(s, s.angle, t)),
+      )
+      if (a.size !== 3) throw Error('Signal phase')
+    }
+    log('Signals red/yellow/green', signals.length)
+    const drive = new Drive()
+    drive.travel(13)
+    const tr = new Traffic(new T.Scene(), drive)
+    const edges = tr.graph.edges
+    if (edges.length < 10000) throw Error('Road graph ' + edges.length)
+    let oneway = 0
+    for (const e of edges) {
+      if (
+        ['yes', '-1', '1'].includes(e.road[5]?.oneway) ||
+        e.road[5]?.junction === 'roundabout'
+      ) {
+        oneway++
+        if (e.b.out.some((f) => f.b === e.a))
+          throw Error('Wrong-way edge ' + e.road[5]?.id)
+      }
+    }
+    const controlled = [...tr.graph.nodes.values()].filter(
+      (n) => n.control,
+    ).length
+    if (!controlled) throw Error('No signal-controlled nodes')
+    log(
+      'Road graph',
+      edges.length,
+      'one-way edges',
+      oneway,
+      'signal nodes',
+      controlled,
+    )
+    tr.tick(2)
+    if (tr.agents.length < 8) throw Error('Traffic spawn')
+    const first = tr.agents[0],
+      x0 = first.x,
+      z0 = first.z
+    let moved = 0,
+      colliders = 0,
+      maxTraffic = 0
+    for (let i = 0; i < 2700; i++) {
+      tr.tick(2)
+      drive.tick()
+      if (
+        tr.agents.some((a) => ![a.x, a.z, a.v, a.angle].every(Number.isFinite))
+      )
+        throw Error('Invalid traffic position')
+      if (tr.agents.includes(first))
+        moved = Math.max(moved, Math.hypot(first.x - x0, first.z - z0))
+      colliders = Math.max(colliders, tr.agents.filter((a) => a.body).length)
+      maxTraffic = Math.max(maxTraffic, tr.agents.length)
+    }
+    tr.render()
+    if (moved < 7 || colliders < 1 || maxTraffic < 8)
+      throw Error(
+        'Traffic simulation did not move ' +
+          moved +
+          ' ' +
+          colliders +
+          ' ' +
+          maxTraffic,
+      )
+    log(
+      'AI vehicles',
+      maxTraffic,
+      'first travelled at least',
+      Math.round(moved),
+      'm, nearby collision bodies',
+      colliders,
+    )
+    tr.enabled = false
+    tr.tick(2)
+    if (tr.agents.length) throw Error('Disable traffic')
+    log('Traffic disable verified')
+    log('PASS')
+  } catch (e) {
+    log('FAIL', e)
+    console.error(e)
+  }
+</script>

@@ -86,7 +86,8 @@
         href="https://www.openstreetmap.org/copyright"
         target="_blank"
         rel="noopener"
-        >© OpenStreetMap · GRPK · ORT10LT – NŽT / SSVA (CC BY 4.0)</a
+        >© OpenStreetMap · GRPK · ORT10LT – NŽT / SSVA · Miškų kadastras – RC /
+        Geoportal.lt</a
       >
       <div id="meter">
         <div class="read">
@@ -139,10 +140,27 @@
           <option>High</option>
         </select></label
       >
+      <label>Automobilis<select id="vehicle"></select></label>
+      <label
+        >Kėbulo spalva<input type="color" id="paint" value="#264c86"
+      /></label>
+      <label
+        >Adaptyvi raiška<select id="adaptive">
+          <option>Automatinė</option>
+          <option>Fiksuota</option>
+        </select></label
+      >
+      <label
+        >Eismas<select id="traffic">
+          <option>Įjungtas</option>
+          <option>Išjungtas</option>
+        </select></label
+      >
       <label
         >Garsas<input type="range" min="0" max="100" value="32" id="volume"
       /></label>
       <p id="info"></p>
+      <p id="perf" aria-live="off"></p>
       <button id="resume">TĘSTI VAŽIAVIMĄ</button>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

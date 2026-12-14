@@ -29,7 +29,8 @@ export type House = [
   string,
   string,
   BuildingMeta?,
-  [color: string, source: string, deviation: number]?,
+  ([color: string, source: string, deviation: number] | null)?,
+  Record<string, string>?,
 ]
 type Poly = number[][]
 export type Tile = [
@@ -42,10 +43,26 @@ export type Tile = [
   [number, string, number[]][],
   [string, number, number, string][],
   string?,
+  string?,
 ]
 export const blank: Tile = [[], [], [], [], [], [], [], []]
 export let tiles: Record<string, Tile>
 let heights: number[]
+let fine: [number, number, number, number, number[]] | undefined
+export type Bridge = {
+  id: number
+  name: string
+  w: number
+  p: number[]
+  cum: number[]
+  length: number
+  y0: number
+  y1: number
+}
+export const bridges: Bridge[] = []
+const bridgeTiles = new Map<string, Bridge[]>()
+const forestCache = new WeakMap<Tile, Uint8Array>()
+
 export const key = (i: number, j: number) => i + ',' + j
 export const tileAt = (x: number, z: number) =>
   tiles[key(Math.floor(x / D), Math.floor(z / D))] || blank
@@ -96,6 +113,24 @@ export const places: [string, number, number, [number, number, number]?][] = [
   ['Eglė+ · sanatorija', 54.015 + 661 / 111315, 23.98 + 2293.5 / 65490],
   ['Druskininkų ligoninė', 54.015 + 157.5 / 111315, 23.98 + 1933.5 / 65490],
   ['Lidl · Neravų g.', 54.015 + 949 / 111315, 23.98 + 1470.5 / 65490],
+  [
+    'Markiewicziaus vila · Šv. Jokūbo g. 17',
+    54.015 + 562 / 111315,
+    23.98 - 513.5 / 65490,
+    [-513.5, -562, 0.12],
+  ],
+  [
+    'Ateities g. 9',
+    54.015 + 1255.5 / 111315,
+    23.98 + 1543 / 65490,
+    [1543, -1255.5, 0.18],
+  ],
+  [
+    'Veisiejų g. · gyvenamasis kvartalas',
+    54.015 - 9 / 111315,
+    23.98 + 858.5 / 65490,
+    [858.5, 9, 0.14],
+  ],
 ]
 export function point(lat: number, lon: number) {
   return [
@@ -123,6 +158,7 @@ export async function loadMap() {
   ).json()
   tiles = data.tiles
   heights = data.heights
+  fine = data.terrainFine
   for (const t of Object.values(tiles)) {
     for (const r of t[0]) scale(r[3])
     for (const b of t[1]) {
@@ -138,6 +174,43 @@ export async function loadMap() {
     for (const layer of [t[2], t[3], t[4], t[5]])
       for (const poly of layer) for (const ring of poly) scale(ring)
   }
+  for (const [id, name, w, raw] of data.bridges ?? []) {
+    const p = raw as number[]
+    scale(p)
+    const cum = [0]
+    for (let i = 2; i < p.length; i += 2)
+      cum.push(cum.at(-1)! + Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]))
+    const length = cum.at(-1)!
+    if (length < 2) continue
+    const b = {
+      id,
+      name,
+      w: w * cfg.roadWidth,
+      p,
+      cum,
+      length,
+      y0: height(p[0], p[1]),
+      y1: height(p.at(-2)!, p.at(-1)!),
+    }
+    bridges.push(b)
+    const xs = p.filter((_, i) => i % 2 === 0),
+      zs = p.filter((_, i) => i % 2 === 1)
+    for (
+      let i = Math.floor((Math.min(...xs) - 12) / D);
+      i <= Math.floor((Math.max(...xs) + 12) / D);
+      i++
+    )
+      for (
+        let j = Math.floor((Math.min(...zs) - 12) / D);
+        j <= Math.floor((Math.max(...zs) + 12) / D);
+        j++
+      ) {
+        const k = key(i, j),
+          a = bridgeTiles.get(k) ?? []
+        a.push(b)
+        bridgeTiles.set(k, a)
+      }
+  }
 }
 function scale(p: number[]) {
   for (let i = 0; i < p.length; i++) p[i] *= S / 2
@@ -152,8 +225,80 @@ export function height(x: number, z: number) {
     fz = v - j
   const a = heights[idx] * (1 - fx) + heights[idx + 1] * fx,
     b = heights[idx + 483] * (1 - fx) + heights[idx + 484] * fx
-  return ((a * (1 - fz) + b * fz) * 0.5 - 95) * S * cfg.terrainStrength
+  let h = (a * (1 - fz) + b * fz) * 0.5
+  if (fine) {
+    const [ox, oz, spacing, n, values] = fine,
+      U = (x / S - ox) / spacing,
+      V = (z / S - oz) / spacing
+    if (U >= 0 && V >= 0 && U < n - 1 && V < n - 1) {
+      const X = Math.floor(U),
+        Z = Math.floor(V),
+        f = U - X,
+        g = V - Z,
+        k = Z * n + X
+      const fh =
+        ((values[k] * (1 - f) + values[k + 1] * f) * (1 - g) +
+          (values[k + n] * (1 - f) + values[k + n + 1] * f) * g) /
+        10
+      const blend = clamp(Math.min(U, V, n - 1 - U, n - 1 - V) / 16, 0, 1)
+      h += (fh - h) * blend
+    }
+  }
+  return (h - 95) * S * cfg.terrainStrength
 }
+
+export function bridgeY(b: Bridge, l: number) {
+  const f = clamp(l / b.length, 0, 1)
+  // Smooth elevation between abutments; small clearance camber estimated from span.
+  return (
+    b.y0 +
+    (b.y1 - b.y0) * f +
+    Math.sin(Math.PI * f) * Math.min(3.2, b.length * 0.022) * S +
+    0.07
+  )
+}
+export function localBridges(i: number, j: number) {
+  return bridgeTiles.get(key(i, j)) ?? []
+}
+export function deckAt(x: number, z: number) {
+  let y: number | undefined,
+    dist = Infinity
+  for (const b of localBridges(Math.floor(x / D), Math.floor(z / D))) {
+    for (let i = 2; i < b.p.length; i += 2) {
+      const ax = b.p[i - 2],
+        az = b.p[i - 1],
+        dx = b.p[i] - ax,
+        dz = b.p[i + 1] - az,
+        len = Math.hypot(dx, dz)
+      if (!len) continue
+      const f = ((x - ax) * dx + (z - az) * dz) / (len * len)
+      if (f < -0.02 || f > 1.02) continue
+      const t = clamp(f, 0, 1),
+        d = Math.hypot(x - ax - t * dx, z - az - t * dz)
+      if (d < dist && d < b.w * 0.5 + 1.6) {
+        y = bridgeY(b, b.cum[i / 2 - 1] + t * len)
+        dist = d
+      }
+    }
+  }
+  return y
+}
+export function roadHeight(x: number, z: number) {
+  return Math.max(height(x, z), deckAt(x, z) ?? -Infinity)
+}
+export function forestStand(t: Tile, u: number, v: number): [number, number] {
+  if (!t[9]) return [0, 0]
+  let a = forestCache.get(t)
+  if (!a) {
+    a = Uint8Array.from(atob(t[9]), (s) => s.charCodeAt(0))
+    forestCache.set(t, a)
+  }
+  const i = clamp(Math.floor((u / D - Math.floor(u / D)) * 24), 0, 23),
+    j = clamp(Math.floor((v / D - Math.floor(v / D)) * 24), 0, 23),
+    k = (i + j * 24) * 2
+  return [a[k] || 0, a[k + 1] || 0]
+}
+
 export function path(ctx: CanvasRenderingContext2D, p: number[]) {
   ctx.moveTo(p[0], p[1])
   for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1])

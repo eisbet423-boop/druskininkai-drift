@@ -10,6 +10,13 @@ Source extracts: Geofabrik Lithuania and Belarus, 2026-12-13.
 Terrain: Mapzen Terrain Tiles, Skadi / AWS Open Data, SRTM.
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 
+V5 forest attributes: Lithuanian Forest State Cadastre, Geoportal / Valstybinė miškų tarnyba.
+https://data.gov.lt/datasets/3777/
+https://www.geoportal.lt/mapproxy/vmt_mkd/MapServer/1
+Derived dominant species and average stand-height samples; not individual tree surveys.
+V5 DTM: SSVA GRPK DtmZMedian statistics interpolated with SRTM; not a measured 16-m DEM.
+Original BMW-inspired vehicle models; BMW and M3 are marks of their respective owner. Unofficial fan game, not affiliated with BMW.
+
 Three.js
 The MIT License
 

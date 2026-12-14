@@ -10,7 +10,10 @@ const themes = [
 ]
 export class Stage {
   renderer = new T.WebGLRenderer({
-    antialias: true,
+    antialias:
+      !matchMedia('(pointer:coarse)').matches &&
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) >
+        4,
     powerPreference: 'high-performance',
   })
   scene = new T.Scene()
@@ -23,6 +26,7 @@ export class Stage {
     horizon: { value: new T.Color() },
     sunDir: { value: new T.Vector3() },
     night: { value: 0 },
+    fastSky: { value: 0 },
   }
   sky = new T.Mesh(
     new T.SphereGeometry(780, 32, 18),
@@ -32,7 +36,7 @@ export class Stage {
       uniforms: this.uniforms,
       vertexShader:
         'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 dir;uniform vec3 top,horizon,sunDir;uniform float night;
+      fragmentShader: `varying vec3 dir;uniform vec3 top,horizon,sunDir;uniform float night,fastSky;
  float randomCell(vec2 p){
  vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
  p3+=dot(p3,p3.yzx+33.33);
@@ -46,6 +50,7 @@ export class Stage {
  float clouds(vec2 p){
  float value=0.;
  for(int i=0;i<5;i++){
+ if(fastSky>.5 && i>=3)break;
  value+=field(p)*exp2(-float(i+1));
  p=mat2(1.7,-1.23,1.23,1.7)*p+vec2(4.5,8.2);
  }
@@ -87,10 +92,13 @@ export class Stage {
     this.renderer.shadowMap.type = T.PCFShadowMap
     document.body.prepend(this.renderer.domElement)
   }
+  pixelRatio = 1
+  adaptiveFloor = 0.55
   configure(q: number, mode: number) {
     const r = this.renderer,
       qt = quality[q]
-    r.setPixelRatio(Math.min(window.devicePixelRatio, qt.dpr))
+    this.pixelRatio = Math.min(window.devicePixelRatio, qt.dpr)
+    r.setPixelRatio(this.pixelRatio)
     r.setSize(innerWidth, innerHeight)
     this.camera.aspect = innerWidth / innerHeight
     this.camera.updateProjectionMatrix()
@@ -104,6 +112,7 @@ export class Stage {
     this.uniforms.top.value.setHex(sky)
     this.uniforms.horizon.value.setHex(horizon)
     this.uniforms.night.value = +(mode === 2)
+    this.uniforms.fastSky.value = +(q === 0)
     facadeNight.value = nightWindows.value =
       mode === 2 ? 1 : mode === 1 ? 0.26 : 0
     this.uniforms.sunDir.value.set(-50, mode === 1 ? 32 : 75, -32).normalize()
@@ -113,6 +122,20 @@ export class Stage {
       sun.shadow.mapSize.set(qt.shadow, qt.shadow)
       sun.shadow.map?.dispose()
       sun.shadow.map = null
+    }
+  }
+  adapt(frameMs: number, q: number) {
+    const limit = Math.min(window.devicePixelRatio, quality[q].dpr)
+    const next =
+      frameMs > 45
+        ? Math.max(this.adaptiveFloor, this.pixelRatio - 0.12)
+        : frameMs < 24
+          ? Math.min(limit, this.pixelRatio + 0.05)
+          : this.pixelRatio
+    if (Math.abs(next - this.pixelRatio) > 0.035) {
+      this.pixelRatio = next
+      this.renderer.setPixelRatio(next)
+      this.renderer.setSize(innerWidth, innerHeight)
     }
   }
   draw(x: number, y: number, z: number) {

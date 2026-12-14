@@ -1,126 +1,296 @@
 import './style.css'
 import R from '@dimforge/rapier3d-compat'
-import {Stage} from './scene'
-import {clamp,D,height,loadMap,areas,path,tileAt,places,point,width} from './map'
-import {quality,mapConfig as cfg,S} from './mapConfig'
-import {Drive,keys,step} from './drive'
-import {Car} from './car'
-import {Sound,Effects,gear,revs} from './fx'
-import {clock} from './surface'
-const el=(s:string)=>document.getElementById(s)!
-const select=(s:string)=>el(s) as HTMLSelectElement
-const map=(el('map') as HTMLCanvasElement).getContext('2d')!
-function radar(d:Drive){
- const c=map
- c.fillStyle='#192532';c.fillRect(0,0,360,360)
- c.save();c.translate(180,180);c.rotate(Math.PI+d.a);c.scale(1.05,1.05);c.translate(-d.x,-d.z)
- c.lineJoin=c.lineCap='round'
- const tiles=[]
- for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
- const t=tileAt(d.x+i*D,d.z+j*D)
- tiles.push(t);areas(c,t[2],'#233e39');areas(c,t[3],'#216889');areas(c,t[4],'#4c5860')
- }
- for(const t of tiles)for(const r of t[0]){
- if(r[0]<0)continue
- c.lineWidth=width(r)*1.25;c.strokeStyle=r[0]>=3?'#fbf6e8':r[0]===2?'#aab5bf':'#62717a'
- c.beginPath();path(c,r[3]);c.stroke()
- }
- c.restore()
- c.beginPath();c.moveTo(180,155);c.lineTo(197,199);c.lineTo(180,191);c.lineTo(163,199);c.closePath()
- c.strokeStyle='white';c.lineWidth=5;c.stroke();c.fillStyle='#ff5026';c.fill()
- c.font='900 22px sans-serif';c.textAlign='center';c.fillStyle='white';c.strokeStyle='#1b2633'
- const x=180-Math.sin(d.a)*150,y=188+Math.cos(d.a)*150
- c.strokeText('N',x,y);c.fillText('N',x,y)
+import { Stage } from './scene'
+import {
+  clamp,
+  D,
+  height,
+  loadMap,
+  areas,
+  path,
+  tileAt,
+  places,
+  point,
+  width,
+} from './map'
+import { quality, mapConfig as cfg, S } from './mapConfig'
+import { Drive, keys, step } from './drive'
+import { Car } from './car'
+import { Sound, Effects, gear, revs } from './fx'
+import { clock } from './surface'
+const el = (s: string) => document.getElementById(s)!
+const select = (s: string) => el(s) as HTMLSelectElement
+const map = (el('map') as HTMLCanvasElement).getContext('2d')!
+function radar(d: Drive) {
+  const c = map
+  c.fillStyle = '#192532'
+  c.fillRect(0, 0, 360, 360)
+  c.save()
+  c.translate(180, 180)
+  c.rotate(Math.PI + d.a)
+  c.scale(1.05, 1.05)
+  c.translate(-d.x, -d.z)
+  c.lineJoin = c.lineCap = 'round'
+  const tiles = []
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      const t = tileAt(d.x + i * D, d.z + j * D)
+      tiles.push(t)
+      areas(c, t[2], '#233e39')
+      areas(c, t[3], '#216889')
+      areas(c, t[4], '#4c5860')
+    }
+  for (const t of tiles)
+    for (const r of t[0]) {
+      if (r[0] < 0) continue
+      c.lineWidth = width(r) * 1.25
+      c.strokeStyle = r[0] >= 3 ? '#fbf6e8' : r[0] === 2 ? '#aab5bf' : '#62717a'
+      c.beginPath()
+      path(c, r[3])
+      c.stroke()
+    }
+  c.restore()
+  c.beginPath()
+  c.moveTo(180, 155)
+  c.lineTo(197, 199)
+  c.lineTo(180, 191)
+  c.lineTo(163, 199)
+  c.closePath()
+  c.strokeStyle = 'white'
+  c.lineWidth = 5
+  c.stroke()
+  c.fillStyle = '#ff5026'
+  c.fill()
+  c.font = '900 22px sans-serif'
+  c.textAlign = 'center'
+  c.fillStyle = 'white'
+  c.strokeStyle = '#1b2633'
+  const x = 180 - Math.sin(d.a) * 150,
+    y = 188 + Math.cos(d.a) * 150
+  c.strokeText('N', x, y)
+  c.fillText('N', x, y)
 }
-async function start(){
- await Promise.all([loadMap(),R.init()])
- const stage=new Stage(),d=new Drive(),car=new Car(stage.scene,stage.camera),audio=new Sound(),fx=new Effects(stage.scene)
- let q=matchMedia('(pointer:coarse)').matches?0:1,day=1,snap=true,toastTime=0,last=performance.now(),acc=0,refresh=0
- const dialog=el('settings') as HTMLDialogElement
- const travel=select('travel'),view=select('view')
- const configure=()=>stage.configure(q,day)
- configure()
- select('quality').selectedIndex=q;select('day').selectedIndex=day
- const radius=cfg.radius[cfg.activeZone]
- places.forEach(([name,lat,lon],i)=>{if(Math.hypot(...point(lat,lon))<=radius*S)travel.add(new Option(name,String(i)))})
- const bars=Array.from({length:24},()=>el('rpm').appendChild(document.createElement('i')))
- function toast(s:string){el('toast').textContent=s;toastTime=1.6}
- function camera(mode:number){
- car.mode=view.selectedIndex=mode;car.look=car.pitch=0;snap=true
- toast(view.options[mode].text+(mode===1?' · Vilkite vaizdą':''))
- }
- function reset(){d.reset();snap=true;toast('Grįžta į kelią')}
- function pause(){
- if(dialog.open){dialog.close();return}
- keys.clear();audio.update(d,true)
- el('info').textContent=radius/1000+' km zona · mastelis '+S+' · '+quality[q].name
- dialog.showModal()
- }
- dialog.onclose=()=>{last=performance.now();acc=0}
- el('menu').onclick=el('location').onclick=el('radar').onclick=pause
- el('resume').onclick=el('close').onclick=()=>dialog.close()
- el('camera').onclick=()=>camera((car.mode+1)%3);el('reset').onclick=reset
- function waves(){el('waves').setAttribute('d',audio.muted||audio.volume===0?'M17 9l5 6m0-6-5 6':'M16 8q4 4 0 8M19 5q7 7 0 14')}
- el('audio').onclick=()=>{audio.muted=!audio.muted;waves()}
- el('volume').oninput=e=>{audio.volume=Number((e.target as HTMLInputElement).value)/100;audio.muted=false;waves()}
- select('quality').onchange=()=>{q=select('quality').selectedIndex;stage.world.clear();configure();snap=true;el('info').textContent=quality[q].name}
- select('day').onchange=()=>{day=select('day').selectedIndex;configure()}
- travel.onchange=()=>{d.travel(Number(travel.value));snap=true;toast(places[Number(travel.value)][0]);dialog.close()}
- view.onchange=()=>camera(view.selectedIndex)
- window.onresize=configure
- window.onkeydown=e=>{
- if(dialog.open)return
- if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
- if(e.repeat)return
- audio.start();keys.add(e.code)
- if(e.code==='KeyC')camera((car.mode+1)%3)
- if(e.code==='KeyR')reset()
- if(e.code==='Escape'){e.preventDefault();pause()}
- }
- window.onkeyup=e=>keys.delete(e.code)
- window.onpointerdown=()=>audio.start()
- window.onblur=()=>{keys.clear();document.querySelectorAll('.active').forEach(b=>b.classList.remove('active'))}
- document.onvisibilitychange=()=>{if(document.hidden){keys.clear();audio.update(d,true)}last=performance.now()}
- for(const b of document.querySelectorAll<HTMLButtonElement>('[data-code]')){
- const code=b.dataset.code!
- b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(code);b.classList.add('active')}
- b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{keys.delete(code);b.classList.remove('active')}
- }
- const surface=stage.renderer.domElement
- let px=0,py=0
- surface.onpointerdown=e=>{surface.setPointerCapture(e.pointerId);px=e.clientX;py=e.clientY}
- surface.onpointermove=e=>{
- if(!surface.hasPointerCapture(e.pointerId)||car.mode!==1)return
- car.look+=(e.clientX-px)*.005;car.pitch=clamp(car.pitch+(e.clientY-py)*.004,-1,1)
- px=e.clientX;py=e.clientY
- }
- document.oncontextmenu=e=>e.preventDefault()
- function frame(now:number){
- const dt=clamp((now-last)/1000,0,.1);last=now
- if(!dialog.open&&!document.hidden){
- acc+=dt
- while(acc>=step){d.tick();acc-=step}
- clock.value+=dt
- stage.world.update(d.x,d.z,q,day===2,snap)
- car.update(d,dt,day===2,snap);fx.update(d,dt,q);audio.update(d,false)
- stage.draw(d.x,height(d.x,d.z),d.z)
- if((refresh-=dt)<=0||snap){
- refresh=.065;radar(d)
- el('street').textContent=d.current.road[2]||places[Number(travel.value)][0]
- el('speed').textContent=String(Math.round(d.speed*3.6)).padStart(3,'0')
- el('pts').textContent=Math.floor(d.score).toLocaleString('lt')
- el('combo').textContent='×'+d.combo.toFixed(1)
- el('angle').textContent=Math.round(Math.abs(d.slip)*180/Math.PI)+'°'
- el('gear').textContent=gear(d)
- el('time').style.width=Math.max(0,d.timer/1.65*100)+'%'
- bars.forEach((b,i)=>b.classList.toggle('lit',i<revs(d)*bars.length))
- }
- if((toastTime-=dt)<=0)el('toast').textContent=d.drift?'DRIFT':''
- snap=false
- }
- requestAnimationFrame(frame)
- }
- frame(performance.now())
- el('load').remove()
+async function start() {
+  await Promise.all([loadMap(), R.init()])
+  const stage = new Stage(),
+    d = new Drive(),
+    car = new Car(stage.scene, stage.camera),
+    audio = new Sound(),
+    fx = new Effects(stage.scene)
+  let q = matchMedia('(pointer:coarse)').matches ? 0 : 1,
+    day = 1,
+    snap = true,
+    toastTime = 0,
+    last = performance.now(),
+    acc = 0,
+    refresh = 0
+  const dialog = el('settings') as HTMLDialogElement
+  const travel = select('travel'),
+    view = select('view')
+  const configure = () => stage.configure(q, day)
+  configure()
+  select('quality').selectedIndex = q
+  select('day').selectedIndex = day
+  let destination = 0
+  travel.add(new Option('Pasirinkti vietą…', ''))
+  travel.options[0].disabled = true
+  const radius = cfg.radius[cfg.activeZone]
+  places.forEach(([name, lat, lon], i) => {
+    if (Math.hypot(...point(lat, lon)) <= radius * S)
+      travel.add(new Option(name, String(i)))
+  })
+  const bars = Array.from({ length: 24 }, () =>
+    el('rpm').appendChild(document.createElement('i')),
+  )
+  function toast(s: string) {
+    el('toast').textContent = s
+    toastTime = 1.6
+  }
+  function camera(mode: number) {
+    car.mode = view.selectedIndex = mode
+    car.look = car.pitch = 0
+    snap = true
+    toast(view.options[mode].text + (mode === 1 ? ' · Vilkite vaizdą' : ''))
+  }
+  function reset() {
+    d.reset()
+    snap = true
+    toast('Grįžta į kelią')
+  }
+  function pause() {
+    if (dialog.open) {
+      dialog.close()
+      return
+    }
+    keys.clear()
+    audio.update(d, true)
+    el('info').textContent =
+      radius / 1000 + ' km zona · mastelis ' + S + ' · ' + quality[q].name
+    dialog.showModal()
+  }
+  dialog.onclose = () => {
+    last = performance.now()
+    acc = 0
+  }
+  el('menu').onclick = el('location').onclick = el('radar').onclick = pause
+  el('resume').onclick = el('close').onclick = () => dialog.close()
+  el('camera').onclick = () => camera((car.mode + 1) % 3)
+  el('reset').onclick = reset
+  function waves() {
+    el('waves').setAttribute(
+      'd',
+      audio.muted || audio.volume === 0
+        ? 'M17 9l5 6m0-6-5 6'
+        : 'M16 8q4 4 0 8M19 5q7 7 0 14',
+    )
+  }
+  el('audio').onclick = () => {
+    audio.muted = !audio.muted
+    waves()
+  }
+  el('volume').oninput = (e) => {
+    audio.volume = Number((e.target as HTMLInputElement).value) / 100
+    audio.muted = false
+    waves()
+  }
+  select('quality').onchange = () => {
+    q = select('quality').selectedIndex
+    stage.world.clear()
+    configure()
+    snap = true
+    el('info').textContent = quality[q].name
+  }
+  select('day').onchange = () => {
+    day = select('day').selectedIndex
+    configure()
+  }
+  travel.onchange = () => {
+    destination = Number(travel.value)
+    d.travel(destination)
+    travel.selectedIndex = 0
+    snap = true
+    toast(places[destination][0])
+    dialog.close()
+  }
+  view.onchange = () => camera(view.selectedIndex)
+  window.onresize = configure
+  window.onkeydown = (e) => {
+    if (dialog.open) return
+    if (e.code === 'Space' && document.activeElement?.tagName === 'BUTTON')
+      (document.activeElement as HTMLElement).blur()
+    if (
+      ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(
+        e.code,
+      )
+    )
+      e.preventDefault()
+    if (e.repeat) return
+    audio.start()
+    keys.add(e.code)
+    if (e.code === 'KeyC') camera((car.mode + 1) % 3)
+    if (e.code === 'KeyR') reset()
+    if (e.code === 'Escape') {
+      e.preventDefault()
+      pause()
+    }
+  }
+  window.onkeyup = (e) => keys.delete(e.code)
+  window.onpointerdown = () => audio.start()
+  window.onblur = () => {
+    keys.clear()
+    document
+      .querySelectorAll('.active')
+      .forEach((b) => b.classList.remove('active'))
+  }
+  document.onvisibilitychange = () => {
+    if (document.hidden) {
+      keys.clear()
+      audio.update(d, true)
+    }
+    last = performance.now()
+  }
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-code]')) {
+    const code = b.dataset.code!
+    b.onpointerdown = (e) => {
+      e.preventDefault()
+      b.setPointerCapture(e.pointerId)
+      keys.add(code)
+      b.classList.add('active')
+    }
+    b.onlostpointercapture =
+      b.onpointerup =
+      b.onpointercancel =
+        () => {
+          keys.delete(code)
+          b.classList.remove('active')
+        }
+  }
+  const surface = stage.renderer.domElement
+  let px = 0,
+    py = 0
+  surface.onpointerdown = (e) => {
+    surface.setPointerCapture(e.pointerId)
+    px = e.clientX
+    py = e.clientY
+  }
+  surface.onpointermove = (e) => {
+    if (!surface.hasPointerCapture(e.pointerId) || car.mode !== 1) return
+    car.look += (e.clientX - px) * 0.005
+    car.pitch = clamp(car.pitch + (e.clientY - py) * 0.004, -1, 1)
+    px = e.clientX
+    py = e.clientY
+  }
+  document.oncontextmenu = (e) => e.preventDefault()
+  function frame(now: number) {
+    const dt = clamp((now - last) / 1000, 0, 0.1)
+    last = now
+    if (!dialog.open && !document.hidden) {
+      acc += dt
+      while (acc >= step) {
+        d.tick()
+        acc -= step
+      }
+      clock.value += dt
+      stage.world.update(d.x, d.z, q, day === 2, snap)
+      car.update(d, dt, day === 2, snap)
+      fx.update(d, dt, q)
+      audio.update(d, false)
+      stage.draw(d.x, height(d.x, d.z), d.z)
+      if ((refresh -= dt) <= 0 || snap) {
+        refresh = 0.065
+        radar(d)
+        el('street').textContent =
+          d.current.road[2] ||
+          (d.current.road[0] === 4
+            ? 'Žiedinė sankryža'
+            : d.current.on
+              ? 'Vietinis kelias'
+              : 'Bekelė')
+        el('speed').textContent = String(Math.round(d.speed * 3.6)).padStart(
+          3,
+          '0',
+        )
+        el('pts').textContent = Math.floor(d.score).toLocaleString('lt')
+        el('combo').textContent = '×' + d.combo.toFixed(1)
+        el('angle').textContent =
+          Math.round((Math.abs(d.slip) * 180) / Math.PI) + '°'
+        el('gear').textContent = gear(d)
+        el('time').style.width = Math.max(0, (d.timer / 1.65) * 100) + '%'
+        bars.forEach((b, i) =>
+          b.classList.toggle('lit', i < revs(d) * bars.length),
+        )
+      }
+      if ((toastTime -= dt) <= 0)
+        el('toast').textContent = d.drift ? 'DRIFT' : ''
+      snap = false
+    }
+    requestAnimationFrame(frame)
+  }
+  frame(performance.now())
+  el('load').remove()
 }
-start().catch(e=>{console.error(e);el('load').textContent='Nepavyko paleisti. Patikrinkite WebGL 2 ir žemėlapio failus. '+String(e)})
+start().catch((e) => {
+  console.error(e)
+  el('load').textContent =
+    'Nepavyko paleisti. Patikrinkite WebGL 2 ir žemėlapio failus. ' + String(e)
+})

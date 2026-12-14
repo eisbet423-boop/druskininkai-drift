@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8" /><title>
+  Rapier · Druskininkai Drift
+</title>
+<pre></pre>
+<script type="module">
+  import { loadMap, places, nearest, inside, tileAt } from './src/map'
+  import { Drive, keys } from './src/drive'
+  import R from '@dimforge/rapier3d-compat'
+  const log = (...line) =>
+    (document.querySelector('pre').textContent += line.join(' ') + '\n')
+  try {
+    await Promise.all([loadMap(), R.init()])
+    const d = new Drive()
+    for (const [i, [name]] of places.entries()) {
+      d.travel(i)
+      const p = nearest(d.x, d.z)
+      if (!p.on || !Number.isFinite(d.a)) throw Error(name)
+      log(
+        name,
+        p.road[2],
+        Math.round(d.x),
+        Math.round(d.z),
+        Math.round(d.a * 57.3),
+        p.road[1],
+      )
+    }
+    d.travel(0)
+    keys.add('KeyW')
+    let max = 0
+    for (let k = 0; k < 470; k++) {
+      if (k === 215) {
+        keys.add('Space')
+        keys.add('KeyA')
+      }
+      if (k === 258) {
+        keys.delete('Space')
+        keys.delete('KeyA')
+      }
+      if (k === 285) keys.add('KeyD')
+      if (k === 320) keys.delete('KeyD')
+      d.tick()
+      max = Math.max(max, d.speed)
+      if (k % 30 === 0)
+        log(
+          k,
+          ...[d.x, d.z, d.speed * 3.6, d.slip * 57.3, d.score].map(Math.round),
+        )
+    }
+    if (max < 12 || !(d.score > 0)) throw Error('Drift did not score')
+    d.reset()
+    if (d.speed !== 0 || !nearest(d.x, d.z).on) throw Error('Reset failed')
+    log('PASS')
+  } catch (e) {
+    log('FAIL', e)
+  }
+</script>

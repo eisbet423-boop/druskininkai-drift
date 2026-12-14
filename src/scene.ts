@@ -1,22 +1,36 @@
 import * as T from 'three'
-import {quality} from './mapConfig'
-import {World} from './world'
-const themes=[
- [0x589cd8,0xfff6df,0xfff6dc,0xcbe5ff,0xd1ae8d,2.1,1.9],
- [0x618fc5,0xffd5a5,0xffcc88,0xe3ecff,0xffc7a6,2.6,1.65],
- [0x08122c,0x354269,0xADC7FF,0x829dd6,0x7384a4,1.05,.95]]
-export class Stage{
- renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
- scene=new T.Scene()
- camera=new T.PerspectiveCamera(61,1,.08,850)
- sun=new T.DirectionalLight()
- hemi=new T.HemisphereLight()
- world=new World(this.scene)
- uniforms={top:{value:new T.Color()},horizon:{value:new T.Color()},sunDir:{value:new T.Vector3()},night:{value:0}}
- sky=new T.Mesh(new T.SphereGeometry(780,32,18),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:this.uniforms,
- vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec3 dir;uniform vec3 top,horizon,sunDir;uniform float night;
+import { quality } from './mapConfig'
+import { World } from './world'
+const themes = [
+  [0x589cd8, 0xfff6df, 0xfff6dc, 0xcbe5ff, 0xd1ae8d, 2.1, 1.9],
+  [0x618fc5, 0xffd5a5, 0xffcc88, 0xe3ecff, 0xffc7a6, 2.6, 1.65],
+  [0x08122c, 0x354269, 0xadc7ff, 0x829dd6, 0x7384a4, 1.05, 0.95],
+]
+export class Stage {
+  renderer = new T.WebGLRenderer({
+    antialias: true,
+    powerPreference: 'high-performance',
+  })
+  scene = new T.Scene()
+  camera = new T.PerspectiveCamera(61, 1, 0.08, 850)
+  sun = new T.DirectionalLight()
+  hemi = new T.HemisphereLight()
+  world = new World(this.scene)
+  uniforms = {
+    top: { value: new T.Color() },
+    horizon: { value: new T.Color() },
+    sunDir: { value: new T.Vector3() },
+    night: { value: 0 },
+  }
+  sky = new T.Mesh(
+    new T.SphereGeometry(780, 32, 18),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms: this.uniforms,
+      vertexShader:
+        'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec3 dir;uniform vec3 top,horizon,sunDir;uniform float night;
  void main(){
  vec3 d=normalize(dir);float l=max(dot(d,normalize(sunDir)),0.);
  vec3 sky=mix(horizon,top,pow(clamp(d.y*1.65,0.,1.),.58));
@@ -24,34 +38,59 @@ export class Stage{
  gl_FragColor=vec4(sky,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- }`
- }))
- constructor(){
- this.scene.add(this.sky,this.sun,this.sun.target,this.hemi)
- const sh=this.sun.shadow
- Object.assign(sh.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:180})
- sh.camera.updateProjectionMatrix();sh.bias=-.0003;sh.normalBias=.045
- this.renderer.shadowMap.type=T.PCFShadowMap
- document.body.prepend(this.renderer.domElement)
- }
- configure(q:number,mode:number){
- const r=this.renderer,qt=quality[q]
- r.setPixelRatio(Math.min(window.devicePixelRatio,qt.dpr));r.setSize(innerWidth,innerHeight)
- this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix()
- const [sky,horizon,color,fill,bounce,sunlight,ambient]=themes[mode]
- const sun=this.sun
- sun.color.setHex(color);sun.intensity=sunlight;this.hemi.color.setHex(fill);this.hemi.groundColor.setHex(bounce);this.hemi.intensity=ambient
- this.uniforms.top.value.setHex(sky);this.uniforms.horizon.value.setHex(horizon);this.uniforms.night.value=+(mode===2)
- this.uniforms.sunDir.value.set(-50,mode===1?32:75,-32).normalize()
- this.scene.fog=new T.Fog(horizon,qt.radius*.21,qt.radius*.95)
- sun.castShadow=r.shadowMap.enabled=qt.shadow>0
- if(qt.shadow&&sun.shadow.mapSize.x!==qt.shadow){
- sun.shadow.mapSize.set(qt.shadow,qt.shadow);sun.shadow.map?.dispose();sun.shadow.map=null
- }
- }
- draw(x:number,y:number,z:number){
- this.sky.position.copy(this.camera.position)
- this.sun.target.position.set(x,y,z);this.sun.position.copy(this.uniforms.sunDir.value).multiplyScalar(90).add(this.sun.target.position)
- this.renderer.render(this.scene,this.camera)
- }
+ }`,
+    }),
+  )
+  constructor() {
+    this.scene.add(this.sky, this.sun, this.sun.target, this.hemi)
+    const sh = this.sun.shadow
+    Object.assign(sh.camera, {
+      left: -36,
+      right: 36,
+      top: 36,
+      bottom: -36,
+      near: 1,
+      far: 180,
+    })
+    sh.camera.updateProjectionMatrix()
+    sh.bias = -0.0003
+    sh.normalBias = 0.045
+    this.renderer.shadowMap.type = T.PCFShadowMap
+    document.body.prepend(this.renderer.domElement)
+  }
+  configure(q: number, mode: number) {
+    const r = this.renderer,
+      qt = quality[q]
+    r.setPixelRatio(Math.min(window.devicePixelRatio, qt.dpr))
+    r.setSize(innerWidth, innerHeight)
+    this.camera.aspect = innerWidth / innerHeight
+    this.camera.updateProjectionMatrix()
+    const [sky, horizon, color, fill, bounce, sunlight, ambient] = themes[mode]
+    const sun = this.sun
+    sun.color.setHex(color)
+    sun.intensity = sunlight
+    this.hemi.color.setHex(fill)
+    this.hemi.groundColor.setHex(bounce)
+    this.hemi.intensity = ambient
+    this.uniforms.top.value.setHex(sky)
+    this.uniforms.horizon.value.setHex(horizon)
+    this.uniforms.night.value = +(mode === 2)
+    this.uniforms.sunDir.value.set(-50, mode === 1 ? 32 : 75, -32).normalize()
+    this.scene.fog = new T.Fog(horizon, qt.radius * 0.21, qt.radius * 0.95)
+    sun.castShadow = r.shadowMap.enabled = qt.shadow > 0
+    if (qt.shadow && sun.shadow.mapSize.x !== qt.shadow) {
+      sun.shadow.mapSize.set(qt.shadow, qt.shadow)
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+    }
+  }
+  draw(x: number, y: number, z: number) {
+    this.sky.position.copy(this.camera.position)
+    this.sun.target.position.set(x, y, z)
+    this.sun.position
+      .copy(this.uniforms.sunDir.value)
+      .multiplyScalar(90)
+      .add(this.sun.target.position)
+    this.renderer.render(this.scene, this.camera)
+  }
 }

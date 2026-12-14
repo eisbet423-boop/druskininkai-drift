@@ -11,3 +11,4 @@ for country in lithuania belarus; do
  python scripts/extract.py ".cache/$code.pbf" > ".cache/$code.ndjson"
 done
 python scripts/map.py .cache
+python scripts/crossings.py .cache/lt.pbf

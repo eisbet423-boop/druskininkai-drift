@@ -1,3 +1,45 @@
 <!doctype html>
-<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#101923"><title>Druskininkai Drift</title></head>
-<body style="margin:0;background:#101923;color:white"><div id="load">DRUSKININKAI DRIFT</div><script type="module" src="/src/main.ts"></script></body></html>
+<html lang="lt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<title>Druskininkai Drift</title>
+<style>body{margin:0;background:#10151b;color:white}#load{position:fixed;inset:0;display:grid;place-content:center;background:#10151b;text-align:center;z-index:10;font:italic 900 28px sans-serif}</style>
+</head>
+<body>
+<div id="load">DRUSKININKAI <em>DRIFT</em><small>Kraunamas miestas…</small></div>
+<main id="hud">
+<header><div class="brand"><i></i><i></i><i></i>DRUSKININKAI <em>DRIFT</em></div>
+<button id="location" title="Keisti vietą"><svg viewBox="0 0 24 24"><path d="M20 10C20 16 12 22 12 22S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><span id="street"></span></button></header>
+<nav>
+<button id="camera" aria-label="Kamera" title="Kamera (C)"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="reset" aria-label="Grįžti į kelią" title="Grįžti į kelią (R)"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1 7"/></svg></button>
+<button id="audio" aria-label="Garsas" title="Garsas"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<button id="menu" aria-label="Nustatymai" title="Nustatymai (Esc)"><svg viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+</nav>
+<section id="score"><small>DRIFTO TAŠKAI</small><div><b id="pts">0</b> <strong id="combo">×1.0</strong></div><div class="line"><i id="time"></i></div></section>
+<div id="toast"></div>
+<button id="radar" aria-label="Vietos"><canvas id="map" width="360" height="360"></canvas></button>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<div id="meter">
+<div class="read"><div id="gear">1</div><b id="speed">000</b><span>KM/H</span></div>
+<div id="rpm"></div><div class="slip"><span>SLYDIMO KAMPAS</span><b id="angle">0°</b></div>
+</div>
+<footer><span><kbd>W A S D</kbd> Vairuoti</span><span><kbd>SPACE</kbd> Rankinis</span><span><kbd>C</kbd> Kamera</span><span><kbd>R</kbd> Grįžti</span></footer>
+<div id="touch">
+<div class="left"><button data-code="KeyA" aria-label="Kairėn">‹</button><button data-code="KeyD" aria-label="Dešinėn">›</button></div>
+<div class="right"><button data-code="Space">DRIFT</button><button data-code="KeyS" aria-label="Stabdys ir atbulinė">▼</button><button data-code="KeyW" aria-label="Akceleratorius">▲</button></div>
+</div>
+</main>
+<dialog id="settings">
+<div class="title">PAUZĖ<button id="close" aria-label="Tęsti">×</button></div>
+<label>Vieta<select id="travel"></select></label>
+<label>Kamera<select id="view"><option>Drift Chase</option><option>Street View · 1,6 m</option><option>Kapotas</option></select></label>
+<label>Apšvietimas<select id="day"><option>Diena</option><option>Auksinė valanda</option><option>Naktis</option></select></label>
+<label>Grafika<select id="quality"><option>Low</option><option>Medium</option><option>High</option></select></label>
+<label>Garsas<input type="range" min="0" max="100" value="32" id="volume"></label>
+<p id="info"></p>
+<button id="resume">TĘSTI VAŽIAVIMĄ</button>
+</dialog>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

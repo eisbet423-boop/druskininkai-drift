@@ -4,3 +4,4 @@ dist/
 *.pbf
 *.ndjson
 *.hgt.gz
+*.jpg

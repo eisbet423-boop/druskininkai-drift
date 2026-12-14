@@ -1,5 +1,5 @@
 {
-  "parts": 17,
+  "parts": 22,
   "km": 1974,
   "bridge": 16,
   "roundaboutWays": 9,
@@ -33,5 +33,49 @@
     "GRPK added": 1494
   },
   "overhead_power_ways": 42,
-  "mapped_power_poles_towers": 613
+  "mapped_power_poles_towers": 613,
+  "v4_ortho": {
+    "canopy_candidates": 10760,
+    "sampled_roofs": 4352,
+    "tiles": 9,
+    "area_km2": 36,
+    "surface_class_chunks": 274,
+    "manual_parking_polygons": 1
+  },
+  "v4_street_inventory": {
+    "matched_road_segments": 12447,
+    "segments_with_sidewalk": 138,
+    "segments_with_lane_markings": 55,
+    "segments_with_lanes": 693,
+    "segments_with_lit": 32,
+    "segments_with_maxspeed": 1524,
+    "point_art": 103,
+    "point_gate": 80,
+    "point_lift_gate": 36,
+    "point_parking": 22,
+    "point_yield": 153,
+    "point_poi": 10,
+    "point_signal": 13,
+    "point_info": 38,
+    "point_sign": 1,
+    "point_stop_sign": 24,
+    "point_fountain": 6,
+    "point_bollard": 3,
+    "point_recycling": 14,
+    "point_entrance": 26,
+    "point_bike": 6,
+    "point_bin": 16,
+    "point_charger": 1,
+    "point_tree": 35,
+    "point_shelter": 12,
+    "point_flagpole": 8,
+    "point_speed_camera": 1,
+    "point_postbox": 1,
+    "line_11": 47,
+    "line_12": 15,
+    "point_street": 134,
+    "all_named_venues": 73,
+    "unique_road_ways": 4058,
+    "new_named_venues_from_v3": 21
+  }
 }

@@ -2,3 +2,7 @@ numpy==2.3.5
 osmium==4.4.0
 scipy==1.17.0
 shapely==2.2.0
+
+Pillow>=11
+pyproj>=3.7
+requests>=2.32

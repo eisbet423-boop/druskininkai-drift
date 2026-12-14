@@ -1,6 +1,7 @@
 import { mapConfig as cfg, S } from './mapConfig'
 export const D = cfg.tileMeters * S
 export type Road = [number, number, string, number[], number?]
+export type BuildingMeta = [eave: number, peak: number, heightSource: string, roofSource: string, grpk: string, use: string, osm: string, material: string, roofMaterial: string, geometrySource: string]
 export type House = [
   number,
   number,
@@ -15,6 +16,7 @@ export type House = [
   string,
   string,
   string,
+  BuildingMeta?,
 ]
 type Poly = number[][]
 export type Tile = [

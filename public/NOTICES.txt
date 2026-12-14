@@ -2,6 +2,9 @@ Druskininkai Drift
 © OpenStreetMap contributors · https://www.openstreetmap.org/copyright
 Derived map data under ODbL 1.0: https://opendatacommons.org/licenses/odbl/1-0/
 Map files and conversion scripts: https://github.com/eisbet423-boop/druskininkai-drift
+GRPK building polygons and LiDAR-derived height statistics: Statybos sektoriaus vystymo agentūra (SSVA), Valstybės duomenų agentūra. GRPK Feb 2026, LiDAR 2019–2022, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+https://www.arcgis.com/home/item.html?id=0e060a133ea847558125bfb5d8f31d72
+Merged, simplified, quantized and processed into an estimated roof model; OSM-derived combined map under ODbL 1.0.
 Source extracts: Geofabrik Lithuania and Belarus, 2026-12-13.
 Terrain: Mapzen Terrain Tiles, Skadi / AWS Open Data, SRTM.
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md

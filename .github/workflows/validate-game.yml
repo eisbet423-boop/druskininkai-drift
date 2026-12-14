@@ -24,3 +24,4 @@ jobs:
           name: Druskininkai-Drift
           path: dist/
           if-no-files-found: error
+

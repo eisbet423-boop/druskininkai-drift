@@ -5,3 +5,4 @@ dist/
 *.ndjson
 *.hgt.gz
 *.jpg
+.venv/

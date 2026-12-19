@@ -164,7 +164,7 @@ export class Drive {
       l = vx * cs - vz * sn,
       v = (this.speed = Math.hypot(vx, vz))
     const slip = (this.slip = Math.atan2(l, Math.max(1.5, Math.abs(f))))
-    const grip = paved ? (p.road[1] & 2 ? 0.68 : 1) : 0.49
+    const grip = paved && (p.road[1] & 2) ? 0.68 : 1
     const brake = (this.braking && f > 0.6) || (this.gas && f < -0.6)
     const drive = brake
       ? -Math.sign(f) * 14
@@ -197,9 +197,9 @@ export class Drive {
     }
     axle(1.27, this.steer, 8.4 + (brake ? 1 : 0))
     axle(-1.32, 0, 8.7 * this.rear)
-    const resist = (paved ? 0.035 : 0.65) + v * 0.0018
+    const resist = 0.035 + v * 0.0018
     const power =
-      drive * (paved ? 1 : 0.52) -
+      drive -
       clamp(f * 3, -1, 1) * (0.46 + (this.hand ? 4 : 0))
     this.rb.applyImpulse(
       {

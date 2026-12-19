@@ -112,6 +112,9 @@ async function start() {
   const dialog = el('settings') as HTMLDialogElement
   const travel = select('travel'),
     view = select('view')
+  const invert = select("invert")
+  try { invert.value = localStorage.getItem("drift.cameraInvert") || "" } catch { /* Offline */ }
+  invert.onchange = () => { try { localStorage.setItem("drift.cameraInvert", invert.value) } catch { /* Session only */ } }
   const configure = () => stage.configure(q, day)
   const garage = select('vehicle')
   vehicles.forEach((v, i) => garage.add(new Option(v, String(i))))
@@ -316,9 +319,9 @@ async function start() {
   surface.onpointermove = (e) => {
     if (!surface.hasPointerCapture(e.pointerId) || car.mode === 2) return
     car.orbitHold = Infinity
-    car.look += (e.clientX - px) * 0.005
+    car.look += (e.clientX - px) * (invert.value.includes("x") ? -0.005 : 0.005)
     car.pitch = clamp(
-      car.pitch + (e.clientY - py) * 0.004,
+      car.pitch + (e.clientY - py) * (invert.value.includes("y") ? -0.004 : 0.004),
       car.mode === 0 ? -0.56 : -1,
       car.mode === 0 ? 0.37 : 1,
     )

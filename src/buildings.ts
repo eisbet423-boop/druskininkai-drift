@@ -1,3 +1,4 @@
+import { cityBatch, frontageOf, landmark } from './gis7'
 import * as T from 'three'
 import { height, nearest, type House } from './map'
 import { S } from './mapConfig'
@@ -148,6 +149,7 @@ export function architecture(
     angle: number
   }[] = []
 
+  const batch = cityBatch(group)
   for (const row of rows) {
     const [
       x,
@@ -174,6 +176,57 @@ export function architecture(
       orth = id === 76210482,
       aqua = id === 336277172,
       snow = id === 337028316
+    if (!near || landmark(row)) {
+      batch.add(row, H)
+      if (near && museum) {
+        // GLB models the lake elevation. Street-side joinery is an interpretation.
+        function trim(
+          l: number,
+          y: number,
+          o: number,
+          width: number,
+          h: number,
+          depth: number,
+          color: number,
+        ) {
+          put(
+            0,
+            color,
+            x + S * (co * l + si * o),
+            H + y,
+            z + S * (si * l - co * o),
+            width * S,
+            h,
+            depth * S,
+            -a,
+          )
+        }
+        for (const y of [2.16, 6.84, 7.19])
+          trim(-0.46, y, 5.44, 22.94, 0.17, 0.27, 0xfffcf1)
+        for (let i = -4; i <= 4; i++) {
+          const l = i * 2.52 - 0.46
+          for (const [y, h] of [
+            [1.12, 1.12],
+            [4.51, 2.64],
+          ]) {
+            trim(l, y, 5.43, 1.52, h + 0.19, 0.19, 0xfdf9ee)
+            trim(l, y, 5.54, 1.27, h, 0.06, 0x33474e)
+            trim(l, y, 5.59, 0.07, h, 0.06, 0xf1eddf)
+            trim(l, y + h * 0.17, 5.59, 1.32, 0.08, 0.06, 0xf1eddf)
+            trim(l, y - h * 0.5 - 0.08, 5.58, 1.72, 0.13, 0.31, 0xfffdf4)
+          }
+          if (i !== 4) trim(l + 1.26, 4.54, 5.46, 0.21, 4.68, 0.22, 0xfffbec)
+        }
+      }
+      ctx.beginPath()
+      const ring = rings[0]
+      for (let j = 0; j < ring.length; j += 2) ctx.lineTo(ring[j], ring[j + 1])
+      ctx.closePath()
+      ctx.lineWidth = 3.3
+      ctx.strokeStyle = '#403e383b'
+      ctx.stroke()
+      continue
+    }
     const legacy = [
       337028316, 527640966, 537120852, 565363908, 625975506, 565364008,
       2179672716,
@@ -307,6 +360,15 @@ export function architecture(
         }
       }
     }
+    const chosen = frontageOf(row)
+    if (
+      chosen &&
+      !known &&
+      !legacy &&
+      kind !== 2 &&
+      facadeRings[0] === rings[0]
+    )
+      frontage = chosen
     const outline = facadeRings
       .map((r, ringIndex) => {
         const pts: T.Vector2[] = []
@@ -1287,6 +1349,13 @@ export function architecture(
       const side = (nearRoad.z - z) * co - (nearRoad.x - x) * si > 0 ? 1 : -1
       const dep = side * (d / 2 + 0.5)
       const bw = Math.min(4.5, w * 0.38)
+      // Parish house: glazing, metal balcony uprights and the narrow gable cross.
+      box(0x46534f, 0, 1.34, dep, bw * 0.86, 2.52, 0.12)
+      for (let j = -2; j <= 2; j++)
+        box(0xfaf8ef, j * bw * 0.21, 1.34, dep + side * 0.09, 0.085, 2.54, 0.1)
+      box(0xfaf8ef, 0, 2.07, dep + side * 0.09, bw * 0.9, 0.09, 0.1)
+      box(0x714431, 0, high * 0.92, dep + side * 0.15, 0.1, 1.03, 0.12)
+      box(0x714431, 0, high * 0.94, dep + side * 0.15, 0.52, 0.085, 0.12)
       box(0xe4e1d7, 0, high * 0.52, dep, bw, 0.26, 1.65)
       box(0xf0eee5, 0, high * 0.52 + 1.05, dep + side * 0.68, bw, 0.1, 0.12)
       for (let k = 0; k <= 9; k++)
@@ -1691,5 +1760,6 @@ export function architecture(
     m.userData.board = true
     group.add(m)
   }
+  batch.flush()
   return bases
 }

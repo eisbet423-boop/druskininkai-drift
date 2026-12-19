@@ -1,3 +1,4 @@
+import { frontageOf, landmark } from './gis7'
 import * as T from 'three'
 import { height, nearest, type House } from './map'
 import type { Place } from './buildings'
@@ -60,6 +61,7 @@ function facing(b: House): Edge | undefined {
         : [r[i - 2], r[i - 1], r[i], r[i + 1]]
     const l = Math.hypot(u - x, v - z)
     if (l < 4.2) continue
+    if (i === frontageOf(b)) return [x, z, u, v]
     const mx = (u + x) / 2,
       mz = (v + z) / 2,
       n = nearest(mx, mz)
@@ -182,6 +184,7 @@ export function storefronts(
 ) {
   for (const b of rows) {
     const [x, z, , , , levels, , , title, id] = b
+    if (landmark(b)) continue
     const stores = (venues as Record<string, (string | number)[][]>)[id]
     const name =
       title ||
@@ -828,8 +831,18 @@ export function storefronts(
             0.48,
           )
       }
+      if (aqua) {
+        // Historical terrace, Commons 55949141. Exact spacing is illustrative.
+        for (let i = -2; i <= 2; i++) {
+          const side = i * 3.48
+          piece(0x665848, side, 1.32, 4.7, 0.07, 2.64, 0.07)
+          piece(0xf4bf3a, side, 2.62, 4.7, 3.32, 0.82, 3.32, 7)
+          piece(0xffd758, side, 2.22, 4.7, 3.34, 0.15, 3.34, 6)
+          piece(0x765844, side, 0.78, 4.7, 1.36, 0.1, 1.36, 6)
+        }
+      }
       label(
-        name.toUpperCase(),
+        aqua ? 'AQUA HOTEL' : name.toUpperCase(),
         col,
         '#fffdf4',
         w,

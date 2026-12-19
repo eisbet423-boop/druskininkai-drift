@@ -1,3 +1,4 @@
+import { drainage, asphaltColor, verge } from './gis7'
 import * as T from 'three'
 import asphaltURL from './assets/asphalt_02.webp?inline'
 import pavementURL from './assets/pavement_02.webp?inline'
@@ -89,6 +90,8 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
   }
   areas(ctx, t[2], '#637e4c')
   areas(ctx, t[5], '#82a253')
+  verge(ctx, x, z, D)
+  drainage(ctx, x, z)
   for (const [type, , p] of t[6]) {
     if (type === 4 || type === 5 || type >= 9) continue
     ctx.beginPath()
@@ -143,7 +146,7 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
             ? '#96938a'
             : surface === 'concrete'
               ? '#91918d'
-              : '#67696d'
+              : asphaltColor(r)
         : major
           ? '#c5bfaf'
           : '#a3a181'

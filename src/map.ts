@@ -1,3 +1,4 @@
+import { bindGIS } from './gis7'
 import { mapConfig as cfg, S } from './mapConfig'
 export const D = cfg.tileMeters * S
 export type RoadMeta = Record<string, string | number>
@@ -110,7 +111,24 @@ export const places: [string, number, number, [number, number, number]?][] = [
   ['Viešoji biblioteka', 54.0140388, 23.9767858, [-210.5, 107, 0.14]],
   ['Savivaldybė · Vilniaus al.', 54.020152, 23.9740525, [-389.5, -573.5, 0.14]],
   ['Saulės mokykla', 54.0273658, 24.0057826, [1688.5, -1376.5, 0.14]],
-  ['Ratnyčios bažnyčia', 54.015 - 1710.5 / 111315, 23.98 + 2534 / 65490],
+  [
+    'Ratnyčios bažnyčia',
+    54.015 - 1753 / 111315,
+    23.98 + 2564 / 65490,
+    [2534, 1710.5, 0.19],
+  ],
+  [
+    'Girios aidas · Miško muziejus',
+    54.015 - 885 / 111315,
+    23.98 + 1525.5 / 65490,
+    [1562, 877.5, 0.13],
+  ],
+  [
+    'Vila Linksma · Miesto muziejus',
+    54.015 + 217.5 / 111315,
+    23.98 - 468 / 65490,
+    [-452.5, -186, 0.14],
+  ],
   ['Eglė+ · sanatorija', 54.015 + 661 / 111315, 23.98 + 2293.5 / 65490],
   ['Druskininkų ligoninė', 54.015 + 157.5 / 111315, 23.98 + 1933.5 / 65490],
   ['Lidl · Neravų g.', 54.015 + 949 / 111315, 23.98 + 1470.5 / 65490],
@@ -139,8 +157,8 @@ export const places: [string, number, number, [number, number, number]?][] = [
   ['Liškiavos bažnyčia', 54.08044141, 24.05633509, [5051.8, -7284, 0.18]],
   [
     'Leipalingio bažnyčia ir varpinė',
-    54.087731,
-    23.859092,
+    54.015 + 8138.5 / 111315,
+    23.98 - 7939 / 65490,
     [-7921.4, -8083.5, 0.18],
   ],
   ['Leipalingio dvaras', 54.098236, 23.860257, [-7842.3, -9266.7, 0.14]],
@@ -171,6 +189,7 @@ export async function loadMap() {
     bin.stream().pipeThrough(new DecompressionStream('gzip')),
   ).json()
   tiles = data.tiles
+  await bindGIS(tiles)
   orthoAtlases = data.orthoV6 ?? {}
   heights = data.heights
   fine = data.terrainFine

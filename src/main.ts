@@ -1,3 +1,4 @@
+import { gradeHint, localName } from './gis7'
 import './style.css'
 import R from '@dimforge/rapier3d-compat'
 import { Stage } from './scene'
@@ -358,11 +359,14 @@ async function start() {
         radar(d)
         el('street').textContent =
           d.current.road[2] ||
+          localName(d.x, d.z) ||
           (d.current.road[0] === 4
             ? 'Žiedinė sankryža'
             : d.current.on
               ? 'Vietinis kelias'
               : 'Bekelė')
+        if (d.current.on)
+          el('street').textContent += gradeHint(d.current.road, d.x, d.z, d.a)
         el('speed').textContent = String(Math.round(d.speed * 3.6)).padStart(
           3,
           '0',

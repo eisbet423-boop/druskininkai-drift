@@ -1,3 +1,36 @@
+# Druskininkai Drift V7 · 2026-12-19
+
+15 km, 1 žaidimo metras = 1 m, pradžia prie „Aido“. Paleidimas: npm ci, npm run dev -- --host; patikra npx tsc --noEmit ir npm run build; po to node scripts/standalone.mjs. Telefonui tinka to paties Wi-Fi tinklo Vite adresas, silpnam įrenginiui Low. Standalone HTML atverti WebGL2 naršyklėje, ne dokumento peržiūroje. Ratnyčios bažnyčia, Girios aidas, Vila Linksma ir Leipalingio bažnyčia pasirenkami per kelionės meniu.
+
+## 11 šaltinių ir ribos
+
+| ZIP | Pritaikyta | Ribos |
+|---|---|---|
+|DRUSKININKAI_MASTER_DATA.zip|105 034 aukščio profilių eilutės palygintos su GIS suvestine; 32 087 tarpinių ruožų nuolydžiai prie gatvės pavadinimo. Kryptis pagal automobilio nosį.|Atmetami nepalyginami ID, atstumai iki atramos >100 m arba nežinomi, labai trumpi segmentai ir >22 % šuoliai. 708 neužtikrinti registrų taškai ir 90 kelių ID neatitikimų nėra naujų objektų įrodymas.|
+|DRUSKININKAI_GIS_3D.zip|3 194 kelių ID su atrinktais nuolydžiais; GRPK papildymai: 640 vandens objektų dalių šaltinių, 1 992 vagos, 1 569 krantų objektai, 286 pelkių objektai, 99 vardiniai plotai. Vietovardžiai kai nėra gatvės pavadinimo.|Apkirpta iki 15 km. Nepridėti V6 vandens plotai antrą kartą, maži likučiai, neaiškaus pločio vagos; 157 senesni GLB, rastrai, administracinės ribos ir kiti persidengiantys ar nepatikrinti sluoksniai atskirai nepakeitė V6.|
+|DRUSKININKAI_PHOTOS.zip|1 081 JPEG; 80 istorinių gatvės kadrų žalumos skaičiavimui. Pagal 55949141 AQUA HOTEL iškaba bei geltoni skėčiai. Norfa, Vynoteka, Maxima ir cerkvė palygintos su V6.|184 be katalogo koordinačių. Ne visi vaizdai rodo pastatus; nenaudoti kaip naujos žaidimo tekstūros.|
+|DRUSKININKAI_STREET_01.zip|349 kadrai, 316 dangos imčių 17 kelių ID, 314 žalumos imčių, pvz. Veisiejų g. ir Leipalingio pl.|Imtys persidengia. 4 nepateko nei į vieną rodiklį. Apšvietimas ir šešėliai iškraipo šviesį.|
+|DRUSKININKAI_STREET_02.zip|321 kadras, 226 dangos imtys 10 kelių ID, 238 žalumos imtys, pvz. Seirijų kel., Kauno pl., Gardino g.|7 nepateko į rodiklius. Ne dabartinio ženklinimo patvirtinimas.|
+|DRUSKININKAI_BUILDINGS.zip|18 920 unikalių UID; 18 915 GLB naudojami tolimuose blokuose, iš arti išlieka detalesni V6 fasadai. 117 122 sienos, 15 145 tinkamos pagrindinės kraštinės prie įėjimų ir vitrinų.|5 baziniai GLB pakeisti. Kraštinės ≥2,8 m yra hipotezės, rankinio profilio taisyklės turi pirmenybę. Ne kiekviena kraštinė rodoma kaip durys.|
+|DRUSKININKAI_LANDMARKS.zip|Visi 5 GLB: Ratnyčios bažnyčia, „Girios aidas“, vila „Linksma“, Leipalingio bažnyčia ir varpinė. Pamatai pritaikyti reljefui.|Lango, laiptų ir bokštų matmenys interpretuoti; vilos gatvės pusė papildyta procedūriškai. PNG peržiūros nepakuotos.|
+|DRUSKININKAI_IMAGES_2026.zip|340 JPEG, 319 žalumos imčių, 12 didesnės raiškos Commons vaizdų peržiūrėti; Ratnyčios parapijos namų įstiklinimas ir kryžius pagal 76466851.|12 yra senesnių nuotraukų geresnės kopijos, ne 2026 m. kadrai. 9 kiti nepateko į žalumos rodiklį.|
+|DRUSKININKAI_IMAGES_2024-2025.zip|175 JPEG, 129 žalumos imtys 24 m tinkle, papildančios naujesnį rinkinį.|46 netiko arba buvo naujesnis šaltinis; 63 vaizdai turi tik kandidatinius pastatų ryšius.|
+|DRUSKININKAI_IMAGES_2018-2023.zip|368 JPEG, 129 žalumos imtys. BUILDINGS_JOINED susiejo 18 920 modelių ir penkias alternatyvas. ALL_PHOTOS sujungė 883 vaizdus.|239 nepateko į žalumos rodiklį. 815 visų metų kandidatinių ryšių su 397 pastatais nėra identifikacijos.|
+|DRUSKININKAI_VIDEO.zip|Abu MP4 dekoduoti, ištraukų peržiūra kas 4 s; pagal 530575 ir 530601 laiko lenteles susieti 747 kadrai. Narystė sekoje tikrinama prieš skaičiuojant 542 dangos imtis 20 kelių ID.|Tai tų pačių 2017 m. JPEG montažai. Ne dar 747 unikalūs vaizdai, ne realaus greičio įrašai.|
+
+## Metodas ir ribos
+
+Visi 27 497 archyvų įrašai perskaityti tikrinant CRC ir skaičiuojant SHA-256. 2 634 skirtingi JPEG pagal baitus, neskaičiuojant ortofoto; tai ne skirtingų objektų skaičius. Visų rinkinių miniatiūrų apžvalga ir automatinė analizė nėra kiekvienos nuotraukos pilnos raiškos architektūrinė ekspertizė. Nėra 360° panoramų. 18 879 pastatai neturi individualiai patvirtintos išvaizdos profilio. Neatlikta visų pirminių GPKG sluoksnių topologinė revizija ar visų fotografavimo vietų patikra vietoje.
+
+Žaluma – 1 209 imtys, 947 langeliai. Žalių pikselių dalis vidurinėje vaizdo juostoje, imami naujausi langelio metai, nuliniai rezultatai nekeičiami į fiktyvius medžius. Tai grunto atspalvis prieš kelius ir vandenį, ne išmatuotos medžių rūšys. Danga – mažo kontrasto apatinės kadro dalies šviesio mediana pagal kelio ID, apribota iki −11…+10 RGB vienetų asfaltui, ne naujas dangos tipas. Ne visi atrinkti parametrai kiekvienu atveju matomi: ortofoto, tiltai, dangos taisyklės, artumas ir LOD turi pirmenybę. Nuolydis apytikslis, ne geodezinis. Nauji vandens plotai naudojami ir minimape, ir esamoje nuvažiavimo į vandenį patikroje. Siauros vagos ir pelkės – vizualinis sluoksnis.
+
+Modeliai iš vietinių GLB verčiami į centimetrais kvantuotas viršūnes su RGB ir indeksais. Visa suglaudinta bazė paleidžiant išskleidžiama RAM, GPU geometrija sukuriama aktyviems blokams. UID = bloko raktas ir originali eilutė; po zonos keitimo būtina iš naujo generuoti modelių bazę. Nekeisti zonos eilučių tvarkos. Paleidimo failas didelis, tikrame telefone sparta nematuota.
+
+Šaltiniai: © OpenStreetMap contributors (ODbL), GRPK ir RC (CC BY 4.0), ORT10LT – ankstesnės V6 nuorodos žemiau. Gatvių statistika: © Grab and KartaView Contributors, VietovesLt / Panoramax (CC BY-SA 4.0). Eksportuoti šių vaizdų statistiniai rodikliai pateikiami pagal CC BY-SA 4.0. Vaizdai ir MP4 į V7 nepridėti. Šaltinių autoriai ir licencijos – research/v7/credits.csv, platesnis registras atskirame audite. Prieš viešą leidimą patikrinti individualių modelių perskirstymo teises ir priskyrimus.
+
+LANDMARKS / DRUSKININKAI_PLUS: „Girios aidas“ – https://creativecommons.org/licenses/by-sa/3.0/; kiti keturi individualūs modeliai – https://creativecommons.org/licenses/by-sa/4.0/ . Geometrija kvantuota, pridėtos pamatų ir vilos detalės, šiems modeliams išlaikytos atitinkamos licencijos. © OpenStreetMap contributors, GRPK, RC. Nuotraukų autoriai: Bravo Two Zero0, Julius Kanarskas, Robis (lt.wikipedia), CD, D&G photo ir kiti, žr. credits.csv.
+
+
 # Druskininkai Drift V6 — Digital Twin release candidate
 
 Naršyklinis 3D vairavimo žaidimas su galiniais ratais varomu kupė ir 15 km spindulio žemėlapiu. Startuosi M. K. Čiurlionio gatvėje prie „Aido“. Nuvilk vaizdą į šoną, kad apžiūrėtum pastatus. Automobiliui pajudėjus kamera vėl seka važiavimo kryptį.

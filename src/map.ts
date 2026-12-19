@@ -163,6 +163,54 @@ export const places: [string, number, number, [number, number, number]?][] = [
   ],
   ['Leipalingio dvaras', 54.098236, 23.860257, [-7842.3, -9266.7, 0.14]],
   ['Švendubrės koplyčia', 53.982271, 23.949783, [-1981.2, 3642, 0.12]],
+  [
+    '„Ryto“ gimnazija',
+    54.015 - -504 / 111315,
+    23.98 + -1113 / 65490,
+    [-1083, -504, 0.145],
+  ],
+  [
+    'Švietimo centras',
+    54.015 - 191 / 111315,
+    23.98 + 387 / 65490,
+    [401, 163, 0.145],
+  ],
+  [
+    'Liškiavos mokykla',
+    54.015 - -10880 / 111315,
+    23.98 + 3339 / 65490,
+    [3343, -10854, 0.145],
+  ],
+  [
+    'Gerdašių bažnyčia',
+    54.015 - 6459 / 111315,
+    23.98 + -5907 / 65490,
+    [-5886, 6460, 0.145],
+  ],
+  [
+    'Baltosios Ančios HE',
+    54.015 - 3928 / 111315,
+    23.98 + -11403 / 65490,
+    [-11417, 3949, 0.145],
+  ],
+  [
+    'Medinė vila · Maironio g.',
+    54.015 + 914 / 111315,
+    23.98 - 930 / 65490,
+    [-931, -926, 0.17],
+  ],
+  [
+    'Miškų urėdija',
+    54.015 - 765 / 111315,
+    23.98 + 1386 / 65490,
+    [1380, 750, 0.155],
+  ],
+  [
+    'Circle K · M. K. Čiurlionio g.',
+    54.015 - 513 / 111315,
+    23.98 + 882 / 65490,
+    [874, 526, 0.14],
+  ],
 ]
 export function point(lat: number, lon: number) {
   return [
@@ -249,7 +297,18 @@ export async function loadMap() {
 function scale(p: number[]) {
   for (let i = 0; i < p.length; i++) p[i] *= S / 2
 }
+// A coarse terrain cell placed the hillside through the Gerdašiai nave.
+// Blend a small level churchyard into the DEM, without altering the road beyond.
 export function height(x: number, z: number) {
+  const raw = sampleHeight(x, z)
+  if (Math.abs(x / S + 5876) > 25 || Math.abs(z / S - 6460) > 20) return raw
+  const dx = Math.max(0, Math.abs(x / S + 5876) - 12.5),
+    dz = Math.max(0, Math.abs(z / S - 6460) - 8.5)
+  const k = clamp(1 - Math.hypot(dx, dz) / 10, 0, 1)
+  if (!k) return raw
+  return raw + (sampleHeight(-5876 * S, 6460 * S) - raw) * k * k * (3 - 2 * k)
+}
+function sampleHeight(x: number, z: number) {
   const u = clamp(x / (64 * S) + 241, 0, 481.999),
     v = clamp(z / (64 * S) + 241, 0, 481.999)
   const i = Math.floor(u),

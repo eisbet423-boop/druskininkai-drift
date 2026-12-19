@@ -1,6 +1,7 @@
 import { phase, type Signal } from './signals'
 import { bridgeDecor } from './bridges'
 import { parking } from './parking'
+import local8 from './local8.json'
 import { streetDetails } from './streetDetails'
 import coverage from './orthoCoverage.json'
 import { storefronts } from './storefronts'
@@ -121,6 +122,13 @@ function build(i: number, j: number, q: number, near: boolean) {
     )
   // Retain a clear sight line from the marked viewpoints through planted vegetation.
   const vistas = [
+    [1392, 769, 1380, 750],
+    [891, 502, 875, 526],
+    [-5915, 6467, -5886, 6460],
+    [-11400, 3928, -11414, 3951],
+    [382, 198, 401, 163],
+    [-1114, -505, -1083, -505],
+    [3329, -10880, 3344, -10854],
     [-315, -330, -358, -366],
     [-464, -216, -452, -186],
     [-261, -113, -265, -86],
@@ -159,7 +167,12 @@ function build(i: number, j: number, q: number, near: boolean) {
       yaw = rand() * 3.14
     if (
       !mapped &&
-      Math.hypot(u, v) < 1120 * S &&
+      (Math.hypot(u, v) < 1120 * S ||
+        Math.hypot(u / S - 1392, v / S - 769) < 45 ||
+        Math.hypot(u / S + 5907, v / S - 6467) < 65 ||
+        Math.hypot(u / S + 11400, v / S - 3928) < 65 ||
+        Math.hypot(u / S - 3329, v / S + 10880) < 75 ||
+        Math.hypot(u / S + 1114, v / S + 505) < 62) &&
       vistas.some(([ax, az, bx, bz]) => {
         const dx = bx - ax,
           dz = bz - az,
@@ -401,19 +414,40 @@ function build(i: number, j: number, q: number, near: boolean) {
             const low = height(...(at(l, o) as [number, number])),
               high = height(...(at(end, o) as [number, number]))
             const slope = -Math.atan2(high - low, end - l)
-            if ((type >= 3 || flags & 1) && r[5]?.lane_markings !== 'no')
-              box(
-                0xece5ce,
-                u,
-                (low + high) / 2 + 0.035,
-                v,
-                0.115,
-                0.018,
-                end - l + 0.03,
-                a,
-                slope,
-              )
-            if (!(flags & 1) && r[2] && type >= 2 && type !== 4)
+            // KartaView 2017: do not extrapolate the broken shoulder or the
+            // unpainted edge beyond the photographed stretches, or onto bridges.
+            const way = Number(r[5]?.id)
+            const dashed =
+              way === 172178572 &&
+              v / S < -5436 &&
+              v / S > -6446 &&
+              !(flags & 1)
+            const bare =
+              way === 198261798 &&
+              v / S < -10712 &&
+              v / S > -11250 &&
+              !(flags & 1)
+            if (!bare && (!dashed || Math.floor((run + l) / 4) % 2 === 0))
+              if ((type >= 3 || flags & 1) && r[5]?.lane_markings !== 'no')
+                box(
+                  0xece5ce,
+                  u,
+                  (low + high) / 2 + 0.035,
+                  v,
+                  0.115,
+                  0.018,
+                  end - l + 0.03,
+                  a,
+                  slope,
+                )
+            if (
+              !dashed &&
+              !bare &&
+              !(flags & 1) &&
+              r[2] &&
+              type >= 2 &&
+              type !== 4
+            )
               box(
                 0xbab9ad,
                 u + side * 0.37 * co,
@@ -695,6 +729,63 @@ function build(i: number, j: number, q: number, near: boolean) {
     }
   }
   if (near) {
+    const additions =
+      (local8.features as Record<string, (string | number)[][]>)[key(i, j)] ??
+      []
+    for (const [kind, X, Z] of additions) {
+      const U = Number(X) * S,
+        V = Number(Z) * S,
+        n = nearest(U, V),
+        a = n.angle
+      if (kind === 'picnic') {
+        if (!clear(U, V) || n.on || !land(U, V)) continue
+        const y = height(U, V)
+        box(0x996c49, U, y + 0.8, V, 0.87, 0.12, 1.96, a)
+        for (const side of [-1, 1]) {
+          box(
+            0x865637,
+            U + side * 0.72 * Math.cos(a),
+            y + 0.46,
+            V - side * 0.72 * Math.sin(a),
+            0.34,
+            0.1,
+            1.96,
+            a,
+          )
+          box(
+            0x463c32,
+            U + 0.65 * side * Math.sin(a),
+            y + 0.38,
+            V + 0.65 * side * Math.cos(a),
+            1.63,
+            0.69,
+            0.14,
+            a,
+          )
+        }
+      } else if (n.dist < 3 && !(n.road[1] & 1)) {
+        const len = kind === 'table' ? 3.2 : kind === 'hump' ? 1.68 : 0.71
+        const span = width(n.road) - 0.47
+        if (span <= 0.9) continue
+        const y = height(n.x, n.z)
+        box(0x777673, n.x, y + 0.057, n.z, span, 0.06, len, a)
+        for (let k = -3; k <= 3; k++)
+          for (const d of [-1, 1]) {
+            const du = (span * k) / 7,
+              dv = d * (len / 2 - 0.14)
+            box(
+              0xf9f3dc,
+              n.x + du * Math.cos(a) + dv * Math.sin(a),
+              y + 0.097,
+              n.z - du * Math.sin(a) + dv * Math.cos(a),
+              span / 14,
+              0.015,
+              0.25,
+              a,
+            )
+          }
+      }
+    }
     streetDetails(group, t, put, lamps, owns, q)
     for (const [k, u, v, name] of t[7]) {
       const h = height(u, v),
@@ -741,19 +832,27 @@ function build(i: number, j: number, q: number, near: boolean) {
           X = n.x + w * c,
           Z = n.z - w * s,
           Y = height(X, Z)
-        box(0x394251, X, Y + 2.55, Z, 2, 0.19, 4.6, a)
-        box(
-          0x719398,
-          X + c * 0.76 * dir,
-          Y + 1.23,
-          Z - s * 0.76 * dir,
-          0.08,
-          2.4,
-          4.3,
-          a,
-        )
-        box(0x9a6549, X, Y + 0.52, Z, 0.53, 0.13, 3.8, a)
-        for (const o of [-2, 2])
+        const [roof, seat, bin, lit] =
+          (local8.stops as Record<string, (string | null)[]>)[
+            Math.round((2 * u) / S) + ',' + Math.round((2 * v) / S)
+          ] ?? []
+        if (lit === 'yes')
+          put(7, 0xffedbe, X + 2 * s, Y + 2.67, Z + 2 * c, 0.37, 0.09, 0.38)
+        if (roof !== 'no') {
+          box(0x394251, X, Y + 2.55, Z, 2, 0.19, 4.6, a)
+          box(
+            0x719398,
+            X + c * 0.76 * dir,
+            Y + 1.23,
+            Z - s * 0.76 * dir,
+            0.08,
+            2.4,
+            4.3,
+            a,
+          )
+        }
+        if (seat !== 'no') box(0x9a6549, X, Y + 0.52, Z, 0.53, 0.13, 3.8, a)
+        for (const o of roof === 'no' ? [2] : [-2, 2])
           box(0x303f46, X + s * o, Y + 1.25, Z + c * o, 0.12, 2.5, 0.12, a)
         box(0x265999, X + s * 2, Y + 2.14, Z + c * 2, 0.68, 0.77, 0.24, a)
         const sign = canvas(384, 64)
@@ -772,26 +871,57 @@ function build(i: number, j: number, q: number, near: boolean) {
           new T.PlaneGeometry(3.1, 0.51),
           new T.MeshBasicMaterial({ map: texture(sign) }),
         )
-        board.position.set(X - c * dir * 1.025, Y + 2.42, Z + s * dir * 1.025)
+        if (roof === 'no') {
+          board.scale.set(0.55, 0.7, 1)
+          board.position.set(
+            X + 2 * s - c * dir * 0.15,
+            Y + 2.37,
+            Z + 2 * c + s * dir * 0.15,
+          )
+        } else
+          board.position.set(X - c * dir * 1.025, Y + 2.42, Z + s * dir * 1.025)
         board.rotation.y = a - (dir * Math.PI) / 2
         board.userData.board = true
         group.add(board)
         // Timetable board, bin and a pair of steel bollards.
-        box(0xf6f2e4, X + s * 1.49, Y + 1.53, Z + c * 1.49, 0.08, 0.72, 0.54, a)
-        box(0x263839, X + s * 1.49, Y + 1.81, Z + c * 1.49, 0.1, 0.095, 0.46, a)
-        put(6, 0x293838, X - s * 2.7, Y + 0.47, Z - c * 2.7, 0.53, 0.94, 0.53)
-        put(6, 0x9ca49a, X - s * 2.7, Y + 0.91, Z - c * 2.7, 0.56, 0.11, 0.56)
-        for (const m of [-1, 1])
-          put(
-            6,
-            0x495964,
-            X + s * m * 2.4 - c * dir,
-            Y + 0.39,
-            Z + c * m * 2.4 + s * dir,
-            0.12,
-            0.78,
-            0.12,
+        if (roof !== 'no') {
+          box(
+            0xf6f2e4,
+            X + s * 1.49,
+            Y + 1.53,
+            Z + c * 1.49,
+            0.08,
+            0.72,
+            0.54,
+            a,
           )
+          box(
+            0x263839,
+            X + s * 1.49,
+            Y + 1.81,
+            Z + c * 1.49,
+            0.1,
+            0.095,
+            0.46,
+            a,
+          )
+        }
+        if (bin !== 'no' && (bin === 'yes' || !roof)) {
+          put(6, 0x293838, X - s * 2.7, Y + 0.47, Z - c * 2.7, 0.53, 0.94, 0.53)
+          put(6, 0x9ca49a, X - s * 2.7, Y + 0.91, Z - c * 2.7, 0.56, 0.11, 0.56)
+        }
+        if (roof !== 'no')
+          for (const m of [-1, 1])
+            put(
+              6,
+              0x495964,
+              X + s * m * 2.4 - c * dir,
+              Y + 0.39,
+              Z + c * m * 2.4 + s * dir,
+              0.12,
+              0.78,
+              0.12,
+            )
       }
     }
     for (const [type, , p] of t[6])

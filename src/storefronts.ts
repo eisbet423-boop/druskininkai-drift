@@ -1,3 +1,4 @@
+import { fieldSite } from './field8'
 import { frontageOf, landmark } from './gis7'
 import * as T from 'three'
 import { height, nearest, type House } from './map'
@@ -183,6 +184,7 @@ export function storefronts(
   ctx: CanvasRenderingContext2D,
 ) {
   for (const b of rows) {
+    if (fieldSite(b[9])) continue
     const [x, z, , , , levels, , , title, id] = b
     if (landmark(b)) continue
     const stores = (venues as Record<string, (string | number)[][]>)[id]

@@ -241,7 +241,16 @@ export function floorTile(t: Tile, x: number, z: number, res: number) {
  vec2 p=wp.xz;
  float fleck=texture2D(grit,p*.19).r;
  if(fastGround>.5){
-   diffuseColor.rgb*=clamp(.65+fleck*.45,.68,1.15);
+   // A single material sample on Low preserves grit without full layered noise.
+   vec3 tint=diffuseColor.rgb;
+   float granule;
+   if(tint.g>tint.r*1.14 && tint.g>tint.b){
+     granule=dot(texture2D(earthTex,p*.13).rgb,vec3(.21,.72,.07));
+     diffuseColor.rgb*=clamp(.65+granule*1.6+(.55-fleck)*.22,.55,1.35);
+   }else if(tint.b>tint.r && tint.b<tint.r*1.55){
+     granule=texture2D(asphaltTex,p*.15).g;
+     diffuseColor.rgb*=clamp(.58+granule*3.+(.55-fleck)*.32,.56,1.33);
+   }else diffuseColor.rgb*=clamp(.59+fleck*.56,.6,1.16);
  } else {
  float broad=texture2D(grit,p*.013).r;
  float haze=texture2D(grit,p*.0016).r;

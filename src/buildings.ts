@@ -1,3 +1,4 @@
+import { fieldSite, fieldFacade } from './field8'
 import { cityBatch, frontageOf, landmark } from './gis7'
 import * as T from 'three'
 import { height, nearest, type House } from './map'
@@ -170,7 +171,7 @@ export function architecture(
     const co = Math.cos(a),
       si = Math.sin(a)
     bases.push([x, z, co, si, w / 2, d / 2])
-    const H = height(x, z),
+    const H = id === 7505495 ? height(-1084 * S, -505 * S) : height(x, z),
       church = id === 336992740,
       museum = id === 537120850,
       orth = id === 76210482,
@@ -843,7 +844,8 @@ export function architecture(
         )
       }
     }
-    if (known && near) {
+    if (near && fieldSite(id)) fieldFacade(group, id, put, H, high)
+    if (known && near && !fieldSite(id)) {
       // Find the prominent mapped edge facing a road. Keep individual columns,
       // pilasters and ledges attached to the real building, not a rotated box.
       const ring = rings[0]

@@ -17,6 +17,74 @@ export type Profile = {
 // Profiles reflect visually reviewed exterior photographs, with heights from the
 // map where usable. They are reconstructions, not scans of the original facade.
 export const observed: Record<number, Profile> = {
+  337359994: {
+    style: 10,
+    color: 0xbd702c,
+    roof: 0xba392d,
+    shape: 'gabled',
+    floors: 1,
+    bay: 2.6,
+    eave: 4.31,
+    peak: 8.06,
+  },
+  782281006: {
+    style: 2,
+    color: 0xb36447,
+    roof: 0x5b5751,
+    shape: 'flat',
+    floors: 2,
+    bay: 3.65,
+  },
+  200030414: {
+    style: 5,
+    color: 0x555453,
+    roof: 0x515663,
+    shape: 'flat',
+    floors: 1,
+    bay: 2.86,
+    peak: 3.9,
+  },
+  7505495: {
+    style: 2,
+    color: 0xdfcead,
+    roof: 0x685f54,
+    shape: 'flat',
+    floors: 3,
+    bay: 2.7,
+  },
+  200030196: {
+    style: 2,
+    color: 0xe5d6b7,
+    roof: 0xb85436,
+    shape: 'hipped',
+    floors: 2,
+    bay: 3.38,
+  },
+  1804560350: {
+    style: 2,
+    color: 0xd9cec4,
+    roof: 0x5c5956,
+    shape: 'flat',
+    floors: 3,
+    bay: 3.7,
+  },
+  968151220: {
+    style: 10,
+    color: 0xe1ceb4,
+    roof: 0xb33928,
+    shape: 'gabled',
+    floors: 1,
+    bay: 3.02,
+  },
+  227875462: {
+    style: 2,
+    color: 0xd9cebb,
+    roof: 0x484441,
+    shape: 'gabled',
+    floors: 1,
+    bay: 4,
+  },
+
   // V6 Digital Twin: individually inspected exterior references.
   // Source links, evidence levels and identity correction in research/v6.
   778771512: {

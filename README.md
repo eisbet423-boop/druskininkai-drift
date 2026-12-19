@@ -1,3 +1,27 @@
+# Druskininkai Drift V8 · duomenų patikra · 2026-12-19
+
+Atskirame audito ZIP atverkite Zemelapis.html atskiroje naršyklėje. Ieškokite adreso, pavadinimo arba UID. Kontūrai rodo bazę, ne naujo fasado įrodymą. 10 individualiai pertvarkytų vietų (17 sienų) turi atskirą filtrą. GPS miestą tikslina, bet neįrodo, kad nufotografuotas artimiausias objektas. Paspaudus žydrą tašką matyti nuoroda, ne archyvuota nuotrauka. Sutampančių taškų atveju rodomas pirmasis; visus įrašus rasite images.csv.
+
+## Žaidimas
+
+Naršyklėje su WebGL2 atverkite Druskininkai-Drift-V8.html. Telefono failų peržiūros programa nebūtinai vykdo JavaScript. Šaltinių projekte: npm ci, npm run dev -- --host, tada atverti nurodytą tinklo URL. npm run offline sukuria vieną HTML. Naudojamas visas 15 km spindulys, worldScale=1. Silpnai įrangai rinkitės Low. Aštuonios naujos kelionės vietos, dar dvi atnaujintos. Kai kuriuose taškuose iš toliau matomas fasadas kelias žaidimo sekundes rodomas atskira kamera; pradėjus judėti, keičiant kamerą ar tempiant vaizdą grįžtama prie automobilio. Važiuojama ant kelio, ne per apžvalgos tašką.
+
+## Kas nauja
+
+- DRUSKININKAI_MASTER_DATA.zip: 4 934 blokai ir 290 ortofoto atlaso raktų sutapo su žaidimu.
+- DRUSKININKAI_GIS_3D.zip: 48 sluoksniai. 73 stotelės, 22 lėtinimo taškai, 27 poilsiavietės; 18 917 ankstesnių kontūrų patikra.
+- DRUSKININKAI_PHOTOS.zip: 27 papildomų vaizdų atramos: centras, viešbutis, gimnazija, urėdija, parduotuvė, vila, mokykla, bažnyčia ir HE.
+- DRUSKININKAI_STREET_01.zip: 28 kadrai: brūkšninė krašto linija Leipalingio pl. ruože.
+- DRUSKININKAI_STREET_02.zip: 11 kadrų: Seirijų kelio ruožas be krašto linijos; 4 kadrai – degalinė.
+- DRUSKININKAI_BUILDINGS.zip: 17 individualizuotų atkarpų; patikrintos visos 117 122.
+- DRUSKININKAI_LANDMARKS.zip: Visi penki GLB patikrinti ir išsaugoti, naujų šio rinkinio modelių nepridėta.
+- DRUSKININKAI_IMAGES_2026.zip: Peržiūra ir metaduomenų sutikrinimas; naujo individualaus fasado nepriskirta.
+- DRUSKININKAI_IMAGES_2024-2025.zip: Peržiūra ir metaduomenų sutikrinimas; naujo individualaus fasado nepriskirta.
+- DRUSKININKAI_IMAGES_2018-2023.zip: 7 istoriniai vaizdai: Gerdašių bažnyčia ir HE. Sutikrintas BUILDINGS_JOINED.
+- DRUSKININKAI_VIDEO.zip: Palyginti visi 747 kadrai ir JPEG. Sekos nepakartotos žaidime.
+
+Objektų ir nuotraukų ryšiai: research/v8/sites.csv bei sources.csv. Šie fasadai yra interpretacijos, ne fotogrametriniai matavimai. Tikrinta Chromium, ne fiziniuose telefonuose. Žemiau išsaugota ankstesnė dokumentacija.
+
 # Druskininkai Drift V7 · 2026-12-19
 
 15 km, 1 žaidimo metras = 1 m, pradžia prie „Aido“. Paleidimas: npm ci, npm run dev -- --host; patikra npx tsc --noEmit ir npm run build; po to node scripts/standalone.mjs. Telefonui tinka to paties Wi-Fi tinklo Vite adresas, silpnam įrenginiui Low. Standalone HTML atverti WebGL2 naršyklėje, ne dokumento peržiūroje. Ratnyčios bažnyčia, Girios aidas, Vila Linksma ir Leipalingio bažnyčia pasirenkami per kelionės meniu.

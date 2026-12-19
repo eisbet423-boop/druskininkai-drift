@@ -133,10 +133,25 @@ async function start() {
   configure()
   select('quality').selectedIndex = q
   select('day').selectedIndex = day
+  // The actual driveable approach can be on the other side of a river or
+  // behind a forest. Show a short establishing view, cancelled by any input.
+  const overlooks: Record<string, number[]> = {
+    'Gerdašių bažnyčia': [-5913, 6466, -5886, 6460, 5.7, 6.85],
+    'Baltosios Ančios HE': [-11400, 3928, -11414, 3951, 5, 4.3],
+    '„Ryto“ gimnazija': [-1114, -505, -1083, -505, 4.4, 4.58],
+    'Liškiavos mokykla': [3329, -10880, 3344, -10854, 4.8, 5.11],
+    'Švietimo centras': [382, 198, 401, 163, 4.9, 5.72],
+    'Miškų urėdija': [1392, 769, 1380, 750, 3.31, 3.55],
+    'Circle K · M. K. Čiurlionio g.': [889, 503, 875, 526, 4.65, 2.5],
+  }
+  let overlook: number[] | undefined,
+    remaining = 0
   function arrive(i: number) {
     traffic.clear()
     d.travel(i)
     car.pitch = car.look = car.orbitHold = 0
+    overlook = car.mode === 0 ? overlooks[places[i][0]] : undefined
+    remaining = 5
     const target = places[i][3]
     if (target && car.mode === 0) {
       const aimX = i === 13 && stage.camera.aspect < 0.86 ? -131 : target[0]
@@ -163,12 +178,14 @@ async function start() {
     toastTime = 1.6
   }
   function camera(mode: number) {
+    overlook = undefined
     car.mode = view.selectedIndex = mode
     car.look = car.pitch = 0
     snap = true
     toast(view.options[mode].text + (mode === 1 ? ' · Vilkite vaizdą' : ''))
   }
   function reset() {
+    overlook = undefined
     d.reset()
     car.pitch = car.look = car.orbitHold = 0
     snap = true
@@ -291,6 +308,7 @@ async function start() {
   let px = 0,
     py = 0
   surface.onpointerdown = (e) => {
+    overlook = undefined
     surface.setPointerCapture(e.pointerId)
     px = e.clientX
     py = e.clientY
@@ -327,6 +345,21 @@ async function start() {
       traffic.render()
       stage.world.signalUpdate(traffic.time)
       car.update(d, dt, day === 2, snap)
+      if (overlook) {
+        remaining -= dt
+        if (remaining <= 0 || keys.size || Math.abs(d.forward) > 0.4)
+          overlook = undefined
+        else {
+          const [a, b, x, z, eye, target] = overlook
+          const pad = height(x * S, z * S)
+          stage.camera.position.set(
+            a * S,
+            Math.max(pad + eye, height(a * S, b * S) + 2),
+            b * S,
+          )
+          stage.camera.lookAt(x * S, pad + target, z * S)
+        }
+      }
       fx.update(d, dt, q)
       audio.update(d, false)
       stage.draw(d.x, height(d.x, d.z), d.z)

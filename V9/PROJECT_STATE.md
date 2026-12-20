@@ -1,8 +1,8 @@
 # Druskininkai Drift V9 · būsena
 
-2026-12-20 • 9.0.0-alpha.3 • Godot 4.8 stable • šaka `godot-v9`. Paskutinis žaidimo kodo commit `167fabed3fcf803d3fa27a947ffe18d6f450536e`. `main` nepakeista. GitHub versijoje projekto šaknis yra `V9`. Vietiniame šaltinių ZIP žaidimo šaknis yra `game`. Pirmiausia patikrinti naujausią saugyklos būseną. Nekelti privataus archyvo į viešą šaką.
+2026-12-20 • 9.0.0-alpha.4 • Godot 4.8 stable • šaka `godot-v9`. Paskutinis žaidimo kodo commit `8f9d5c3bc758dfeaa2ae1154a5a133af379dbd06`. `main` nepakeista. GitHub versijoje projekto šaknis yra `V9`. Vietiniame šaltinių ZIP žaidimo šaknis yra `game`. Pirmiausia patikrinti naujausią saugyklos būseną. Nekelti privataus archyvo į viešą šaką.
 
-Žaidimo pradžia `game/Core/Main.tscn`. Žaidėjas atsiranda prie „Aido“ pasirinkus BMW M3 E36. Važiuojama visoje V8 zonoje, ne vien demonstracinėje vietoje. Pakeitus elgseną testuoti pagal `TEST_RESULTS.md`. Nekonvertuoti visų duomenų keičiant fiziką, UI ar nustatymus. V8.0.1 reikalavimai dėl žolės ir kameros išlaikomi. Kontroliniai taškai yra `ARCHITECTURE.md`, `MIGRATION_STATUS.md`, `DATA_INVENTORY.md`, `CHANGELOG.md`, `TEST_RESULTS.md` ir `NEXT_TASKS.md`.
+Žaidimo pradžia `game/Core/Main.tscn`. Žaidėjas atsiranda prie „Aido“ pasirinkus BMW M3 E36. Važiuojama visoje V8 zonoje, ne vien demonstracinėje vietoje. Pakeitus elgseną testuoti pagal `TEST_RESULTS.md`. Nekonvertuoti visų duomenų keičiant fiziką, UI ar nustatymus. V8.0.1 reikalavimai dėl žolės ir kameros išlaikomi. Grafikos etapo techninė ataskaita yra `GRAPHICS.md`. Kontroliniai taškai yra `ARCHITECTURE.md`, `MIGRATION_STATUS.md`, `DATA_INVENTORY.md`, `CHANGELOG.md`, `TEST_RESULTS.md` ir `NEXT_TASKS.md`.
 
 ## Privatūs originalai
 
@@ -11,4 +11,4 @@ Privačiame šaltinių ZIP yra `backups/Druskininkai-Drift-V8.0.1.html` (SHA-256
 Nauja versija yra bandomoji. Reikia papildomai išbandyti sukibimą, eismą, kamerų matomumą bei įrangos našumą. Naujausios žalių archyvų detalės turi būti sutikrintos su V8 modeliais, kol kas jos automatiškai nepakeičia kiekvieno fasado. Žaidimas išlaiko atskirą web ir native pakrovimo strategiją. Vieša statinė kopija atnaujinama atskirai. `DRIFT_V9_PAGES` keisti tik sutarus dėl esamos saugyklos Pages paskirties.
 
 
-Viešas Alpha 3 testas https://druskininkai-drift-v9.viridpenguin32.chatgpt.site • Sites projektas appgprj_6b27ee29f2f08191af3db8c96743f2ce. Aktyvi vieša antra versija. Naujam publikavimui naudoti esamą projektą, šaltinius sinchronizuoti dalimis pagal serverio 64 MiB vieno Git įkėlimo ribą. Žaidimo Web eksportą išskaido BuildTools/web_host.py. Šaltinių archyve esantys žaidimo vaizdai paimti iš programinio atvaizdavimo bandymų, dalis iš ankstesnės tos pačios alfa iteracijos.
+Viešas Alpha 4 testas https://druskininkai-drift-v9.viridpenguin32.chatgpt.site • Sites projektas appgprj_6b27ee29f2f08191af3db8c96743f2ce. Aktyvi vieša trečia versija. Naujam publikavimui naudoti esamą projektą, šaltinius sinchronizuoti dalimis pagal serverio 64 MiB vieno Git įkėlimo ribą. Žaidimo Web eksportą išskaido BuildTools/web_host.py. Šaltinių archyve esantys žaidimo vaizdai paimti iš programinio atvaizdavimo bandymų, dalis iš ankstesnės tos pačios alfa iteracijos.

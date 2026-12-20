@@ -1,5 +1,11 @@
 # Projekto sandara
 
+## Alpha 4 · atskiras grafikos sluoksnis
+
+Srautas `World/Stream.gd` prijungia `Detail/Aidas.tscn` prie vieno rajono, o `Detail/Frontages.gd` kitur pagal atstumą formuoja 96 m grupes. Iškraunant 384 m dalį atlaisvinamos ir jos detalės. Keisti GIS arba paleisti JS nebūtina. `Vehicles/Rig.gd` valdo pagrindinę važiuoklę, `Detail/Clubsport.gd` prideda detales po `exterior` ir `spinGroup`. `Tests/Block.gd` leidžia palyginti vienodos kameros kadrus. Visa failų paskirtis ir ribos aprašytos [GRAPHICS.md](GRAPHICS.md).
+
+## Pagrindas
+
 V9 naudoja Godot 4.8 stable 6b1d9928d, GDScript, metrus ir sekundes. X didėja į rytus, Z į pietus, Y aukštyn. Automobilio priekis nukreiptas vietine +Z kryptimi. WGS84 → X = (lon − 23.98) × 65490, Z = (54.015 − lat) × 111315. Tai V8 lokali projekcija. Jos tęstinumas patikrintas, geodezinė absoliuti paklaida neišmatuota.
 
 | Failas po game/ | Atsakomybė |

@@ -1,5 +1,13 @@
 # Migracijos būsena
 
+## Etapų riba
+
+**1. Funkcinė migracija.** Važiuojama visoje V8.2 zonoje, tačiau funkcijų atitikimas dar dalinis. Žemiau išlaikytas pradinio perkėlimo auditas.
+
+**2. Grafika ir turinys.** Alpha 4 apima „Aido“ kvartalą, E36 ir bendrą procedūrinių detalių sistemą. Šis etapas tebevyksta. [Grafikos apžvalga](GRAPHICS.md) atnaujina ankstesnį aprašą ten, kur atsirado naujų funkcijų. [Testai](TEST_RESULTS.md) atskiria vizualines išvadas nuo našumo matavimų.
+
+## Pradinis auditas
+
 2026-12-20. Patikrinti V8.0.1 HTML, V8.2 HTML ir modulinio projekto šaltiniai, V3–V5 ataskaitos, V7–V8 auditai bei GIS paketai. V8.3 apšvietimo darbas buvo tarpinis. Paskutinė panaudota vientisa žaidimo versija yra V8.2.
 
 | V8 sistema | V9 būsena | Kas skiriasi |

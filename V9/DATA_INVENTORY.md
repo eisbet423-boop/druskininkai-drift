@@ -1,5 +1,11 @@
 # V9 duomenų kilmė
 
+## Alpha 4 fasadų patikra
+
+`Druskininkai-V8-auditas.zip` lentelė `buildings.csv` sulyginta su 18 920 V8.2 žaidimo pastatų įrašų. Išsaugoti 6 330 įrašų 1 160 dalyse. 162 įrašai apsaugoti vardų, profilių ar duomenų patikimumo filtrais, 4 970 neatitiko kontūro ir ploto sąlygų, 7 400 nepraėjo aukščio ar aukštų patikros, 58 neturėjo pakankamai susietų sienų viršūnių. Šios grupės nesikerta. Filtrai nereiškia, kad nesutapęs pastatas pašalintas iš pasaulio. „Aidas“ išskirtas atskirai kaip individualus modelis. Žr. [GRAPHICS.md](GRAPHICS.md). Vaizdiniai pavyzdžiai nenaudoti kaip žaidimo tekstūros.
+
+## Pradiniai archyvai
+
 | Šaltinis | MB | GLB | CSV eilutės | JPG ir WebP | MP4 kadrai |
 |---|---:|---:|---:|---:|---:|
 | DRUSKININKAI_BUILDINGS.zip | 22.33 | 18920 | 136081 | 0 | 0 |

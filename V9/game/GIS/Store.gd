@@ -1,0 +1,106 @@
+extends RefCounted
+
+const DIR="res://GIS/"
+var index=JSON.parse_string(FileAccess.get_file_as_string(DIR+"index.json"))
+var survey=JSON.parse_string(FileAccess.get_file_as_string(DIR+"survey.json"))
+var routes=record("routes")
+var common=record("common")
+var textures={}
+var shapes={}
+var lookup={}
+
+static func record(name):
+	var f=FileAccess.open(DIR+name+".dat",FileAccess.READ)
+	var size=f.get_32()
+	return JSON.parse_string(f.get_buffer(f.get_length()-4).decompress(size,FileAccess.COMPRESSION_GZIP).get_string_from_utf8())
+
+static func key(cell):
+	return "%d,%d"%[cell.x,cell.y]
+
+static func cell(pos):
+	return Vector2i((pos/384.0).floor())
+
+func read_tile(id):
+	var spec=index[id]
+	var f=FileAccess.open(DIR+spec[0]+".bin",FileAccess.READ)
+	f.seek(int(spec[1]))
+	var bytes=f.get_buffer(int(spec[2])).decompress(int(spec[3]),FileAccess.COMPRESSION_GZIP)
+	var d=JSON.parse_string(bytes.get_string_from_utf8())
+	var im=Image.new()
+	if im.load_webp_from_buffer(Marshalls.base64_to_raw(d.im))!=OK:
+		push_error("WebP "+id)
+	im.generate_mipmaps()
+	d.im=im
+	for m in d.parts:
+		decode_mesh(m)
+	for k in d.batch:
+		d.batch[k]=Marshalls.base64_to_raw(d.batch[k])
+	return d
+
+static func packed(data,kind,stride):
+	var raw=Marshalls.base64_to_raw(data)
+	var head=PackedByteArray()
+	head.resize(8)
+	head.encode_u32(0,kind)
+	head.encode_u32(4,raw.size()/stride)
+	head.append_array(raw)
+	return bytes_to_var(head)
+
+static func decode_mesh(m):
+	var a=[]
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX]=packed(m[6],TYPE_PACKED_VECTOR3_ARRAY,12)
+	if m[7]: a[Mesh.ARRAY_NORMAL]=packed(m[7],TYPE_PACKED_VECTOR3_ARRAY,12)
+	if m[8]: a[Mesh.ARRAY_TEX_UV]=packed(m[8],TYPE_PACKED_VECTOR2_ARRAY,8)
+	if m[9]: a[Mesh.ARRAY_COLOR]=packed(m[9],TYPE_PACKED_COLOR_ARRAY,16)
+	m[6]=a
+	m[7]=null
+	m[8]=null
+	m[9]=null
+
+func texture(id):
+	if not textures.has(id):
+		var im=Image.new()
+		if im.load_webp_from_buffer(Marshalls.base64_to_raw(common.textures[id]))!=OK:
+			push_error("Bad texture "+id)
+		im.generate_mipmaps()
+		textures[id]=ImageTexture.create_from_image(im)
+	return textures[id]
+
+func material(m):
+	var mat=StandardMaterial3D.new()
+	mat.albedo_color=Color.from_string(m[1],Color.WHITE)
+	mat.albedo_color.a=m[4]
+	mat.roughness=clamp(m[3],0.08,1.0)
+	mat.metallic=m[2]
+	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	mat.vertex_color_use_as_albedo=m[6][Mesh.ARRAY_COLOR]!=null
+	mat.vertex_color_is_srgb=false
+	if m[5]:
+		mat.albedo_texture=texture(m[5])
+		mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold=0.43
+	if m[4]<0.99: mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	return mat
+
+func mesh(m):
+	if typeof(m[6])==TYPE_STRING:decode_mesh(m)
+	var geometry=ArrayMesh.new()
+	geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,m[6])
+	geometry.surface_set_material(0,material(m))
+	return geometry
+
+func shape(k):
+	if not shapes.has(k):
+		var g=mesh(common.shapes[str(k)])
+		var mat=g.surface_get_material(0)
+		mat.vertex_color_use_as_albedo=true
+		mat.vertex_color_is_srgb=true
+		if k==14: mat.albedo_color=Color.WHITE
+		if k==3:
+			mat.emission_enabled=true
+			mat.emission=Color("ffcc88")
+		shapes[k]=g
+	return shapes[k]
+

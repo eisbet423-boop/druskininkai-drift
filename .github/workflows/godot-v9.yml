@@ -1,0 +1,98 @@
+name: Druskininkai Drift V9
+on:
+  push:
+    branches: [godot-v9]
+    paths: ['V9/game/**', 'V9/BuildTools/**', '.github/workflows/godot-v9.yml', 'game/**', 'BuildTools/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: drift-v9-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+          persist-credentials: false
+      - name: Install verified Godot 4.8 and templates
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          url=https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable
+          curl --retry 4 -fsSL "$url"_linux.x86_64.zip -o godot.zip
+          curl --retry 4 -fsSL "$url"_export_templates.tpz -o templates.tpz
+          echo '3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b  godot.zip' | sha512sum -c
+          echo '1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307  templates.tpz' | sha512sum -c
+          unzip -q godot.zip
+          sudo install -m755 Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+          path=$HOME/.local/share/godot/export_templates/4.8.stable
+          mkdir -p "$path"
+          unzip -jq templates.tpz 'templates/windows*release*x86_64*' 'templates/web*release*.zip' 'templates/version.txt' -d "$path"
+      - name: Import, validate and export
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/out"
+          mkdir -p "$out/win" "$out/web"
+          git log --format='* %h %s' -20 > "$out/CHANGELOG.md"
+          if test -f V9/game/project.godot; then cd V9; fi
+          version="9.0.0-alpha.${GITHUB_RUN_NUMBER}"
+          sed -i "s/^config\\/version=.*/config\\/version=\"$version\"/" game/project.godot
+          echo "$version ($GITHUB_SHA)" > "$out/win/VERSION.txt"
+          godot --headless --path game --editor --import 2>&1 | tee "$out/import.log"
+          godot --headless --path game --script res://Tests/Check.gd 2>&1 | tee "$out/test.log"
+          grep -F 'RESULT []' "$out/test.log"
+          ! grep -E '^SCRIPT ERROR|^ERROR:' "$out/test.log" "$out/import.log" || exit 1
+          godot --headless --path game --export-release "Windows Desktop" "$out/win/Druskininkai-Drift-V9.exe"
+          godot --headless --path game --export-release Web "$out/web/index.html"
+          cp game/NOTICES.txt "$out/win/"
+          cp game/NOTICES.txt "$out/web/"
+          python3 BuildTools/check_data.py "$out"
+          cd "$out"
+          (cd win && zip -q "../Windows-$version.zip" *)
+          (cd web && zip -q "../Web-$version.zip" *)
+          sha256sum *.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: V9-alpha-${{ github.run_number }}
+          path: |
+            out/*.zip
+            out/*.log
+            out/CHANGELOG.md
+            out/SHA256SUMS
+          compression-level: 0
+      - if: vars.DRIFT_V9_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/web
+  windows:
+    needs: export
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: V9-alpha-${{ github.run_number }}
+      - shell: pwsh
+        run: |
+          Expand-Archive -Path Windows-*.zip -DestinationPath game
+          Set-Location game
+          $p = Start-Process -FilePath '.\Druskininkai-Drift-V9.exe' -ArgumentList '--headless --quit-after 120 --log-file smoke.log' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'Timeout' }
+          Get-Content smoke.log
+          if ($p.ExitCode -ne 0 -or !(Select-String -Path smoke.log -Pattern 'V9 READY') -or (Select-String -Path smoke.log -Pattern 'SCRIPT ERROR|ERROR:')) { throw 'Windows launch failure' }
+  pages:
+    needs: [export, windows]
+    if: vars.DRIFT_V9_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+

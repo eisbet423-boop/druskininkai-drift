@@ -1,0 +1,5 @@
+game/.godot/
+*.log
+__pycache__/
+out/
+backups/

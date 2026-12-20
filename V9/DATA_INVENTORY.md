@@ -1,0 +1,31 @@
+# V9 duomenų kilmė
+
+| Šaltinis | MB | GLB | CSV eilutės | JPG ir WebP | MP4 kadrai |
+|---|---:|---:|---:|---:|---:|
+| DRUSKININKAI_BUILDINGS.zip | 22.33 | 18920 | 136081 | 0 | 0 |
+| DRUSKININKAI_GIS_3D.zip | 218.23 | 157 | 60008 | 61 | 0 |
+| DRUSKININKAI_IMAGES_2018-2023.zip | 261.38 | 0 | 20455 | 368 | 0 |
+| DRUSKININKAI_IMAGES_2024-2025.zip | 150.45 | 0 | 337 | 175 | 0 |
+| DRUSKININKAI_IMAGES_2026.zip | 264.13 | 0 | 3342 | 340 | 0 |
+| DRUSKININKAI_LANDMARKS.zip | 0.32 | 5 | 14 | 0 | 0 |
+| DRUSKININKAI_MASTER_DATA.zip | 31.5 | 0 | 160205 | 293 | 0 |
+| DRUSKININKAI_PHOTOS.zip | 230.61 | 0 | 2184 | 1081 | 0 |
+| DRUSKININKAI_STREET_01.zip | 281.05 | 0 | 699 | 349 | 0 |
+| DRUSKININKAI_STREET_02.zip | 254.53 | 0 | 643 | 321 | 0 |
+| DRUSKININKAI_VIDEO.zip | 170.2 | 0 | 747 | 0 | 747 |
+| Druskininkai-Copernicus-DEM-originalai.zip | 122.96 | 0 | 6 | 0 | 0 |
+| Druskininkai-Digital-Twin-15km.zip | 475.1 | 157 | 72611 | 1146 | 0 |
+| Druskininkai-Drift-V8.2.html | 28.9 | 0 | 0 | 0 | 0 |
+| Druskininkai-V3-ataskaita.md | 0.0 | 0 | 0 | 0 | 0 |
+| Druskininkai-V4-ataskaita.md | 0.01 | 0 | 0 | 0 | 0 |
+| Druskininkai-V5-ataskaita.md | 0.0 | 0 | 0 | 0 | 0 |
+| Druskininkai-V7-GIS-auditas.zip | 1.96 | 0 | 54258 | 4 | 0 |
+| Druskininkai-V8-auditas.zip | 8.79 | 0 | 240277 | 10 | 0 |
+| Druskininkai-auditas.md | 0.0 | 0 | 0 | 0 | 0 |
+| Druskininkai-pastatu-katalogas-V3.csv | 4.33 | 0 | 0 | 0 | 0 |
+| Druskininkai-pastatu-katalogas.csv | 2.66 | 0 | 0 | 0 | 0 |
+| Druskininkai_GPT63_Astra_Faktine_Informacija.zip | 0.02 | 0 | 66 | 0 | 0 |
+
+Šaltinių kontrolinės sumos pateiktos `sources.json`. `inventory.ndjson.gz` saugo ZIP įrašų kelią, dydį, SHA-256 ir pagal tipą papildomus rodiklius. CSV įrašai gali kartotis. Žaidime GIS indikatorius skaičiuoja su langeliu susietus skirtingus CSV kontrolinius kodus arba taškus ir atskirai vaizdo sekų GPS įrašus. Tai nėra informacija apie patvirtintus fasadus. KartaView MP4 yra nuotraukų sekos. Originalios nuotraukos bei vaizdo įrašai nepakuojami.
+
+Geometrijos šaltinis yra jungtinė V8.2 bazė, kad vienas namas netaptų keliomis sutampančiomis versijomis. Atskiri GLB ir DEM archyvai audituojami, o ne antrą kartą uždedami ant esamos geometrijos. Senesni projektai palikti palyginimui. Naujų požymių, kurių nėra V8.2, automatinis sutapatinimas dar nebaigtas.

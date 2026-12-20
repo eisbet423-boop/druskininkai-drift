@@ -1,0 +1,297 @@
+[
+  [
+    "DRUSKININKAI_BUILDINGS.zip",
+    22330152,
+    "0ebc997eaff4f850f3dcb22bef5024c8ccd796c3833e8080525a4cf22ee6b671",
+    {
+      ".glb": 18920,
+      ".csv": 3,
+      "rows": 136081,
+      ".html": 1,
+      ".txt": 1,
+      ".md": 2,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_GIS_3D.zip",
+    218228848,
+    "d358ee69ea866221056d12f4566ac952ce993237cdc559c048dfc829ca886754",
+    {
+      ".csv": 13,
+      "rows": 60008,
+      ".json": 42,
+      ".glb": 157,
+      ".prj": 61,
+      ".jpg": 61,
+      ".jgw": 61,
+      ".vrt": 2,
+      ".tif": 9,
+      ".gpkg": 2,
+      ".geojson": 14,
+      ".md": 1,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_IMAGES_2018-2023.zip",
+    261381167,
+    "f1f7f5a4cb7b7208eb161dc9243047792d59aa1bf90dd3e0acdd41fc97fc2557",
+    {
+      ".jpg": 368,
+      ".csv": 4,
+      "rows": 20455,
+      ".html": 1,
+      ".md": 1,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_IMAGES_2024-2025.zip",
+    150454390,
+    "7f3b1ced3c01e040edaa0b33ba28c309e970da8f40d90fd6797b957280854817",
+    {
+      ".jpg": 175,
+      ".csv": 2,
+      "rows": 337,
+      ".html": 1,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_IMAGES_2026.zip",
+    264128887,
+    "c36ea1a892c8eddac7ff2c7dbfb77cd58e1b468381d360b8490565f98264f52f",
+    {
+      ".jpg": 340,
+      ".wkt": 1,
+      ".prj": 1,
+      ".txt": 1,
+      ".csv": 3,
+      "rows": 3342,
+      ".html": 1,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_LANDMARKS.zip",
+    321103,
+    "953bd6d66bd2f9d2557e92114195530aadf334b152cf8734d02c955715512a3a",
+    {
+      ".png": 5,
+      ".py": 1,
+      ".csv": 2,
+      "rows": 14,
+      ".md": 1,
+      ".glb": 5,
+      ".txt": 1,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_MASTER_DATA.zip",
+    31502781,
+    "e883ac1801fdd9058a1c2bad34b30bc261ed45685c6d0c754c3445227817a733",
+    {
+      ".md": 11,
+      ".gz": 2,
+      ".csv": 25,
+      "rows": 160205,
+      ".json": 5061,
+      ".geojson": 53,
+      ".webp": 293,
+      ".ts": 2,
+      ".txt": 1,
+      ".html": 1,
+      ".py": 9,
+      "": 1,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_PHOTOS.zip",
+    230611553,
+    "0d7fdea3f3d8c2db209f0d6c7c7116cd52e9c26c988ae124b7c9529a7b0ccdc8",
+    {
+      ".jpg": 1081,
+      ".csv": 3,
+      "rows": 2184,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_STREET_01.zip",
+    281048326,
+    "eaaac8fc93862f83d0294bfde008ec3ea1fb6a4365c9a6ce38b40fb76eeb10a0",
+    {
+      ".jpg": 349,
+      ".csv": 2,
+      "rows": 699,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_STREET_02.zip",
+    254534825,
+    "ae26ee5c6cc3b0302edaa0ab0dd07b394c1bdd5eb4cc01eb0e384e1d34dd869e",
+    {
+      ".jpg": 321,
+      ".csv": 2,
+      "rows": 643,
+      ".sha256": 1
+    }
+  ],
+  [
+    "DRUSKININKAI_VIDEO.zip",
+    170195329,
+    "5c105a358d198864129913d224ec28bc4ee1929d215660418a01b3b8780f3a74",
+    {
+      ".csv": 2,
+      "rows": 747,
+      ".txt": 1,
+      ".mp4": 2,
+      "frames": 747,
+      ".sha256": 1
+    }
+  ],
+  [
+    "Druskininkai-Copernicus-DEM-originalai.zip",
+    122958926,
+    "dfa02d50088e7bbd52cab6ac1d47ea1ee73f7c667f1bde95212e738470d21358",
+    {
+      ".md": 1,
+      ".csv": 1,
+      "rows": 6,
+      ".tif": 4,
+      ".html": 1
+    }
+  ],
+  [
+    "Druskininkai-Digital-Twin-15km.zip",
+    475096917,
+    "11d9492a7062bb7c9e4278eada988d402ac6746a5ecb4fa1e2ff1e09d2414ec8",
+    {
+      ".txt": 5,
+      ".md": 20,
+      ".bin": 29,
+      ".json": 67,
+      "": 1,
+      ".html": 6,
+      ".csv": 33,
+      "rows": 72611,
+      ".part-09": 1,
+      ".part-00": 1,
+      ".part-04": 1,
+      ".part-07": 1,
+      ".part-10": 1,
+      ".part-03": 1,
+      ".part-05": 1,
+      ".part-01": 1,
+      ".part-08": 1,
+      ".part-06": 1,
+      ".part-02": 1,
+      ".gz": 6,
+      ".ts": 20,
+      ".css": 1,
+      ".webp": 3,
+      ".py": 36,
+      ".mjs": 1,
+      ".sh": 1,
+      ".yml": 1,
+      ".geojson": 22,
+      ".jpg": 1143,
+      ".gpkg": 2,
+      ".glb": 157,
+      ".zip": 3,
+      ".ndjson": 3,
+      ".tif": 9,
+      ".prj": 61,
+      ".jgw": 61,
+      ".vrt": 2,
+      ".log": 1
+    }
+  ],
+  [
+    "Druskininkai-Drift-V8.2.html",
+    28898215,
+    "f2a9ad8db234a9a6ce731fe555c8a15b4d0636706fa3f98056308eb29bca68d8",
+    {}
+  ],
+  [
+    "Druskininkai-V3-ataskaita.md",
+    2295,
+    "8fb75734c07dbc687cfaf442e4f7912acef626d173bfb3d022a9150b39e40131",
+    {}
+  ],
+  [
+    "Druskininkai-V4-ataskaita.md",
+    5037,
+    "938ad500d668585862670540b3771738cce2e480cb982675671df54424cd598a",
+    {}
+  ],
+  [
+    "Druskininkai-V5-ataskaita.md",
+    4204,
+    "4b6504ff099dac36221bf3d670d05402fd72c1e7a45a0c681aa00f2d32256672",
+    {}
+  ],
+  [
+    "Druskininkai-V7-GIS-auditas.zip",
+    1956125,
+    "d2e8800a1e849366e076e721450175ea15f876f2abde0a2b9622e22a4ce1ba7b",
+    {
+      ".jpg": 4,
+      ".md": 1,
+      ".log": 4,
+      ".csv": 5,
+      "rows": 54258,
+      ".py": 8
+    }
+  ],
+  [
+    "Druskininkai-V8-auditas.zip",
+    8792731,
+    "b8e329667e2e4888342d51211f62a093591a5785ec4466da639ea8886e500b73",
+    {
+      ".csv": 23,
+      "rows": 240277,
+      ".md": 2,
+      ".log": 6,
+      ".html": 1,
+      ".jpg": 10,
+      ".py": 17,
+      ".in": 1,
+      ".sh": 2
+    }
+  ],
+  [
+    "Druskininkai-auditas.md",
+    764,
+    "eedd1b6c30e41ed6a0ecbd62ebbe7fbf8fdb09d7567aee93dc6cc9036a655fb9",
+    {}
+  ],
+  [
+    "Druskininkai-pastatu-katalogas-V3.csv",
+    4330126,
+    "d14469f0d0d6fc2bf670c4fe2e493efba8377172e3cb99e87c7cb03db5afad16",
+    {}
+  ],
+  [
+    "Druskininkai-pastatu-katalogas.csv",
+    2664298,
+    "24febebf881113427e760f33f20e34631e521b9ac67461bc59b61a6a068679a8",
+    {}
+  ],
+  [
+    "Druskininkai_GPT63_Astra_Faktine_Informacija.zip",
+    20147,
+    "a1b8f8ee92a64783bfbbd8141f0d11c32d2c35c99e09c2c2f286f8702405b502",
+    {
+      ".md": 9,
+      ".csv": 7,
+      "rows": 66,
+      ".geojson": 1,
+      ".txt": 1
+    }
+  ]
+]

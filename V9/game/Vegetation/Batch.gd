@@ -1,0 +1,69 @@
+extends RefCounted
+
+static func create(root,store,d,base,q):
+	for key in d.batch:
+		var k=int(key)
+		var is_tree=k in [8,9,11,12,13]
+		var raw=d.batch[key]
+		var forest=PackedByteArray()
+		var props=PackedFloat32Array()
+		if is_tree:forest=raw
+		else:props=raw.to_float32_array()
+		var count=forest.size()/12 if is_tree else props.size()/9
+		if count==0:continue
+		var m=MultiMesh.new()
+		m.transform_format=MultiMesh.TRANSFORM_3D
+		m.use_colors=true
+		m.mesh=store.shape(k)
+		m.instance_count=count
+		for i in count:
+			var p
+			var size
+			var rot
+			var color
+			if is_tree:
+				var a=i*12
+				p=Vector3(base.x+forest.decode_s16(a)/32.,forest.decode_s16(a+2)/32.,base.y+forest.decode_s16(a+4)/32.)
+				var w=forest.decode_s16(a+6)/16.
+				size=Vector3(w,forest.decode_s16(a+8)/16.,w)
+				rot=Vector3(0,forest.decode_s16(a+10)/256.,0)
+				color=Color.WHITE.lerp(Color("abc693"),absf(sin(p.x*.2+p.z))*.36)
+			else:
+				var a=i*9
+				p=Vector3(props[a+1],props[a+2],props[a+3])
+				size=Vector3(props[a+4],props[a+5],props[a+6])
+				rot=Vector3(props[a+8],props[a+7],0)
+				color=Color.hex((int(props[a])<<8)|255)
+			m.set_instance_transform(i,Transform3D(Basis.from_euler(rot).scaled_local(size),p))
+			m.set_instance_color(i,color)
+		var ob=MultiMeshInstance3D.new()
+		ob.multimesh=m
+		ob.name="Batch"+str(k)
+		if is_tree:
+			ob.set_meta("trees",true)
+			ob.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if q<3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		elif k==3:ob.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(ob)
+	d.batch.clear()
+	for k in [14,15]:
+		if d.park.is_empty():break
+		var m=MultiMesh.new()
+		m.transform_format=MultiMesh.TRANSFORM_3D
+		m.use_colors=true
+		m.mesh=store.shape(k)
+		m.instance_count=d.park.size()
+		for i in d.park.size():
+			var a=d.park[i]
+			m.set_instance_transform(i,Transform3D(Basis(Vector3.UP,a[3]),Vector3(a[0],a[1]+.025,a[2])))
+			m.set_instance_color(i,Color.hex((int(a[4])<<8)|255) if k==14 else Color.WHITE)
+		var ob=MultiMeshInstance3D.new()
+		ob.multimesh=m
+		root.add_child(ob)
+
+static func lod(root,far,q):
+	for n in root.get_children():
+		if n.has_meta("trees"):
+			var factor=[.36,.55,.72,.92,1.][q]*(.38 if far else 1.)
+			n.multimesh.visible_instance_count=ceili(n.multimesh.instance_count*factor)
+		if n.has_meta("detail"): n.visible=not far
+

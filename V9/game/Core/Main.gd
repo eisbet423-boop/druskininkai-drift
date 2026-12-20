@@ -1,0 +1,137 @@
+extends Node3D
+var store=preload("res://GIS/Store.gd").new()
+var world=preload("res://World/Stream.gd").new()
+var rig=preload("res://Vehicles/Rig.gd").new()
+var car=preload("res://Physics/Drift.gd").new()
+var camera=preload("res://Rendering/Follow.gd").new()
+var sky=preload("res://Weather/Atmosphere.gd").new()
+var traffic=preload("res://Traffic/Flow.gd").new()
+var prefs=preload("res://Settings/Preferences.gd").new()
+var cfg=prefs.values
+var budget=preload("res://Optimization/Budget.gd").new()
+var paused=false
+var destination=13
+var touches={}
+var frames=0
+var sound=preload("res://Audio/EngineSound.gd").new()
+var fx=preload("res://Rendering/Tracks.gd").new()
+var hud=preload("res://UI/Hud.gd").new()
+var loaded=false
+
+func _ready():
+	for n in [world,rig,sky,traffic,camera,sound,fx]:add_child(n)
+	camera.current=true
+	world.setup(store)
+	traffic.setup(store)
+	sky.setup()
+	apply()
+	travel(destination)
+	var layer=CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(hud)
+	hud.setup(self)
+
+func apply():
+	world.configure(cfg.quality)
+	budget.apply(get_viewport(),cfg.quality)
+	sky.configure(cfg,world)
+	car.grip=cfg.grip
+	car.manual=cfg.manual
+	traffic.enabled=cfg.traffic
+	traffic.limit=[4,7,12,17,24][cfg.quality]
+	if rig.chassis==null or cfg.model!=car.model:
+		car.model=cfg.model
+		rig.build(store,cfg.model,Color(cfg.colors[cfg.model]))
+	rig.paint.albedo_color=Color(cfg.colors[cfg.model])
+
+func travel(i):
+	traffic.clear()
+	destination=i
+	var place=store.routes.names[i]
+	car.safe=Vector2(place[1],place[2])
+	car.safe_yaw=place[3]+(PI if i==0 and sin(place[3])>0 else 0)
+	car.reset()
+	camera.focus(car,place)
+	world.last=Vector2.INF
+	loaded=false
+
+func reset():
+	car.reset()
+	camera.focus(car)
+	traffic.clear()
+
+func controller():
+	var pads=Input.get_connected_joypads()
+	return pads[0] if pads else -1
+
+func action(key):
+	if key==KEY_ESCAPE:
+		paused=not paused
+		hud.show_menu(paused)
+		return
+	if paused:return
+	match key:
+		KEY_C:
+			cfg.view=(cfg.view+1)%3
+			camera.focus(car)
+		KEY_R:reset()
+		KEY_L:rig.headlights=not rig.headlights
+		KEY_Q:car.gear=maxi(1,car.gear-1)
+		KEY_E:car.gear=mini(6,car.gear+1)
+		KEY_M:cfg.mute=not cfg.mute
+		KEY_F3:cfg.diagnostics=not cfg.diagnostics
+		KEY_F11:
+			var full=DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+func _input(e):
+	if e is InputEventKey and e.pressed and not e.echo:action(e.keycode)
+	if e is InputEventJoypadButton and e.pressed:
+		action({JOY_BUTTON_START:KEY_ESCAPE,JOY_BUTTON_Y:KEY_C,JOY_BUTTON_B:KEY_R,JOY_BUTTON_LEFT_SHOULDER:KEY_Q,JOY_BUTTON_RIGHT_SHOULDER:KEY_E}.get(e.button_index,0))
+	if paused:return
+	if e is InputEventMouseMotion and e.button_mask:camera.pan(e.relative,cfg.invert)
+	if e is InputEventScreenDrag and e.position.y<get_viewport().get_visible_rect().size.y*.68:camera.pan(e.relative,cfg.invert)
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index==MOUSE_BUTTON_WHEEL_UP:camera.zoom=maxf(.55,camera.zoom-.08)
+		if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:camera.zoom=minf(1.9,camera.zoom+.08)
+
+func held(a,b=0):
+	return Input.is_physical_key_pressed(a) or (b!=0 and Input.is_physical_key_pressed(b)) or touches.get(a,false)
+
+func _physics_process(dt):
+	if paused or not loaded or not world.ready_at(car.pos):return
+	var steer=float(held(KEY_A,KEY_LEFT))-float(held(KEY_D,KEY_RIGHT))
+	var gas=float(held(KEY_W,KEY_UP))
+	var brake=float(held(KEY_S,KEY_DOWN))
+	var lock=held(KEY_SPACE)
+	var joy=controller()
+	if joy>=0:
+		var x=Input.get_joy_axis(joy,JOY_AXIS_LEFT_X)
+		if absf(x)>.12:steer=-x
+		gas=maxf(gas,Input.get_joy_axis(joy,JOY_AXIS_TRIGGER_RIGHT))
+		brake=maxf(brake,Input.get_joy_axis(joy,JOY_AXIS_TRIGGER_LEFT))
+		lock=lock or Input.is_joy_button_pressed(joy,JOY_BUTTON_A)
+		var rot=Vector2(Input.get_joy_axis(joy,JOY_AXIS_RIGHT_X),Input.get_joy_axis(joy,JOY_AXIS_RIGHT_Y))
+		if rot.length()>.17:camera.pan(rot*dt*720,cfg.invert)
+	if Engine.get_physics_frames()%3==0:world.surface(car)
+	car.step(dt,steer,gas,brake,lock)
+	world.collide(car)
+	if car.pos.length()>14997 or not store.index.has(store.key(store.cell(car.pos))):reset()
+
+func _process(dt):
+	sound.update(car,cfg,paused or not loaded)
+	if paused:return
+	world.update(car.pos)
+	if not world.ready_at(car.pos):return
+	if not loaded:
+		loaded=true
+		print("V9 READY ",store.routes.names[destination][0]," ",car.pos)
+	dt=minf(dt,.10)
+	traffic.update(dt,world,car)
+	rig.update(dt,car,world,cfg.view,sky.night,cfg.quality)
+	camera.update(dt,car,rig,world,cfg.view)
+	sky.step(dt,world,rig.position)
+	fx.step(car,rig,cfg.quality)
+	frames+=1
+	if frames>45:budget.sample(dt,get_viewport(),cfg.adaptive)
+

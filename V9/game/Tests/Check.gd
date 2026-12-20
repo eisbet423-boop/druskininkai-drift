@@ -1,0 +1,79 @@
+extends SceneTree
+var failures=[]
+func check(ok,msg):
+	if not ok:
+		failures.append(msg)
+		push_error(msg)
+func _initialize():
+	call_deferred("run")
+func run():
+	var sim=preload("res://Physics/Drift.gd")
+	var a=sim.new()
+	var b=sim.new()
+	b.paved=false
+	for i in 450:
+		for car in [a,b]:car.step(1./90.,0.,1.,0.,false)
+	check(a.speed>20 and is_equal_approx(a.speed,b.speed),"Grass power")
+	print("Road and grass 5s ",a.speed," ",b.speed)
+	for i in 270:
+		for car in [a,b]:car.step(1./90.,1. if i<95 else 0.,1.,0.,i<70)
+	check(a.score>0 and b.score==0,"Score limited to pavement")
+	print("Score road/grass ",a.score," ",b.score)
+	a.reset()
+	for i in 100:a.step(1./90.,0.,0.,1.,false)
+	check(a.forward< -2,"Reverse")
+	a.reset()
+	check(a.vel==Vector2.ZERO and a.pos==a.safe,"Reset")
+	var game=load("res://Core/Main.tscn").instantiate()
+	root.add_child(game)
+	var store=game.store
+	check(store.index.size()==4935,"Missing tiles")
+	check(store.routes.names.size()==59 and store.routes.edges.size()==20793,"Routes")
+	var seen={}
+	for place in store.routes.names:
+		var p=Vector2(place[1],place[2])
+		var id=store.key(store.cell(p))
+		check(store.index.has(id),place[0]+" tile")
+		check(absf(place[7]-(place[6]-23.98)*65490)<.001 and absf(place[8]-(54.015-place[5])*111315)<.001,place[0]+" origin")
+		if not seen.has(id):
+			var t=store.read_tile(id)
+			check(t.h.size()==625 and not t.im.is_empty(),"Ground "+id)
+			seen[id]=true
+	print("59 places / ",seen.size()," distinct spawn tiles, ",store.routes.bridges.size()," bridges")
+	for i in 5:
+		game.cfg.quality=i
+		game.cfg.weather=i%4
+		game.cfg.time=i%4
+		game.cfg.model=i%4
+		game.apply()
+		check(game.rig.wheels.size()==4 and game.rig.chassis!=null,"Rig")
+		check(game.rig.wheels[0][1].get_child_count()>=2,"Brake caliper")
+	game.cfg.model=2
+	game.cfg.quality=0
+	game.apply()
+	game.world.threaded=false
+	for i in 8:await process_frame
+	check(game.loaded,"Scene")
+	game.action(KEY_C)
+	check(game.cfg.view==1,"Camera")
+	game.action(KEY_ESCAPE)
+	check(game.paused and game.hud.panel.visible,"Menu")
+	game.paused=false
+	game.hud.panel.hide()
+	game.touches[KEY_W]=true
+	var start=game.car.pos
+	for i in 180:game._physics_process(1./90.)
+	game.touches.clear()
+	check(start.distance_to(game.car.pos)>5,"Spawn collision")
+	print("2s driving ",start.distance_to(game.car.pos)," m")
+	game.action(KEY_R)
+	check(game.car.vel==Vector2.ZERO,"Keyboard reset")
+	for place in [5,7,0,13]:
+		game.travel(place)
+		for i in 6:await process_frame
+		check(game.loaded,"Travel "+str(place))
+		check(game.world.tiles.size()<10,"Streaming budget")
+	print("Headless static bytes ",OS.get_static_memory_usage()," peak ",OS.get_static_memory_peak_usage())
+	print("RESULT ",failures)
+	quit(0 if failures.is_empty() else 1)
+

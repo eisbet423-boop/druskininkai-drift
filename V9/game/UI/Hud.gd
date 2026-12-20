@@ -197,7 +197,7 @@ func _process(dt):
 	age+=dt
 	if age<.045 and g.loaded:return
 	age=0.
-	location.text="⌖   "+g.car.street.left(30)
+	location.text=g.world.location(g.car).left(32)
 	buttons[2].text="M   Be garso" if g.cfg.mute else "M   Garsas"
 	queue_redraw()
 
@@ -265,6 +265,9 @@ func _draw():
 		txt(Vector2(39,108),g.budget.report(),15)
 		txt(Vector2(39,134),"GIS  %s    •    %d CSV taškų    •    %d sekų kadrų    •    %d dalių    •    %.1f %% nuolydis"%[id,coverage[0],coverage[1],g.world.tiles.size(),-tan(g.rig.rotation.x)*100],14,LIME)
 
-func _gui_input(_event):
-	pass
+func _input(e):
+	if g and not g.paused and e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+		if e.position.distance_to(Vector2(121,size.y-134-(110 if g.cfg.touch else 0)))<98:
+			g.action(KEY_ESCAPE)
+			get_viewport().set_input_as_handled()
 

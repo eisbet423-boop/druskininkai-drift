@@ -68,6 +68,13 @@ func run():
 	print("2s driving ",start.distance_to(game.car.pos)," m")
 	game.action(KEY_R)
 	check(game.car.vel==Vector2.ZERO,"Keyboard reset")
+	var old=game.car.pos
+	var seam=Vector2(-1.,-60.)
+	game.world.update(seam)
+	for i in 6:game.world.update(seam)
+	check(game.world.ready_at(seam) and game.world.ready_at(seam+Vector2(2,0)),"Seam streaming")
+	check(absf(game.world.height(seam)-game.world.height(seam+Vector2(2,0)))<2.,"Terrain seam")
+	game.car.pos=old
 	for place in [5,7,0,13]:
 		game.travel(place)
 		for i in 6:await process_frame

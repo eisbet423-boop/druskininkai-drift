@@ -67,9 +67,11 @@ func controller():
 func action(key):
 	if key==KEY_ESCAPE:
 		paused=not paused
+		budget.last_sample=0
 		hud.show_menu(paused)
 		return
 	if paused:return
+	if key!=0:camera.remaining=0.
 	match key:
 		KEY_C:
 			cfg.view=(cfg.view+1)%3
@@ -97,6 +99,12 @@ func _input(e):
 
 func held(a,b=0):
 	return Input.is_physical_key_pressed(a) or (b!=0 and Input.is_physical_key_pressed(b)) or touches.get(a,false)
+
+func _notification(what):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+		touches.clear()
+		if loaded and not paused:action(KEY_ESCAPE)
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():prefs.save()
 
 func _physics_process(dt):
 	if paused or not loaded or not world.ready_at(car.pos):return
@@ -133,5 +141,5 @@ func _process(dt):
 	sky.step(dt,world,rig.position)
 	fx.step(car,rig,cfg.quality)
 	frames+=1
-	if frames>45:budget.sample(dt,get_viewport(),cfg.adaptive)
+	if frames>5:budget.sample(dt,get_viewport(),cfg.adaptive)
 

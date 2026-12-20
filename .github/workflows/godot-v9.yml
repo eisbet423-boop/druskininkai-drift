@@ -47,8 +47,8 @@ jobs:
           ! grep -E '^SCRIPT ERROR|^ERROR:' "$out/test.log" "$out/import.log" || exit 1
           godot --headless --path game --export-release "Windows Desktop" "$out/win/Druskininkai-Drift-V9.exe"
           godot --headless --path game --export-release Web "$out/web/index.html"
-          cp game/NOTICES.txt "$out/win/"
-          cp game/NOTICES.txt "$out/web/"
+          cp game/NOTICES.txt game/GODOT.txt "$out/win/"
+          cp game/NOTICES.txt game/GODOT.txt "$out/web/"
           python3 BuildTools/check_data.py "$out"
           cd "$out"
           (cd win && zip -q "../Windows-$version.zip" *)

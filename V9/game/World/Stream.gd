@@ -177,3 +177,27 @@ func collide(car):
 		if Rect2(d.base,Vector2(384,384)).grow(90).has_point(car.pos):
 			City.collide(d,car)
 
+var references=preload("res://GIS/Store.gd").record("labels")
+func location(car):
+	var p=car.pos
+	var name=car.street
+	if name in ["Druskininkai","Užmiestis"]:
+		for item in references[0].get(store.key(store.cell(p)),[]):
+			if contains(p,[item[1]]):
+				name=str(item[0])
+				break
+	if not car.paved:return name
+	var cell=Vector2i((p/64.).floor())
+	var best=324.
+	var slope=0.
+	for dx in [-1,0,1]:
+		for dz in [-1,0,1]:
+			for point in references[1].get(store.key(cell+Vector2i(dx,dz)),[]):
+				var r=p.distance_squared_to(Vector2(point[0],point[1]))
+				var alignment=cos(car.yaw-deg_to_rad(point[2]))
+				if r<best and absf(alignment)>.65:
+					best=r
+					slope=signf(alignment)*point[3]*.1
+	if slope!=0:name+="  %+.1f%%"%slope
+	return name
+

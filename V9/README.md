@@ -1,0 +1,34 @@
+# Druskininkai Drift V9 · Godot 4.8
+
+[Žaisti naršyklėje](https://druskininkai-drift-v9.viridpenguin32.chatgpt.site) · WebGL 2 · pirmas įkėlimas apie 155 MB.
+
+Bandomoji 9.0.0 Alpha 3 versija. Startas prie „Aido“ M. K. Čiurlionio gatvėje. Projektas apima V8.2 žaidimo 15 km spindulio zoną. Žemėlapis, 3D automobiliai ir fizika veikia vietoje. Žaidimui nereikia „Node“, „Godot“ redaktoriaus ar API rakto.
+
+## Žaidėjui
+
+„Windows“ pakete išskleisk ZIP ir paleisk `Druskininkai-Drift-V9.exe`. Duomenys jau viduje. EXE nėra pasirašytas. Pirmam bandymui su integruota grafika rinkis **Esc → Grafika → POTATO**. Jei trūksta spartos, išjunk eismą. POTATO orientuotas į 720p ir 30 FPS. Tikros 4 GB sistemos rezultato dar nėra.
+
+| Valdymas | Funkcija |
+|---|---|
+| WASD, rodyklės | Važiavimas, stabdymas, atbulinė eiga |
+| Tarpas | Rankinis stabdis |
+| C, pelė, ratukas | Vaizdo režimas, pasukimas, priartinimas |
+| R, L, M | Grįžimas į kelią, žibintai, nutildymas |
+| Q / E | Rankinės pavaros pasirinkus jas meniu |
+| Esc arba mažasis žemėlapis | Pauzė, 59 vietos, kėbulai ir kiti nustatymai |
+| F3 / F11 | Diagnostika / visas ekranas |
+| Pultelis | Svirtys, RT / LT, A rankinis, B grįžimas, Y kamera, LB / RB pavaros, Start meniu |
+
+„Web“ eksportui reikia HTTP(S) ir WebGL 2. Pirmam užkrovimui naršyklė parsisiunčia visą paketą. Dėl garso automatinio paleidimo apribojimų pradžioje spustelėk žaidimo langą.
+
+## Vystymas debesyje
+
+Darbinė [godot-v9 šaka](https://github.com/eisbet423-boop/druskininkai-drift/tree/godot-v9/V9). Joje žaidimas yra `V9/game`, o darbo eiga laikoma saugyklos `.github/workflows/godot-v9.yml`. Šaltinio ZIP šio katalogo turinys yra projekto šaknyje. V8 yra atskiroje pagrindinėje šakoje. Šiame kataloge jau yra surinkti žemėlapio paketai. Tolesni GDScript pakeitimai nereikalauja GIS konvertavimo.
+
+[Windows ir Web patikra](https://github.com/eisbet423-boop/druskininkai-drift/actions/runs/50642129527) išleido artefaktą `V9-alpha-3`. Pakeitus žaidimo kodą ar įrankius šakoje, Actions surenka naują numeruotą paketą. Atsisiunčiamas leidimas šiame archyve remiasi tais pačiais žaidimo šaltiniais. Vietiniame eksporte `config/version` žymė yra `9.0.0-alpha.3`, CI paskutinį skaičių keičia paleidimo numeriu.
+
+## Šaltiniai
+
+Attribution ir licencijos yra `game/NOTICES.txt` bei `game/GODOT.txt`. Žemėlapio duomenų bazėje panaudota © OpenStreetMap contributors, ODbL 1.0, GRPK, SSVA, NŽT, Copernicus ir kiti nurodyti šaltiniai. Nuotraukų iškarpoms galioja jų licencijos. Asmeninės nuotraukos bei žali vaizdo archyvai neplatinami. Automobilių modeliai yra ankstesnio žaidimo darbai. Projektas nesusijęs su automobilių gamintojais.
+
+Prieš tęsiant darbą perskaityk `PROJECT_STATE.md`, `MIGRATION_STATUS.md` ir `NEXT_TASKS.md`.

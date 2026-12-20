@@ -29,3 +29,6 @@
 Šaltinių kontrolinės sumos pateiktos `sources.json`. `inventory.ndjson.gz` saugo ZIP įrašų kelią, dydį, SHA-256 ir pagal tipą papildomus rodiklius. CSV įrašai gali kartotis. Žaidime GIS indikatorius skaičiuoja su langeliu susietus skirtingus CSV kontrolinius kodus arba taškus ir atskirai vaizdo sekų GPS įrašus. Tai nėra informacija apie patvirtintus fasadus. KartaView MP4 yra nuotraukų sekos. Originalios nuotraukos bei vaizdo įrašai nepakuojami.
 
 Geometrijos šaltinis yra jungtinė V8.2 bazė, kad vienas namas netaptų keliomis sutampančiomis versijomis. Atskiri GLB ir DEM archyvai audituojami, o ne antrą kartą uždedami ant esamos geometrijos. Senesni projektai palikti palyginimui. Naujų požymių, kurių nėra V8.2, automatinis sutapatinimas dar nebaigtas.
+
+
+Patikrinta 23 įvesties failų, 29 311 ZIP įrašų ir 747 vaizdo kadrų. 3 833 dalių turi bent vieną aprėpties įrašą. V9 rinkinyje 4 935 dalys, 18 920 pastatų, 12 487 kelių linijos, 1 571 stovintis automobilis ir 30 tiltų. V8.2 yra vienintelis galutinės geometrijos šaltinis. Visi 11 reikalautų archyvų gauti. Atskiras V8.3 galutinis paketas šiame leidime nenaudotas.

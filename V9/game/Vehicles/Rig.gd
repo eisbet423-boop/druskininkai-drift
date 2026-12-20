@@ -8,6 +8,9 @@ var hood
 var headlights=false
 var paint
 var shadow
+var tuning
+var suspension=Vector3.ZERO
+var tilt=Vector3.ZERO
 
 func group(parent,label):
 	var n=Node3D.new()
@@ -82,6 +85,10 @@ func build(store,model,color):
 	shadow.position.y=.044
 	shadow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(shadow)
+	tuning=preload("res://Detail/Clubsport.gd").new()
+	tuning.setup(self,model)
+	tilt=Vector3.ZERO
+	suspension=Vector3.ZERO
 
 func add_part(parent,m):
 	var n=MeshInstance3D.new()
@@ -98,8 +105,14 @@ func update(dt,car,world,mode,night,q):
 	position=Vector3(p.x,world.height(p)+.02,p.y)
 	rotation_order=EULER_ORDER_YXZ
 	rotation=Vector3(atan2(world.height(p-f)-world.height(p+f),2.),car.yaw,atan2(world.height(p+l)-world.height(p-l),2.))
-	chassis.rotation.x=lerpf(chassis.rotation.x,clampf(-car.longitudinal*.004,-.055,.065),1-exp(-8*dt))
-	chassis.rotation.z=lerpf(chassis.rotation.z,clampf(car.lateral*.004,-.078,.078),1-exp(-7*dt))
+	var target=Vector3(clampf(-car.longitudinal*.004,-.055,.065),0.,clampf(car.lateral*.004,-.078,.078))
+	var slices=clampi(ceili(dt*90.),1,12)
+	for step in slices:
+		var sub=dt/slices
+		suspension+=((target-tilt)*177.-suspension*15.8)*sub
+		tilt+=suspension*sub
+	chassis.rotation=tilt
+	tuning.step(dt,car,night,q)
 	exterior.visible=mode==0
 	hood.visible=mode==2
 	for i in 4:

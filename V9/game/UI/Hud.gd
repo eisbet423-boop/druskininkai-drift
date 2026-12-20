@@ -81,7 +81,7 @@ func field(parent,title,key,options):
 		ob.step=1 if key=="volume" else .01
 		ob.value_changed.connect(func(v):
 			g.cfg[key]=v
-			g.car.grip=g.cfg.grip
+			g.car.grip=g.cfg.grip*[1.,.86,.72,1.][g.cfg.weather]
 			l.text=title+"  "+str(roundi(v*(100 if key=="grip" else 1)))+"%")
 	else:
 		ob=CheckButton.new()
@@ -152,6 +152,33 @@ func setup(game):
 	field(b,"Diagnostika","diagnostics",null)
 	field(b,"Garsas","volume",null)
 	field(b,"Nutildyti","mute",null)
+	var detail=HBoxContainer.new()
+	col.add_child(detail)
+	detail.visible=false
+	detail.add_theme_constant_override("separation",40)
+	detail.custom_minimum_size.y=380
+	var screen=VBoxContainer.new()
+	var audio=VBoxContainer.new()
+	for column in [screen,audio]:
+		column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		detail.add_child(column)
+	text_node(screen,"03    VAIZDAS",14,LIME)
+	field(screen,"3D raiškos riba","scale",["Pagal profilį","60 %","75 %","90 %","100 %"])
+	field(screen,"Šešėliai","shadows",["Pagal profilį","Išjungta","Įjungta"])
+	field(screen,"Dangų tekstūros","texture",["Pagal profilį","Paprastos","Detalios"])
+	field(screen,"Efektai","effects",null)
+	text_node(screen,"POTATO riboja vidinę raišką iki 720p.\nAdaptyvi raiška gali ją sumažinti.",14,MUTED)
+	text_node(audio,"04    GARSAS IR VALDYMAS",14,LIME)
+	field(audio,"Muzika","music",null)
+	field(audio,"Aplinka","ambience",null)
+	text_node(audio,"E36   /   Z ir X   posūkiai    ·    H   avarinės\nPaspausk dar kartą, kad išjungtum.",16)
+	text_node(audio,"„Aidas“ ir M. K. Čiurlionio g.\nFasadų detalės ir želdiniai dalinai procedūriniai.",14,MUTED)
+	var swap=button(heading,"Vaizdas ir garsas",func():pass)
+	swap.pressed.connect(func():
+		detail.visible=not detail.visible
+		rows.visible=not detail.visible
+		swap.text="Vairavimas ir aplinka" if detail.visible else "Vaizdas ir garsas"
+	)
 	stats=text_node(col,"",14,MUTED)
 	text_node(col,"WASD / rodyklės    ·    Tarpas  rankinis    ·    Q / E  pavaros    ·    L  žibintai    ·    F11  visas ekranas    ·    F3  rodikliai",14)
 	var bar=HBoxContainer.new()
@@ -187,7 +214,8 @@ func show_menu(active):
 		elif b is HSlider:b.set_value_no_signal(g.cfg[k])
 		else:b.set_pressed_no_signal(g.cfg[k])
 	stats.text=g.budget.report()+"    ·    "+str(g.world.tiles.size())+" dalys    ·    "+str(g.traffic.agents.size())+" eismo dalyviai"
-	controls.place.grab_focus()
+	if controls.place.is_visible_in_tree():controls.place.grab_focus()
+	else:controls.scale.grab_focus()
 	queue_redraw()
 
 func _process(dt):
@@ -218,6 +246,10 @@ func _draw():
 	var high=110 if g.cfg.touch else 0
 	var p=size-Vector2(252,158+high)
 	draw_style_box(style,Rect2(p,Vector2(228,132)))
+	var tune=g.rig.tuning
+	if tune.sport and tune.clock<.4:
+		if tune.signal_mode in [1,2]:txt(p+Vector2(16,23),"◀",16,LIME)
+		if tune.signal_mode in [-1,2]:txt(p+Vector2(196,23),"▶",16,LIME)
 	txt(p+Vector2(17,63),"%03d"%roundi(c.speed*3.6),53)
 	txt(p+Vector2(129,60),"KM/H",14,MUTED)
 	txt(p+Vector2(182,57),"R" if c.forward<-.5 else str(c.gear),30,LIME)
@@ -257,7 +289,7 @@ func _draw():
 	var side=Vector2(fwd.y,-fwd.x)
 	draw_colored_polygon(PackedVector2Array([center+14*fwd,center-9*fwd+8*side,center-5*fwd,center-9*fwd-8*side]),LIME)
 	txt(center+Vector2(-5,-78),"N",13)
-	txt(Vector2(24,size.y-10),"© OpenStreetMap contributors   •   GRPK, SSVA, NŽT   •   V9  /  ALPHA",11)
+	txt(Vector2(24,size.y-10),"© OpenStreetMap contributors   •   GRPK, SSVA, NŽT   •   V9  /  ALPHA 4",11)
 	if g.cfg.diagnostics:
 		var id=g.store.key(g.store.cell(c.pos))
 		var coverage=g.store.survey.get(id,[0,0])

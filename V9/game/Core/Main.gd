@@ -32,10 +32,10 @@ func _ready():
 	hud.setup(self)
 
 func apply():
-	world.configure(cfg.quality)
-	budget.apply(get_viewport(),cfg.quality)
+	world.configure(cfg.quality,cfg.texture)
+	budget.apply(get_viewport(),cfg.quality,cfg.scale)
 	sky.configure(cfg,world)
-	car.grip=cfg.grip
+	car.grip=cfg.grip*[1.,.86,.72,1.][cfg.weather]
 	car.manual=cfg.manual
 	traffic.enabled=cfg.traffic
 	traffic.limit=[4,7,12,17,24][cfg.quality]
@@ -78,6 +78,9 @@ func action(key):
 			camera.focus(car)
 		KEY_R:reset()
 		KEY_L:rig.headlights=not rig.headlights
+		KEY_Z:rig.tuning.signal_to(1)
+		KEY_X:rig.tuning.signal_to(-1)
+		KEY_H:rig.tuning.signal_to(2)
 		KEY_Q:car.gear=maxi(1,car.gear-1)
 		KEY_E:car.gear=mini(6,car.gear+1)
 		KEY_M:cfg.mute=not cfg.mute
@@ -139,7 +142,7 @@ func _process(dt):
 	rig.update(dt,car,world,cfg.view,sky.night,cfg.quality)
 	camera.update(dt,car,rig,world,cfg.view)
 	sky.step(dt,world,rig.position)
-	fx.step(car,rig,cfg.quality)
+	fx.step(car,rig,cfg.quality,cfg.effects,cfg.weather)
 	frames+=1
 	if frames>5:budget.sample(dt,get_viewport(),cfg.adaptive)
 

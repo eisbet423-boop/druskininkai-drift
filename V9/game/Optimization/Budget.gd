@@ -7,11 +7,12 @@ var count=0
 var fps=0.
 var scale=1.
 var renderer=RenderingServer.get_current_rendering_method()
-func apply(view,preset):
+func apply(view,preset,res=0):
 	target=[30,40,60,60,90][preset]
 	Engine.max_fps=target
 	scale_cap=[1.,1.,1.,1.,1.15][preset]
 	if preset==0:scale_cap=minf(1.,720./maxf(1.,DisplayServer.window_get_size().y))
+	if res>0:scale_cap=minf(scale_cap,[1.,.6,.75,.9,1.][res])
 	scale=scale_cap
 	view.scaling_3d_scale=scale
 	view.msaa_3d=Viewport.MSAA_2X if preset>=3 else Viewport.MSAA_DISABLED

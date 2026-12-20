@@ -51,7 +51,7 @@ func update(dt,car,rig,world,mode):
 		if hold<=0 and v>1:
 			orbit=wrapf(orbit,-PI,PI)*exp(-dt*3.)
 			pitch*=exp(-dt*3.)
-		follow=lerp_angle(follow,dir+car.slip*clampf(car.forward*.05,0,.54),1-exp(-dt*6.2))
+		follow=lerp_angle(follow,dir+clampf(car.slip*.41+car.rate*.041,-.49,.49)*smoothstep(1.,9.,car.forward),1-exp(-dt*7.1))
 		dir=follow+orbit
 		var r=(7.55+minf(1.7,v*.038))*zoom
 		var forward=Vector3(sin(dir),0,cos(dir))

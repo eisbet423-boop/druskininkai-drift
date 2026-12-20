@@ -81,9 +81,12 @@ func step(dt,input,gas,reverse,lock):
 	var friction=grip*(.68 if gravel else 1.)
 	var c=cos(steer)
 	var s=sin(steer)
-	var lim=8.4+(1. if brake else 0.)-clampf(longitudinal*.025,-.45,.45)
+	var transfer=clampf(longitudinal*.055,-.66,.56)
+	var loss=minf(.09,absf(lateral)*.0053)
+	var lim=(8.4+(.75 if brake else 0.)-transfer)*(1.-loss*.55)
+	var rear_limit=(8.7+transfer)*rear*(1.-loss)
 	var front=-lim*tanh(((l+rate*1.27)*c-f*s)*8./lim)*friction
-	var back=-8.7*rear*tanh((l-rate*1.32)*8./(8.7*rear))*friction
+	var back=-rear_limit*tanh((l-rate*1.32)*8./rear_limit)*friction
 	var power=drive-clampf(f*3.,-1.,1.)*(.46+(4. if hand else 0.))
 	var acc=fwd*(power-front*s)+left*(front*c+back)-vel*(.035+v*.0018)
 	var correction=clampf(slip,-1,1)*maxf(0.,absf(slip)-.34)*9. if f>2 else 0.

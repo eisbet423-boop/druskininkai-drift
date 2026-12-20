@@ -44,10 +44,18 @@ func _ready():
 	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	mesh.material=m
 	smoke.mesh=mesh
-func step(car,rig,q):
+func step(car,rig,q,effects=true,weather=0):
+	visible=effects
+	if not effects:
+		smoke.emitting=false
+		last=Vector3.INF
+		return
 	smoke.position=rig.global_transform*Vector3(0,.3,-1.34)
 	var skid=car.drift or (car.speed>5 and car.hand)
-	smoke.emitting=skid and q>0
+	var dust=car.speed>6 and (car.gravel or not car.paved) and weather==0
+	var spray=car.speed>9 and weather in [1,2]
+	smoke.color=Color("dfbb84") if dust else (Color("abcbe58e") if spray else Color.WHITE)
+	smoke.emitting=(skid or dust or spray) and q>0
 	if not skid:
 		last=Vector3.INF
 		return

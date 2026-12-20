@@ -32,6 +32,12 @@ static func create(root,store,d,base,q):
 				var a=i*9
 				p=Vector3(props[a+1],props[a+2],props[a+3])
 				size=Vector3(props[a+4],props[a+5],props[a+6])
+				# Hide the 31 legacy storefront pieces behind the fitted shopfront.
+				if k==0 and base==Vector2(-384,-384):
+					var diff=Vector2(p.x+131.5,p.z+80.5)
+					if absf(diff.dot(Vector2(.894427,.447214)))<13.6 and absf(diff.dot(Vector2(-.447214,.894427)))<1.6:
+						size=Vector3.ONE*.0001
+						p.y=-40.
 				rot=Vector3(props[a+8],props[a+7],0)
 				color=Color.hex((int(props[a])<<8)|255)
 			m.set_instance_transform(i,Transform3D(Basis.from_euler(rot).scaled_local(size),p))

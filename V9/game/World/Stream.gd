@@ -10,14 +10,17 @@ var completed={}
 var tasks={}
 var mutex=Mutex.new()
 var q=2
+const Landmark=preload("res://Detail/Aidas.tscn")
 var last=Vector2.INF
 var radius=450.
+var fine=true
 var wet=0.
 var snow=0.
 var pool=[]
 var fallback=0.
 var threaded=not OS.has_feature("web")
 var bridge_map={}
+var frontages=preload("res://Detail/Frontages.gd").new()
 
 func setup(data):
 	store=data
@@ -30,12 +33,14 @@ func setup(data):
 					if not bridge_map.has(id):bridge_map[id]=[]
 					if not bridge_map[id].has(b):bridge_map[id].append(b)
 
-func configure(preset):
+func configure(preset,texture=0):
+	fine=preset>=2 if texture==0 else texture==2
 	q=preset
 	radius=[225.,310.,425.,600.,830.][q]
 	last=Vector2.INF
 	for d in tiles.values():
-		d.mat.set_shader_parameter("fine",q>=2)
+		d.mat.set_shader_parameter("fine",fine)
+		if d.has("landmark"):d.landmark.configure(q)
 
 func climate(rain,ice):
 	wet=rain
@@ -64,13 +69,21 @@ func attach_tile(id,d):
 	var ground=Ground.ground(d,base,q)
 	root.add_child(ground)
 	d.mat=ground.material_override
+	d.mat.set_shader_parameter("fine",fine)
 	d.mat.set_shader_parameter("wet",wet)
 	d.mat.set_shader_parameter("snow",snow)
 	City.create(root,store,d,q)
 	Batch.create(root,store,d,base,q)
+	if id=="-1,-1":
+		d.mat.set_shader_parameter("aidas",true)
+		d.landmark=Landmark.instantiate()
+		root.add_child(d.landmark)
+		d.landmark.setup(d,q)
 	Batch.lod(root,(base+Vector2(192,192)).distance_to(last)>370,q)
 	add_child(root)
 	tiles[id]=d
+	frontages.assign(id,d)
+	frontages.refresh(d,last,q)
 
 func update(pos):
 	if last==Vector2.INF or last.distance_to(pos)>24:
@@ -89,6 +102,7 @@ func update(pos):
 				wanted[id]=dist
 				if tiles.has(id):
 					Batch.lod(tiles[id].root,delta.length()>370,q)
+					frontages.refresh(tiles[id],pos,q)
 				elif not tasks.has(id):todo.append(id)
 		todo.sort_custom(func(a,b):return wanted[a]<wanted[b])
 		for id in tiles.keys():

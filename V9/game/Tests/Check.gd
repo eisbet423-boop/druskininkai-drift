@@ -54,6 +54,32 @@ func run():
 	game.world.threaded=false
 	for i in 8:await process_frame
 	check(game.loaded,"Scene")
+	var tile=game.world.tiles["-1,-1"]
+	check(tile.landmark.get_child_count()>20 and tile.built.is_empty(),"Aidas POTATO")
+	game.cfg.quality=2
+	game.cfg.scale=2
+	game.cfg.shadows=1
+	game.cfg.texture=1
+	game.cfg.weather=1
+	game.apply()
+	game.world.update(game.car.pos)
+	check(not tile.built.is_empty() and not game.world.fine,"Procedural LOD")
+	check(game.budget.scale_cap==.75 and not game.sky.sun.shadow_enabled,"Quality overrides")
+	check(is_equal_approx(game.car.grip,game.cfg.grip*.86),"Rain grip")
+	game.action(KEY_Z)
+	var tune=game.rig.tuning
+	tune.step(.1,game.car,0,2)
+	check(tune.indicator.get_shader_parameter("left_light")>1. and tune.indicator.get_shader_parameter("right_light")<1.,"Left signal")
+	game.action(KEY_H)
+	tune.step(.1,game.car,0,2)
+	check(tune.indicator.get_shader_parameter("right_light")>1.,"Hazards")
+	tune.step(.34,game.car,0,2)
+	check(tune.indicator.get_shader_parameter("left_light")<1.,"Signal period")
+	game.cfg.quality=0
+	game.cfg.weather=0
+	game.apply()
+	game.world.update(game.car.pos)
+	check(tile.built.is_empty(),"Drop fine layers")
 	game.action(KEY_C)
 	check(game.cfg.view==1,"Camera")
 	game.action(KEY_ESCAPE)

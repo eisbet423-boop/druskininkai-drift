@@ -10,6 +10,7 @@ var night=0.
 var quality=2
 var lamps=[]
 var elapsed=0.
+var clouds=NoiseTexture2D.new()
 
 func setup():
 	var we=WorldEnvironment.new()
@@ -26,13 +27,23 @@ func setup():
 	env.fog_enabled=true
 	env.fog_sky_affect=.26
 	env.adjustment_enabled=true
-	env.adjustment_saturation=.98
-	env.adjustment_contrast=1.04
+	env.adjustment_saturation=1.09
+	env.adjustment_contrast=1.075
 	add_child(sun)
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.shadow_bias=.046
 	sun.shadow_normal_bias=1.45
 	sun.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
+	clouds.width=512
+	clouds.height=640
+	clouds.noise=FastNoiseLite.new()
+	clouds.noise.noise_type=FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	clouds.noise.frequency=.022
+	clouds.noise.fractal_octaves=6
+	clouds.seamless=true
+	clouds.color_ramp=Gradient.new()
+	clouds.color_ramp.offsets=PackedFloat32Array([0.,.44,.58,.77,1.])
+	clouds.color_ramp.colors=PackedColorArray([Color(1,1,1,0),Color(1,1,1,0),Color(.84,.9,.98,.17),Color(.97,.96,.93,.59),Color(1,1,1,.76)])
 	sky_mat.sun_angle_max=8.
 	sky_mat.sun_curve=.055
 	add_child(particles)
@@ -56,14 +67,15 @@ func configure(cfg,world):
 	daylight=cfg.time
 	weather=cfg.weather
 	quality=cfg.quality
-	hour=[13.5,17.55,23.,hour][daylight]
-	sun.shadow_enabled=quality>=2
+	hour=[15.75,17.55,23.,hour][daylight]
+	sky_mat.sky_cover=clouds if quality>0 else null
+	sun.shadow_enabled=(quality>=2) if cfg.shadows==0 else cfg.shadows==2
 	sun.directional_shadow_max_distance=[30.,42.,68.,105.,155.][quality]
-	env.ssao_enabled=RenderingServer.get_current_rendering_method()=="forward_plus" and quality>=3
-	env.glow_enabled=quality>=3
+	env.ssao_enabled=cfg.effects and RenderingServer.get_current_rendering_method()=="forward_plus" and quality>=3
+	env.glow_enabled=quality>=3 and cfg.effects
 	env.glow_intensity=.28
 	env.glow_hdr_threshold=1.4
-	env.fog_density=(.009 if weather==3 else (.0042 if weather in [1,2] else .002))*425./world.radius
+	env.fog_density=(.009 if weather==3 else (.0042 if weather in [1,2] else .00125))*425./world.radius
 	world.climate(1. if weather==1 else 0.,1. if weather==2 else 0.)
 	var rain=weather==1
 	particles.amount=[210,480,850,1200,1800][quality]
@@ -77,7 +89,7 @@ func configure(cfg,world):
 	particles.gravity=Vector3(1.,-5.,0.) if rain else Vector3(.7,-.8,0.)
 	particles.initial_velocity_min=17 if rain else 4
 	particles.initial_velocity_max=22 if rain else 6
-	particles.emitting=weather in [1,2]
+	particles.emitting=cfg.effects and weather in [1,2]
 	update_light()
 
 func update_light():
@@ -85,24 +97,25 @@ func update_light():
 	night=1.-smoothstep(-.19,.16,alt)
 	var gold=1.-smoothstep(.03,.56,absf(alt))
 	var over=weather!=0
-	var haze=Color("c2d5dd").lerp(Color("f4b280"),gold*.76)
+	var haze=Color("a3c3d9").lerp(Color("f4b280"),gold*.76)
 	if over:haze=Color("acbbc5")
 	haze=haze.lerp(Color("405675"),night)
-	sky_mat.sky_top_color=(Color("768898") if over else Color("447eb6")).lerp(Color("132444"),night)
+	sky_mat.sky_top_color=(Color("768898") if over else Color("295f9e")).lerp(Color("132444"),night)
 	sky_mat.sky_horizon_color=haze
 	sky_mat.ground_horizon_color=haze
 	sky_mat.ground_bottom_color=Color("5d6052").lerp(Color("202c43"),night)
-	sky_mat.sky_curve=.3
+	sky_mat.sky_curve=.23
+	sky_mat.sky_cover_modulate=Color.WHITE.lerp(Color("111c35"),night)
 	env.fog_light_color=haze
 	env.fog_light_energy=lerpf(.80,.57,night)
-	env.ambient_light_energy=lerpf(.52,.84,night)
+	env.ambient_light_energy=lerpf(.37,.84,night)
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR if night>.02 else Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_color=Color("7194b8").lerp(Color("526c90"),night)
 	env.ambient_light_sky_contribution=1.-night*.83
 	env.tonemap_exposure=.82+night*.22
-	sun.light_energy=lerpf(.38 if over else .72,.27,night)
-	sun.light_color=Color("fff3db").lerp(Color("ffb572"),gold).lerp(Color("9abaf5"),night)
-	sun.rotation=Vector3(-maxf(.14,absf(alt)*1.1),-.7+(hour-13.)*.18,0)
+	sun.light_energy=lerpf(.38 if over else .89,.27,night)
+	sun.light_color=Color("ffe2b6").lerp(Color("ffb572"),gold).lerp(Color("9abaf5"),night)
+	sun.rotation=Vector3(-maxf(.14,absf(alt)*1.14),-1.57+(hour-13.)*.18,0)
 
 func step(dt,world,position3):
 	sun.position=position3+Vector3.UP*30.

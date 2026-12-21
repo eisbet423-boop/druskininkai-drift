@@ -10,6 +10,8 @@ var completed={}
 var tasks={}
 var mutex=Mutex.new()
 var q=2
+const Streets=preload("res://Detail/Streets.gd")
+const Resort=preload("res://Detail/Resort.gd")
 const Landmark=preload("res://Detail/Aidas.tscn")
 var last=Vector2.INF
 var radius=450.
@@ -42,6 +44,7 @@ func configure(preset,texture=0):
 	for d in tiles.values():
 		d.mat.set_shader_parameter("fine",fine)
 		if d.has("landmark"):d.landmark.configure(q)
+		if d.has("resort"):d.resort.configure(q)
 
 func climate(rain,ice):
 	wet=rain
@@ -109,9 +112,18 @@ func advance(id,d):
 				root.add_child(d.landmark)
 				d.landmark.setup(d,q,survey.street.get(id,[]))
 		4:
+			if id in ["-1,-1","-1,-3","-2,-1","1,0","0,0"]:
+				d.resort=Resort.new()
+				root.add_child(d.resort)
+				d.resort.setup(id,survey,q)
 			frontages.assign(id,d,survey)
 			frontages.refresh(d,last,q)
 		5:
+			if id in survey.street or id in bridge_map:
+				d.streets=Streets.new()
+				root.add_child(d.streets)
+				d.streets.setup(d,survey.street.get(id,[]),bridge_map.get(id,[]),last,q)
+		6:
 			Batch.lod(root,(base+Vector2(192,192)).distance_to(last)>370,q)
 			d.mat.set_shader_parameter("fine",fine)
 			d.mat.set_shader_parameter("wet",wet)
@@ -156,6 +168,7 @@ func update(pos):
 				if tiles.has(id):
 					Batch.lod(tiles[id].root,delta.length()>370,q)
 					frontages.refresh(tiles[id],pos,q)
+					if tiles[id].has("streets"):tiles[id].streets.refresh(pos,q)
 				elif not tasks.has(id) and not pending.has(id):todo.append(id)
 		todo.sort_custom(func(a,b):return wanted[a]<wanted[b])
 		for id in pending.keys():

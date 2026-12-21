@@ -6,7 +6,7 @@ var follow=0.
 var zoom=1.
 var establishing=[]
 var remaining=0.
-const VIEWS={"Gerdašių bažnyčia":[-5913,6466,-5886,6460,5.7,6.85],"Baltosios Ančios HE":[-11400,3928,-11414,3951,5,4.3],"„Ryto“ gimnazija":[-1114,-505,-1083,-505,4.4,4.58],"Liškiavos mokykla":[3329,-10880,3344,-10854,4.8,5.11],"Švietimo centras":[382,198,401,163,4.9,5.72],"Miškų urėdija":[1392,769,1380,750,3.31,3.55],"Circle K · M. K. Čiurlionio g.":[889,503,875,526,4.65,2.5]}
+const VIEWS={"Vila Linksma · Miesto muziejus":[-471,-148,-456,-179,6.1,6.1],"Bažnyčia ir muziejus":[-394,-223,-349,-252,5.9,12.7],"Gerdašių bažnyčia":[-5913,6466,-5886,6460,5.7,6.85],"Baltosios Ančios HE":[-11400,3928,-11414,3951,5,4.3],"„Ryto“ gimnazija":[-1114,-505,-1083,-505,4.4,4.58],"Liškiavos mokykla":[3329,-10880,3344,-10854,4.8,5.11],"Švietimo centras":[382,198,401,163,4.9,5.72],"Miškų urėdija":[1392,769,1380,750,3.31,3.55],"Circle K · M. K. Čiurlionio g.":[889,503,875,526,4.65,2.5]}
 
 func focus(car,place=null):
 	orbit=0.

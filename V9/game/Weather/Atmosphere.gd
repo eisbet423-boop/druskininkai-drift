@@ -32,7 +32,7 @@ func setup():
 	add_child(sun)
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.shadow_bias=.046
-	sun.shadow_normal_bias=1.45
+	sun.shadow_normal_bias=1.28
 	sun.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY
 	clouds.width=512
 	clouds.height=640
@@ -56,7 +56,7 @@ func setup():
 	particles.spread=5.
 	for i in 8:
 		var lamp=OmniLight3D.new()
-		lamp.light_color=Color("ffcc92")
+		lamp.light_color=Color("ffdca8")
 		lamp.light_energy=2.
 		lamp.omni_range=20.
 		lamp.visible=false
@@ -75,7 +75,7 @@ func configure(cfg,world):
 	env.glow_enabled=quality>=3 and cfg.effects
 	env.glow_intensity=.28
 	env.glow_hdr_threshold=1.4
-	env.fog_density=(.009 if weather==3 else (.0042 if weather in [1,2] else .00125))*425./world.radius
+	env.fog_density=(.009 if weather==3 else (.0042 if weather in [1,2] else .00108))*425./world.radius
 	world.climate(1. if weather==1 else 0.,1. if weather==2 else 0.)
 	var rain=weather==1
 	particles.amount=[210,480,850,1200,1800][quality]
@@ -97,10 +97,10 @@ func update_light():
 	night=1.-smoothstep(-.19,.16,alt)
 	var gold=1.-smoothstep(.03,.56,absf(alt))
 	var over=weather!=0
-	var haze=Color("a3c3d9").lerp(Color("f4b280"),gold*.76)
+	var haze=Color("abc1cf").lerp(Color("f4b280"),gold*.76)
 	if over:haze=Color("acbbc5")
 	haze=haze.lerp(Color("405675"),night)
-	sky_mat.sky_top_color=(Color("768898") if over else Color("295f9e")).lerp(Color("132444"),night)
+	sky_mat.sky_top_color=(Color("768898") if over else Color("3d71a1")).lerp(Color("132444"),night)
 	sky_mat.sky_horizon_color=haze
 	sky_mat.ground_horizon_color=haze
 	sky_mat.ground_bottom_color=Color("5d6052").lerp(Color("202c43"),night)
@@ -110,10 +110,10 @@ func update_light():
 	env.fog_light_energy=lerpf(.80,.57,night)
 	env.ambient_light_energy=lerpf(.37,.84,night)
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR if night>.02 else Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_color=Color("7194b8").lerp(Color("526c90"),night)
+	env.ambient_light_color=Color("7194b8").lerp(Color("617380"),night)
 	env.ambient_light_sky_contribution=1.-night*.83
-	env.tonemap_exposure=.82+night*.22
-	sun.light_energy=lerpf(.38 if over else .89,.27,night)
+	env.tonemap_exposure=.778+night*.194
+	sun.light_energy=lerpf(.38 if over else .87,.205,night)
 	sun.light_color=Color("ffe2b6").lerp(Color("ffb572"),gold).lerp(Color("9abaf5"),night)
 	sun.rotation=Vector3(-maxf(.14,absf(alt)*1.14),-1.57+(hour-13.)*.18,0)
 
@@ -137,5 +137,5 @@ func step(dt,world,position3):
 		lamp.visible=i<mini(quality*2,candidates.size())
 		if lamp.visible:
 			lamp.position=candidates[i]
-			lamp.light_energy=night*3.1
+			lamp.light_energy=night*3.65
 

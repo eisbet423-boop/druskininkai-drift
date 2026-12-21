@@ -52,12 +52,12 @@ void fragment(){
    lake=0.;turf=0.;
   }
  }
- float pools=smoothstep(.27,.53,texture(asphalt,p*.035).r+.17*grain);
- float gloss=max(wet*(.46+.54*pools)*(1.-turf),lake*(1.-sidewalk));
+ float pools=smoothstep(.255,.50,texture(asphalt,p*.035).r+.17*grain);
+ float gloss=max(wet*(.31+.69*pools)*(1.-turf),lake*(1.-sidewalk));
  vec2 w=p*.6;
  float ripple=sin(w.x+TIME*.9+sin(w.y*1.9))*sin(w.y*1.8-TIME);
  ALBEDO=mix(c*d*.555*(1.0-.28*gloss),vec3(.76,.80,.85),snow*(.38+.48*turf)*(1.-lake));
  ROUGHNESS=clamp(.86-gloss*.73-lake*.10+(grain-.3)*.26,.12,1.);
  SPECULAR=.27+.32*gloss;
- NORMAL=normalize(NORMAL+vec3(dFdx(grain),dFdy(grain),0.)*.09+vec3(ripple,0.,0.)*lake*.06+vec3(ripple,ripple*.45,0.)*wet*pools*.013);
+ NORMAL=normalize(NORMAL+vec3(dFdx(grain),dFdy(grain),0.)*.09+vec3(ripple,0.,0.)*lake*.06+vec3(ripple,ripple*.45,0.)*wet*pools*.019);
 }

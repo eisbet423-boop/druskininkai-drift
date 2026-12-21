@@ -2,9 +2,14 @@ extends RefCounted
 
 static func create(root,store,d,q):
 	for m in d.parts:
+		if m[5] in ["9b9f4909c0da327c","52fbd26986332d4c","5aa64a3877f05e73","13e127e6277e0762","33192be8a995312c"]:continue
 		var ob=MeshInstance3D.new()
 		ob.mesh=store.mesh(m)
 		var mat=ob.mesh.surface_get_material(0)
+		if m[5]=="9dfdce51853ab7a4" and m[1]=="b4b3b0":
+			mat.albedo_color=Color("46494d")
+			mat.vertex_color_use_as_albedo=false
+			mat.roughness=.74
 		if m[6][Mesh.ARRAY_VERTEX].size()<200:
 			ob.set_meta("detail",1)
 			ob.visibility_range_end=110+q*48

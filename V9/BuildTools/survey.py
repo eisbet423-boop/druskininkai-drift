@@ -159,6 +159,40 @@ for a in lines:
   for side in [-1,1]:
    u=p.x-side*5.45*math.sin(t);v=p.y+side*5.45*math.cos(t)
    if road(u,v)[1]>5:add('marker',u,v,t)
+# Only centre lines explicitly tagged with sidewalks. Match widths to the shipped roads.
+widths={}
+for tile in {r['properties']['tile'] for r in roads if r['properties'].get('sidewalk') in ['left','right','both']}:
+ if tile not in index:continue
+ name,off,size,_=index[tile]
+ with open(gis/(name+'.bin'),'rb') as f:
+  f.seek(off)
+  for r in json.loads(gzip.decompress(f.read(size)))['r']:
+   for j in range(2,len(r[1]),2):
+    a=tuple(r[1][j-2:j]);b=tuple(r[1][j:j+2]);widths[a,b]=widths[b,a]=r[2]
+seen=set()
+for r,l in zip(roads,lines):
+ meta=r['properties'];tag=meta.get('sidewalk')
+ if tag not in ('both','left','right') or meta.get('bridge'):continue
+ ps=[tuple(round(n*2)/2 for n in p) for p in l.coords]
+ for a,b in zip(ps,ps[1:]):
+  if (a,b) not in widths:continue
+  length=math.dist(a,b)
+  if length<3:continue
+  for s in ([-1,1] if tag=='both' else [-1 if tag=='left' else 1]):
+   normal=np.array([a[1]-b[1],b[0]-a[0]])*s/length
+   if meta.get('direction')==-1:normal*=-1
+   offset=normal*(widths[a,b]*.5+.2)
+   n=math.ceil(length/2.5)
+   for i in range(n):
+    x,z=np.array(a)+(np.array(b)-a)*i/n+offset
+    u,v=np.array(a)+(np.array(b)-a)*(i+1)/n+offset
+    mid=Point((x+u)/2,(z+v)/2)
+    if loc.query((x,z))[0]>155 or (round(x,1),round(z,1)) in seen:continue
+    if any(lines[j].distance(mid)<widths[a,b]*.5-.25 for j in idx.query(mid,predicate='dwithin',distance=7)):continue
+    if min((math.hypot(m[1]-x,m[2]-z) for m in street[tilekey(x,z)] if m[0]=='cross'),default=100)<6.7:continue
+    if tilekey(x,z)!=tilekey(u,v):continue
+    seen.add((round(x,1),round(z,1)))
+    add('walk',x,z,round(u,2),round(v,2),round(normal[0],3),round(normal[1],3))
 def site(i,s):
  p,d,t=road(*s[1:3]);x,z=s[1:3]
  nearest=min(build,key=lambda u:math.hypot(float(build[u]['x'])-x,float(build[u]['z'])-z) if cats[u]=='landmark' else 1e9)

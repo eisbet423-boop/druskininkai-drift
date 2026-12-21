@@ -34,6 +34,13 @@ static func create(root,store,d,base,q):
 				var a=i*9
 				p=Vector3(props[a+1],props[a+2],props[a+3])
 				size=Vector3(props[a+4],props[a+5],props[a+6])
+				# Remove only the legacy AQUA sign and floating cafe set. Keep the service road open.
+				if base==Vector2(-384,-1152) and k in [0,6,7] and absf(p.x+436.)<8. and absf(p.z+985.5)<3.3 and p.y>=-3.11 and p.y<=3.43:
+					p.y=-40.
+					size=Vector3.ONE*.0001
+				if base==Vector2(384,0) and k==0 and absf(p.x-538.)<9 and absf(p.z-319.9)<4.:
+					p.y=-40.
+					size=Vector3.ONE*.0001
 				# Hide the 31 legacy storefront pieces behind the fitted shopfront.
 				if k==0 and base==Vector2(-384,-384):
 					var diff=Vector2(p.x+131.5,p.z+80.5)

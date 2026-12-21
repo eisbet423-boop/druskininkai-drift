@@ -33,6 +33,9 @@ func run():
 		g.set_process(true)
 		g.travel(13 if id>=100 else id)
 		await ready(g)
+		if id in [8,36] and OS.get_environment("DD_CLOSE")=="":
+			g.camera.remaining=0.
+			g.camera.update(.02,g.car,g.rig,g.world,0)
 		g.set_process(false)
 		var r=g.rig
 		var cam=g.camera

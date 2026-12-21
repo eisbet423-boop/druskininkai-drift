@@ -4,6 +4,7 @@ var tracks=[]
 var past=[]
 var idx=0
 var mat=StandardMaterial3D.new()
+var spraying=false
 var last=Vector3.INF
 func _ready():
 	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -54,6 +55,12 @@ func step(car,rig,q,effects=true,weather=0):
 	var skid=car.drift or (car.speed>5 and car.hand)
 	var dust=car.speed>6 and (car.gravel or not car.paved) and weather==0
 	var spray=car.speed>9 and weather in [1,2]
+	if spray!=spraying:
+		spraying=spray
+		smoke.gravity=Vector3(0,-4.8,0) if spray else Vector3(.32,.54,.24)
+		smoke.initial_velocity_max=2.32 if spray else .9
+		smoke.lifetime=.55 if spray else 1.28
+		smoke.mesh.size=Vector2(.58,.47) if spray else Vector2(1.75,1.75)
 	smoke.color=Color("dfbb84") if dust else (Color("abcbe58e") if spray else Color.WHITE)
 	smoke.emitting=(skid or dust or spray) and q>0
 	if not skid:

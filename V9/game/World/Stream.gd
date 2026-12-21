@@ -13,7 +13,7 @@ var tasks={}
 var mutex=Mutex.new()
 var q=2
 const Streets=preload("res://Detail/Streets.gd")
-const Resort=preload("res://Detail/Resort.gd")
+const Resort=preload("res://Spots/ResortWalk.gd")
 const Landmark=preload("res://Detail/Aidas.tscn")
 var last=Vector2.INF
 var radius=450.
@@ -88,6 +88,7 @@ func advance(id,d):
 			d.base=Vector2(id.split(",")[0].to_int(),id.split(",")[1].to_int())*384.
 			root=Node3D.new() if pool.is_empty() else pool.pop_back()
 			root.name="District_"+id
+			Resort.prepare(d,id)
 			d.root=root
 			if id in ["2,1","7,2"]:
 				d.entrance=Entrance.instantiate()

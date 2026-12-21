@@ -1,5 +1,36 @@
 # Druskininkai Drift · testų rezultatai
 
+## Alpha 8 · 2026-12-21
+
+Godot 4.8, Compatibility, Linux, Mesa llvmpipe, Xvfb 1280 × 720, 3D mastelis 1,0. Grafinis testas skaičiuojamas procesoriumi. Duomenys neprognozuoja vartotojo nešiojamojo kompiuterio, „Windows“ ar „Web“ FPS. 30 FPS tikslas šiame teste nepasiektas.
+
+Vienas naujas procesas kiekvienam režimui, tie patys 12 kadravimo taškų ta pačia eilės tvarka. Kiekvienoje vietoje sulaukiama langelių, paruošiami 5 kadrai, per 20 kadrų kamera juda skersai. Automobilis ir HUD paslėpti, fizika ir eismas sustabdyti, adaptyvi raiška išjungta. Tai trumpas grafikos bandymas. Įkėlimo strigimų ar važiavimo jis neapima. RSS iš /proc/self/status yra viso proceso rezidentinė atmintis po imties, įskaitant ankstesnių vietų podėlius. Ji nėra vieno pastato kaina ar absoliutus pikas.
+
+| ID ir rakursas | POTATO FPS / MiB | LOW FPS / MiB | MEDIUM FPS / MiB |
+|---|---:|---:|---:|
+| 9 · Cerkvė | 11.3 / 808 | 13.7 / 940 | 5.8 / 1210 |
+| 3 · Druskininkų tiltas | 12.5 / 919 | 13.3 / 1022 | 6.7 / 1234 |
+| 4 · AQUA | 15.7 / 988 | 12.4 / 1120 | 6.7 / 1307 |
+| 16 · AQUA takai | 15.3 / 988 | 12.1 / 1120 | 7.4 / 1300 |
+| 8 · Bažnyčia | 19.7 / 1119 | 15.4 / 1153 | 8.6 / 1383 |
+| 36 · Vila | 14.5 / 1171 | 11.7 / 1174 | 7.8 / 1383 |
+| 1 · Druskonis | 22.0 / 1171 | 17.8 / 1176 | 8.8 / 1383 |
+| 21 · Maxima XX | 15.7 / 1215 | 12.8 / 1331 | 6.8 / 1460 |
+| 43 · V. Krėvės g. | 23.0 / 1218 | 18.1 / 1335 | 10.0 / 1463 |
+| 0 · Trumpasis tiltas | 13.1 / 1218 | 11.6 / 1335 | 6.1 / 1480 |
+| 6 · A4 | 13.5 / 1218 | 10.1 / 1335 | 5.6 / 1396 |
+| 58 · Circle K | 11.8 / 1255 | 9.3 / 1386 | 5.6 / 1431 |
+| **FPS mediana ir didžiausia RSS imtis** | 14.9 / 1255 | 12.6 / 1386 | 6.7 / 1480 |
+
+## Funkcinės patikros
+
+- Projekto importas, `Tests/Check.gd`, `Tests/AllSites.gd` ir `Tests/Quarter.gd` praėjo. 59 startai, 0 pradinio poslinkio dėl susidūrimo. `WalkCheck.gd` tikrino penkis klavišus bei 7 grupių aktyvių egzempliorių skaičių 4 kokybės režimais. Visi 28 deriniai praėjo.
+- `BuildTools/check_data.py` patikrino 4935 langelius, 18 920 pastatų, 4 383 gatvės fasadų įrašus, EXE formatą su PCK ir Web failus. Eksportuoto Windows žaidimo PCK atidarytas Linux variklyje. Natyvaus Windows testo būseną rodo konkretaus pakeitimo „GitHub Actions“ žurnalas.
+- „Chromium“ ir „SwiftShader“ vietiniame statiniame serveryje. Užsikrovė „Aidas“ bei visi klavišai nuo 1 iki 7, išsaugoti septyni žaidimo kadrai. Web eksporte išjungtas užstojamų objektų atmetimas. Garso paleidimui reikia vartotojo veiksmo. Vieša svetainė atnaujinta iki 8 versijos. Prijungtoje debesies naršyklėje trūksta WebGL 2, todėl joje tiesiogiai žaidimo patikrinti nepavyko.
+- Prieš ir po poros yra 1280 × 720 MEDIUM vaizdai iš vienodų kamerų. Pagrindas „Alpha 7“, ankstesnė „godot-v9“ versija 259eca25246b131d6d2e8047aa3b40a913de7e36. Nauji vaizdai iš vietinės Godot scenos.
+
+`DD_MODE=0 DD_BENCH=1 godot --path game -s res://Tests/Route.gd`. Pakeisti režimą į 1 arba 2. Kadrams vietoje DD_BENCH naudoti DD_CAPTURE su esamo katalogo absoliučiu keliu. Galima apriboti sąrašą su DD_SUBSET=9,3,4.
+
 ## Alpha 7 · 2026-12-21
 
 [Veisiejų sankryža ir M. K. Čiurlionio kvartalas](game/Spots/CircleKEntrance/Quarter/README.md). Žaidime atverk meniu arba spausk 8, 9, 0, 6. Perkurti trys GIS pastatai, takai ir sankryžos konstrukcijos. Pašalinta 19 stovinčių automobilių kartu su susidūrimais. 20 starto ir judėjimo bandymų penkiais režimais, filtravimas bei langelių siūlių tęstinumas patikrinti. Programinis Mesa llvmpipe 1280 × 720, POTATO 10,12 FPS, LOW 8,53 FPS, MEDIUM 4,38 FPS. Aparatinis 30 FPS tikslas nepatvirtintas. Patikslinti reklaminius skydus, paviršių aukščius bei medžius vis dar reikia.

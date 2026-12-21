@@ -375,6 +375,22 @@ func forecourt():
 			var v=u+.25
 			k.rod(p+Vector3.UP*(.55-.21*sin(u*PI))+Vector3(X.x,0,X.y)*1.97*u,p+Vector3.UP*(.55-.21*sin(v*PI))+Vector3(X.x,0,X.y)*1.97*v,.027,INK)
 	k.tier=0
+	# White apron protectors, flagpole fittings and the slim camera post seen on the road side.
+	for x in [-5.7,-1.45,7.23]:
+		var foot=pos(local(x,26.86))
+		k.add("tube",foot+Vector3.UP*.19,Vector3(1.05,.48,1.05),"d5d3c7","stone")
+		k.add("bead",foot+Vector3.UP*.43,Vector3(1.05,.65,1.05),WHITE,"stone")
+	var pole=pos(local(-2.87,32.28))
+	k.rod(pole,pole+Vector3.UP*6.11,.121,METAL)
+	k.rod(pole+Vector3.UP*5.87,pole+Vector3(.72,6.02,.16),.093,METAL)
+	k.box(pole.x+.71,pole.y+6.11,pole.z+.16,.56,.27,.25,WHITE,"steel",Basis(Vector3.BACK,-.24))
+	k.tier=1
+	k.box(pole.x+1.,pole.y+6.06,pole.z+.16,.058,.182,.194,INK,"glass")
+	for i in 4:
+		var flag=pos(local(1+i*2.7,33.6))
+		k.rod(flag+Vector3.UP*1.73,flag+Vector3(.107,9.,0),.014,WHITE)
+		k.add("bead",flag+Vector3.UP*9.16,Vector3.ONE*.153,"e2c481","metal")
+	k.tier=0
 	# Steel trolley arch and four flag bases.
 	var feet=pos(local(2,30))
 	for j in 4:
@@ -416,6 +432,8 @@ func gateway():
 		k.frame=Transform3D(face,at)
 		k.add("tube",Vector3.UP*(h*.5),Vector3(.47,h,.47),"a99058","metal")
 		k.add("tube",Vector3.UP*.85,Vector3(.69,1.43,.69),"716651","steel")
+		for j in 3:
+			k.add("tube",Vector3.UP*(.33+j*.47),Vector3(.74,.081,.74),"d1ac69","metal")
 		k.tier=1
 		for j in 9:
 			var a=j*TAU/9
@@ -439,8 +457,32 @@ func gateway():
 			k.rod(Vector3.UP*(h-2.04),v*1.16+Vector3.UP*(h-.19),.116,"a78943")
 			k.rod(Vector3.UP*(h-3.74),v*.85+Vector3.UP*(h-1.42),.095,"937339")
 			k.rod(v*.85+Vector3.UP*(h-1.42),v*.71+Vector3.UP*(h-.19),.084,"c7a250")
+			# Forked branches below the rotating crown, with a solid steel inner fillet.
+			k.tier=1
+			var node=v*.905+Vector3.UP*(h-2.67)
+			var tangent=Vector3(-v.z,0,v.x)
+			k.rod(Vector3.UP*(h-5.22),node,.079,"ad8849")
+			for sign in [-1,1]:
+				var elbow=node+tangent*sign*.281+Vector3.UP*.43
+				k.rod(node,elbow,.067,"b89c58")
+				k.tier=2
+				k.rod(elbow,elbow+Vector3.UP*.61,.052,"d4b467")
+				k.tier=1
+			k.tier=0
+			c.add("box",v*1.22+Vector3.UP*.481,Vector3(.62,.44,.118),"dbb65f","metal",Basis(Vector3.UP,a))
 		c.flush()
 		k.frame=f
+	# Three low strips of clipped planting along the plinth.
+	for row in 3:
+		k.tier=row
+		for j in 23:
+			var x=(j-11)*.749
+			var z=5.59+row*.63-absf(x)*.088
+			var y=.395-row*.066-.0045*x*x
+			k.add("bead",Vector3(x,y,z),Vector3(1.09,.49,.82),["486537","8d9b40","587334"][row],"leaf")
+	k.tier=3
+	for j in 32:k.box((j-15.5)*.52,.392,5.225,.032,.222,.111,"999992","metal")
+	k.tier=0
 	lamp(-5,1.7,6.2)
 	lamp(5,1.7,6.2)
 	k.frame=Transform3D.IDENTITY

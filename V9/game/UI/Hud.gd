@@ -172,7 +172,7 @@ func setup(game):
 	field(audio,"Muzika","music",null)
 	field(audio,"Aplinka","ambience",null)
 	text_node(audio,"Z ir X   posūkiai    ·    H   avarinės\nPaspausk dar kartą, kad išjungtum.",16)
-	text_node(audio,"Druskininkai  /  Alpha 7\n6 Circle K   7 A4   8 Senukai   9 Mokykla   0 Sankryža\nFasadų detalės ir želdiniai dalinai procedūriniai.",14,MUTED)
+	text_node(audio,"Druskininkai  /  Alpha 8\n6 Circle K   7 A4   8 Senukai   9 Mokykla   0 Sankryža\nFasadų detalės ir želdiniai dalinai procedūriniai.",14,MUTED)
 	var swap=button(heading,"Vaizdas ir garsas",func():pass)
 	swap.pressed.connect(func():
 		detail.visible=not detail.visible
@@ -180,7 +180,7 @@ func setup(game):
 		swap.text="Vairavimas ir aplinka" if detail.visible else "Vaizdas ir garsas"
 	)
 	stats=text_node(col,"",14,MUTED)
-	text_node(col,"WASD / rodyklės    ·    Tarpas  rankinis    ·    Q / E  pavaros    ·    L  žibintai    ·    F11  visas ekranas    ·    F3  rodikliai",14)
+	text_node(col,"1 Laisvės a.  2 AQUA  3 Tiltas  4 Muziejus  5 Bažnyčia  6 Circle K  7 A4   ·   WASD  Tarpas  Q/E  L  F11  F3",14)
 	var bar=HBoxContainer.new()
 	col.add_child(bar)
 	var resume=button(bar,"TĘSTI VAŽIAVIMĄ",func():g.action(KEY_ESCAPE),true)
@@ -295,7 +295,7 @@ func _draw():
 	var side=Vector2(fwd.y,-fwd.x)
 	draw_colored_polygon(PackedVector2Array([center+14*fwd,center-9*fwd+8*side,center-5*fwd,center-9*fwd-8*side]),LIME)
 	txt(center+Vector2(-5,-78),"N",13)
-	txt(Vector2(24,size.y-10),"© OpenStreetMap contributors   •   GRPK, SSVA, NŽT   •   V9  /  ALPHA 7",11)
+	txt(Vector2(24,size.y-10),"© OpenStreetMap contributors   •   GRPK, SSVA, NŽT   •   V9  /  ALPHA 8",11)
 	if g.cfg.diagnostics:
 		var id=g.store.key(g.store.cell(c.pos))
 		var coverage=g.store.survey.get(id,[0,0])

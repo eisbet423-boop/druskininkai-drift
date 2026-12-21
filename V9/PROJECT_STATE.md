@@ -1,5 +1,13 @@
 # Druskininkai Drift V9 · būsena
 
+## Alpha 8 · 2026-12-21
+
+[Kurorto maršrutas](MAP_PROGRESS.md) · [59 vietos](LOCATION_INVENTORY.md) · [Šaltiniai](SOURCE_USAGE.md) · [Patikros](TEST_RESULTS.md).
+
+Atnaujinta 12 rakursų. Klavišai 1–5 atveria Laisvės aikštę, AQUA, Druskininkų tiltą, vilą „Linksma“ ir bažnyčią. Klavišai 6–9 bei 0 palikti ankstesnėms vietoms. Cerkvės apdaila, tilto žibintai, terasos įranga ir bažnyčios stogas turi atskirus modelius. Pašalinta dalis senų dubliuotų detalių. Nepakeisti bendrieji GIS duomenys ir vairavimo fizika.
+
+Toliau tikrinti 27 ir 25 vietas. Nepriskirti AQUA vaizdo 52687943 gydyklai. Naudoti Tests/Route.gd vienodų kamerų patikrai ir Tests/WalkCheck.gd LOD testams. Visas miestas dar nepatikrintas.
+
 ## Alpha 7 · 2026-12-21
 
 [Veisiejų sankryža ir M. K. Čiurlionio kvartalas](game/Spots/CircleKEntrance/Quarter/README.md). Žaidime atverk meniu arba spausk 8, 9, 0, 6. Perkurti trys GIS pastatai, takai ir sankryžos konstrukcijos. Pašalinta 19 stovinčių automobilių kartu su susidūrimais. 20 starto ir judėjimo bandymų penkiais režimais, filtravimas bei langelių siūlių tęstinumas patikrinti. Programinis Mesa llvmpipe 1280 × 720, POTATO 10,12 FPS, LOW 8,53 FPS, MEDIUM 4,38 FPS. Aparatinis 30 FPS tikslas nepatvirtintas. Patikslinti reklaminius skydus, paviršių aukščius bei medžius vis dar reikia.

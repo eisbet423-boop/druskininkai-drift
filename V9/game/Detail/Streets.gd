@@ -67,6 +67,9 @@ func line(a,b,h,w,c,mat="stone"):
 	k.add("box",(a+b)*.5,Vector3(v.length()+.01,h,w),c,mat,Basis(Quaternion(Vector3.RIGHT,v.normalized())))
 
 func span(b,a,end):
+	if int(b.id)==36266416:
+		nemunas(b,a,end)
+		return
 	var v=end-a
 	if v.length()<.1:return
 	var n=ceili(v.length()/3.5)
@@ -96,6 +99,24 @@ func span(b,a,end):
 			for t in range(1,8):
 				var r=x.lerp(y,t/8.)
 				line(r+Vector3.UP*.355,r+Vector3.UP*1.12,.032,.048,IRON,"metal")
+			if int(b.id)==36266418:
+				k.tier=0
+				line(x+Vector3.UP*1.227,y+Vector3.UP*1.227,.079,.159,"bda171","metal")
+				k.box(x.x,x.y+.59,x.z,.37,1.37,.37,"aaa18e")
+				k.box(x.x,x.y+1.28,x.z,.491,.143,.491,"ddd6bc")
+				k.tier=1
+				for j in 4:
+					var centre=x.lerp(y,(j+.5)*.25)+Vector3.UP*.75
+					var along=(y-x).normalized()*.359
+					for sign in [-1,1]:
+						var rise=Vector3.UP*.332*sign
+						k.rod(centre-along-rise,centre+along+rise,.053,"345359")
+					k.tier=2
+					k.add("bead",centre,Vector3.ONE*.15,"b99a62","metal")
+					k.tier=1
+				k.tier=3
+				k.add("bead",x+Vector3.UP*1.416,Vector3(.171,.216,.171),"a48b61","metal")
+				k.tier=1
 			if i%3==0:k.add("box",x+Vector3.UP*.92,Vector3(.14,.21,.17),"d78244","metal")
 	k.tier=0
 
@@ -228,3 +249,50 @@ func detail(a,q):
 					k.add("tube",Vector3.UP*.15,Vector3(.27,.44,.27),"657071","metal")
 					k.rod(Vector3.UP*.29,Vector3.UP*1.06,.091,IRON)
 					k.box(0,.899,0,.106,.145,.105,"e3dfd1","metal")
+
+func nemunas(b,a,end):
+	# The original GIS span has curbs at +-4.6 m. Outer railing and inside crash beam are distinct.
+	var axis=(end-a).normalized()
+	var side=Vector3(axis.y,0,-axis.x)
+	var up=Vector3.UP
+	var n=ceili(a.distance_to(end)/3.5)
+	for i in n:
+		var p=a.lerp(end,float(i)/n)
+		var u=a.lerp(end,float(i+1)/n)
+		var h=Vector3(p.x,Ground.deck(b,p),p.y)
+		var t=Vector3(u.x,Ground.deck(b,u),u.y)
+		for s in [-1,1]:
+			var v=side*s
+			var x=h+v*5.225
+			var y=t+v*5.225
+			k.tier=0
+			line(x-up*.55,y-up*.55,1.14,.159,"33685f","metal")
+			line(x+up*1.35,y+up*1.35,.116,.147,"42815b","metal")
+			line(x+up*.255,y+up*.255,.091,.132,"818d88","metal")
+			line(x,x+up*1.36,.097,.097,"889798","metal")
+			var rail=v*3.985
+			line(h+rail+up*.638,t+rail+up*.638,.31,.162,"929d9e","metal")
+			line(h+rail,h+rail+up*.735,.153,.143,"747f82","metal")
+			if i%9==2 and i<n-2:
+				var foot=h+v*4.86
+				var head=foot+up*9.24
+				k.rod(foot,head,.176,"b7c3ca")
+				for ht in [5.82,8.75]:
+					k.rod(head-up*(9.24-ht),head-up*(9.24-ht)-v*1.26+up*.14,.074,"c1cbd2")
+					line(foot+up*(ht+.14)-v*1.2,foot+up*(ht+.14)-v*2.39,.162,.384,"909fa6","metal")
+					k.tier=1
+					line(foot+up*(ht+.04)-v*1.35,foot+up*(ht+.04)-v*2.24,.059,.329,"ebddc2","amber")
+					k.tier=0
+				tile.lamps.append([head.x,head.y-.43,head.z])
+			k.tier=1
+			for j in range(1,13):
+				var r=x.lerp(y,j/13.)
+				line(r+up*.28,r+up*1.32,.04,.05,"9baaa6","metal")
+			k.tier=2
+			for j in [-1,1]:
+				var w=rail+up*(.64+.106*j)-v*.089
+				line(h+w,t+w,.055,.089,"bdc6c5","metal")
+			k.tier=3
+			line(x-up*1.05,y-up*1.05,.132,.39,"296155","metal")
+			line(x-up*1.06,x-up*.03,.08,.28,"264e49","metal")
+	k.tier=0

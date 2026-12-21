@@ -158,14 +158,6 @@ func aqua():
 	k.box(0,-2.13,.51,9.5,2.46,.21,"21576b","metal")
 	lettering("AQUA",0,-2.14,.71,7.1,1.45,"d9f4ed")
 	for x in [-1.04,1.04]:panes(x,-6.47,.47,2.03,3.18,2)
-	# Keep the service road clear. Raised folding awnings only.
-	for j in [2,3,4]:
-		var w=wall(j)
-		for i in 4:
-			var x=(i-1.5)*w*.25
-			k.box(x,-4.29,.94,w*.25-.18,.11,1.47,"d3a239","stone",Basis(Vector3.RIGHT,.29))
-			k.box(x,-4.62,1.63,w*.25-.18,.24,.065,"bd7b29")
-
 func lancet(x,y,w,h,z):
 	k.box(x,y+h*.358,z,w,h*.716,.174,"293a40","glass")
 	for i in 8:

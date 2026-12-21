@@ -99,6 +99,11 @@ func action(key):
 		KEY_E:car.gear=mini(6,car.gear+1)
 		KEY_M:cfg.mute=not cfg.mute
 		KEY_F3:cfg.diagnostics=not cfg.diagnostics
+		KEY_1:travel(9)
+		KEY_2:travel(4)
+		KEY_3:travel(3)
+		KEY_4:travel(36)
+		KEY_5:travel(8)
 		KEY_8,KEY_9:
 			var stop=20 if key==KEY_8 else 45
 			travel(stop)
@@ -209,3 +214,13 @@ func smoke_entrance():
 			get_tree().quit(4)
 			return
 	print("PACKED QUARTER OK ",car.pos)
+	action(KEY_1)
+	for j in 35:
+		await get_tree().process_frame
+		if loaded and world.tiles.has("-2,-2"):break
+	var walk=world.tiles.get("-2,-2",{}).get("resort")
+	if not walk or walk.get_child_count()<4 or destination!=9:
+		push_error("Missing Laisves square")
+		get_tree().quit(5)
+		return
+	print("PACKED WALK OK ",car.pos)

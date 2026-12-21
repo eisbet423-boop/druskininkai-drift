@@ -4,15 +4,20 @@ const DIR="res://GIS/"
 var index=JSON.parse_string(FileAccess.get_file_as_string(DIR+"index.json"))
 var survey=JSON.parse_string(FileAccess.get_file_as_string(DIR+"survey.json"))
 var routes=record("routes")
-var common=record("common")
+var spans=JSON.parse_string(FileAccess.get_file_as_string(DIR+"ranges.json"))
+var bytes_common=unpack("common")
+var common=JSON.parse_string("{"+bytes_common.slice(int(spans[0])).get_string_from_utf8())
 var textures={}
 var shapes={}
 var lookup={}
 
 static func record(name):
+	return JSON.parse_string(unpack(name).get_string_from_utf8())
+
+static func unpack(name):
 	var f=FileAccess.open(DIR+name+".dat",FileAccess.READ)
 	var size=f.get_32()
-	return JSON.parse_string(f.get_buffer(f.get_length()-4).decompress(size,FileAccess.COMPRESSION_GZIP).get_string_from_utf8())
+	return f.get_buffer(f.get_length()-4).decompress(size,FileAccess.COMPRESSION_GZIP)
 
 static func key(cell):
 	return "%d,%d"%[cell.x,cell.y]
@@ -59,13 +64,16 @@ static func decode_mesh(m):
 	m[9]=null
 
 func texture(id):
-	if not textures.has(id):
+	var result=textures[id].get_ref() if textures.has(id) else null
+	if result==null:
+		var span=spans[1][id]
 		var im=Image.new()
-		if im.load_webp_from_buffer(Marshalls.base64_to_raw(common.textures[id]))!=OK:
+		if im.load_webp_from_buffer(Marshalls.base64_to_raw(bytes_common.slice(int(span[0]),int(span[1])).get_string_from_ascii()))!=OK:
 			push_error("Bad texture "+id)
 		im.generate_mipmaps()
-		textures[id]=ImageTexture.create_from_image(im)
-	return textures[id]
+		result=ImageTexture.create_from_image(im)
+		textures[id]=weakref(result)
+	return result
 
 func material(m):
 	var mat=StandardMaterial3D.new()
@@ -97,6 +105,9 @@ func shape(k):
 		var mat=g.surface_get_material(0)
 		mat.vertex_color_use_as_albedo=true
 		mat.vertex_color_is_srgb=true
+		if k in [8,9,11,12,13] and mat.albedo_texture:
+			mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			mat.alpha_scissor_threshold=.49
 		if k==14: mat.albedo_color=Color.WHITE
 		if k==3:
 			mat.emission_enabled=true

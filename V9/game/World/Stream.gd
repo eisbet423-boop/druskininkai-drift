@@ -20,6 +20,7 @@ var pool=[]
 var fallback=0.
 var threaded=not OS.has_feature("web")
 var bridge_map={}
+var survey=preload("res://GIS/Store.gd").record("survey5")
 var frontages=preload("res://Detail/Frontages.gd").new()
 
 func setup(data):
@@ -59,31 +60,83 @@ func _exit_tree():
 	for task in tasks.values():WorkerThreadPool.wait_for_task_completion(task)
 	for node in pool:node.free()
 
+	for d in pending.values():
+		if d.has("root"):d.root.free()
+
+var pending={}
+var timings=[]
+var totals=[]
+var measure=OS.get_environment("DD_MODE")!=""
 func attach_tile(id,d):
-	var c=Vector2(id.split(",")[0].to_int(),id.split(",")[1].to_int())
-	var base=c*384.
-	d.base=base
-	var root=Node3D.new() if pool.is_empty() else pool.pop_back()
-	root.name="District_"+id
-	d.root=root
-	var ground=Ground.ground(d,base,q)
-	root.add_child(ground)
-	d.mat=ground.material_override
-	d.mat.set_shader_parameter("fine",fine)
-	d.mat.set_shader_parameter("wet",wet)
-	d.mat.set_shader_parameter("snow",snow)
-	City.create(root,store,d,q)
-	Batch.create(root,store,d,base,q)
-	if id=="-1,-1":
-		d.mat.set_shader_parameter("aidas",true)
-		d.landmark=Landmark.instantiate()
-		root.add_child(d.landmark)
-		d.landmark.setup(d,q)
-	Batch.lod(root,(base+Vector2(192,192)).distance_to(last)>370,q)
-	add_child(root)
-	tiles[id]=d
-	frontages.assign(id,d)
-	frontages.refresh(d,last,q)
+	d.stage=0
+	d.elapsed=0
+	d.heads=[]
+	pending[id]=d
+
+func advance(id,d):
+	var root=d.get("root")
+	var base=d.get("base")
+	match d.stage:
+		0:
+			d.base=Vector2(id.split(",")[0].to_int(),id.split(",")[1].to_int())*384.
+			root=Node3D.new() if pool.is_empty() else pool.pop_back()
+			root.name="District_"+id
+			d.root=root
+			var ground=Ground.ground(d,d.base,q)
+			root.add_child(ground)
+			d.mat=ground.material_override
+			City.walls(d)
+		1:
+			var parts=d.parts
+			d.parts=parts.slice(0,10)
+			City.create(root,store,d,q)
+			d.parts=parts.slice(10)
+			if not d.parts.is_empty():return false
+		2:
+			if d.batch.size():
+				var batches=d.batch
+				var key=batches.keys()[0]
+				d.batch={key:batches[key]}
+				Batch.create(root,store,d,base,q)
+				batches.erase(key)
+				d.batch=batches
+				if batches.size():return false
+			Batch.parked(root,store,d)
+		3:
+			if id=="-1,-1":
+				d.mat.set_shader_parameter("aidas",true)
+				d.landmark=Landmark.instantiate()
+				root.add_child(d.landmark)
+				d.landmark.setup(d,q,survey.street.get(id,[]))
+		4:
+			frontages.assign(id,d,survey)
+			frontages.refresh(d,last,q)
+		5:
+			Batch.lod(root,(base+Vector2(192,192)).distance_to(last)>370,q)
+			d.mat.set_shader_parameter("fine",fine)
+			d.mat.set_shader_parameter("wet",wet)
+			d.mat.set_shader_parameter("snow",snow)
+			if d.has("landmark"):d.landmark.configure(q)
+			add_child(root)
+			tiles[id]=d
+			return true
+	d.stage+=1
+	return false
+
+func drain(pos):
+	var start=Time.get_ticks_usec()
+	var priority=store.key(store.cell(pos))
+	while not pending.is_empty():
+		var id=priority if pending.has(priority) else pending.keys()[0]
+		var d=pending[id]
+		var stamp=Time.get_ticks_usec()
+		var done=advance(id,d)
+		d.elapsed+=Time.get_ticks_usec()-stamp
+		if done:
+			pending.erase(id)
+			if measure:totals.append(d.elapsed)
+		if Time.get_ticks_usec()-start>=3500:break
+	if measure:timings.append(Time.get_ticks_usec()-start)
 
 func update(pos):
 	if last==Vector2.INF or last.distance_to(pos)>24:
@@ -103,8 +156,12 @@ func update(pos):
 				if tiles.has(id):
 					Batch.lod(tiles[id].root,delta.length()>370,q)
 					frontages.refresh(tiles[id],pos,q)
-				elif not tasks.has(id):todo.append(id)
+				elif not tasks.has(id) and not pending.has(id):todo.append(id)
 		todo.sort_custom(func(a,b):return wanted[a]<wanted[b])
+		for id in pending.keys():
+			if wanted.has(id):continue
+			if pending[id].has("root"):pending[id].root.free()
+			pending.erase(id)
 		for id in tiles.keys():
 			if wanted.has(id):continue
 			var node=tiles[id].root
@@ -124,12 +181,13 @@ func update(pos):
 		if wanted.has(id):
 			attach_tile(id,d)
 			break
-	while todo.size() and tasks.size()<2:
+	while todo.size() and tasks.size()<2 and pending.size()<2:
 		var id=todo.pop_front()
 		if threaded:tasks[id]=WorkerThreadPool.add_task(background.bind(id))
 		else:
 			attach_tile(id,store.read_tile(id))
 			break
+	if pending.size():drain(pos)
 	if ready_at(pos):fallback=height(pos)
 
 func ready_at(p):
@@ -187,6 +245,7 @@ func surface(car):
 		if not deck:car.reset()
 
 func collide(car):
+	if tiles.has("-1,-1"):tiles["-1,-1"].landmark.steps(car)
 	for d in tiles.values():
 		if Rect2(d.base,Vector2(384,384)).grow(90).has_point(car.pos):
 			City.collide(d,car)

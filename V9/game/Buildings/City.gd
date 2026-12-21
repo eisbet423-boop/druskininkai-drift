@@ -1,7 +1,6 @@
 extends RefCounted
 
 static func create(root,store,d,q):
-	d.heads=[]
 	for m in d.parts:
 		var ob=MeshInstance3D.new()
 		ob.mesh=store.mesh(m)
@@ -24,6 +23,8 @@ static func create(root,store,d,q):
 				d.heads.append([mat,idx,2-d.heads.size()%3])
 		root.add_child(ob)
 	d.parts.clear()
+
+static func walls(d):
 	d.walls=[]
 	for b in d.b:
 		for ring in b[1]:

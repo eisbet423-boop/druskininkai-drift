@@ -36,7 +36,7 @@ func signboard(s,x,y,z,width,height,color,glow=.34,tier=0):
 	ob.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ob)
 
-func setup(d,q):
+func setup(d,q,street_data):
 	height_grid=d.h
 	rng.seed=565363908
 	k=Kit.new(self)
@@ -53,10 +53,6 @@ func setup(d,q):
 			var tint=Color(rng.randf(),0.,rng.randf())
 			k.box(x,1.67+2.724*j,.453,w-.045,2.664,.073,tint,"mirror")
 		k.box(x,11.57,.49,w-.05,1.02,.08,["32558c","8f2825","e1decf","c5c6b3","322835","c2c7cb","a6b0bd"][i%7],"metal")
-		if i%2==0:
-			k.tier=1
-			signboard(["SPORT","NAMAI","GROŽIS","STILIUS","OPTIKA","KAVA","SPA","GĖLĖS","MADA"][i/2],x,11.58,.565,1.22,.23,"f9f8ef" if i%7 in [0,1,4] else "303844",.05,1)
-			k.tier=0
 		k.box(x-w*.5,6.16,.52,.048,11.97,.115,INK,"metal")
 	for y in [.29,3.045,5.78,8.5,11.04,12.14]:
 		k.box(0,y,.531,26.95,.067,.135,"465258","metal")
@@ -103,7 +99,15 @@ func setup(d,q):
 	signboard("EURO",10.18,4.26,.758,1.97,.39,"fb2934",.7)
 	signboard("VAISTINĖ",10.17,3.82,.76,3.1,.38,"65ee7b",.48)
 	signboard("+",8.,4.,.755,.92,.92,"42ff6f",.7)
-	signboard("8 – 22",.3,1.84,.821,1.,.26,"fff3cc",.54,1)
+	for side in [-1,1]:
+		var x=2.06+side*3.82
+		k.rod(Vector3(x,1.08,1.72),Vector3(x,1.08,2.4),.065,ALLY)
+		k.rod(Vector3(x,1.08,2.4),Vector3(x,.66,3.54),.065,ALLY)
+		for j in 3:
+			var z=2.35+.56*j
+			k.rod(Vector3(x,-.57,z),Vector3(x,1.08-.21*j,z),.053,ALLY)
+	for j in 3:k.box(2.06,.002-j*.105,2.765+j*.34,7.53,.042,.062,"cec5a9")
+	k.box(2.06,-.67,1.87,7.81,.9,3.24,"736e62")
 	k.tier=1
 	for i in [0,2,4,6,12,15]:
 		var x=(i-8)*w
@@ -115,7 +119,7 @@ func setup(d,q):
 	oc.transform=ALIGN*Transform3D(Basis.IDENTITY,Vector3(1,9,-21))
 	add_child(oc)
 	parked(d)
-	street(d)
+	street(street_data)
 	k.flush()
 	k=null
 	configure(q)
@@ -151,7 +155,7 @@ func parked(d):
 				k.add("tube",Vector3(.968*s,.324,z),Vector3(.209,.028,.209),"515961","metal",Basis(Vector3.BACK,PI*.5))
 	k.tier=0
 
-func street(d):
+func street(street_data):
 	k.frame=Transform3D.IDENTITY
 	k.tier=1
 	for side in [-1,1]:
@@ -161,46 +165,37 @@ func street(d):
 			var a=road(i,side*4.12)
 			var b=road(i+.98,side*4.12)
 			k.add("box",(a+b)*.5,Vector3(1.,.19,.25),"747672","stone",Basis(Quaternion(Vector3.RIGHT,(b-a).normalized())))
-	for x in [-35,9,41]:
-		var p=road(x,-5.43)
-		var up=p+Vector3.UP*7.9
-		var end=up+Vector3(-.77,.5,1.68)
-		k.rod(p-Vector3.UP*.13,p+Vector3.UP*1.14,.28,INK)
-		k.rod(p,up,.143,"535d5f")
-		k.rod(up,end,.091,"697071")
-		k.add("box",end,Vector3(.32,.147,.96),INK,"metal",ALIGN.basis)
-		k.add("box",end-Vector3.UP*.084,Vector3(.26,.038,.85),"ffda9d","amber",ALIGN.basis)
-		var lamps=d.lamps
-		lamps.append([end.x,end.y-.37,end.z])
 	# Reflective delineator bands beside the crossing.
 	for side in [-1,1]:
 		var post=road(side*-1.95,side*4.68)
 		for j in 4:
 			var u=post+Vector3.UP*(.33+j*.28)
 			k.rod(u,u+Vector3.UP*.28,.104,"eeeeea" if j%2==0 else "25292e","metal")
-	# Street furniture and trees beyond the traffic lane. Positions are inferred.
-	for x in [-26,2,31]:
-		var p=road(x,-7.03)
-		k.frame=Transform3D(ALIGN.basis,p)
-		for j in 4:
-			k.box(0,.52,-.22+.154*j,2.18,.075,.132,"925731")
-			k.box(0,.683+.133*j,-.28,2.18,.105,.073,"915432")
-		for s in [-.85,.85]:
-			k.box(s,.22,0,.119,.57,.53,INK,"metal")
-			k.box(s,.8,-.321,.08,.72,.07,INK,"metal")
-		k.box(1.7,.4,0,.51,.91,.53,INK,"metal")
-		k.box(1.7,.88,0,.56,.05,.57,ALLY,"metal")
-	k.frame=Transform3D.IDENTITY
-	for x in range(-37,-14,2):
-		var p=road(x,5.11)
-		k.rod(p,p+Vector3.UP*.99,.058,INK)
-		for h in [.35,.96]:k.rod(p+Vector3.UP*h,road(x+2,5.11)+Vector3.UP*h,.045,INK)
+	# Traffic table margins. The two crossings are distinct points in points.csv.
+	for side in [-1,1]:
+		k.frame=Transform3D(ALIGN.basis,road(0,side*4.68))
+		k.box(0,-.04,0,4.14,.135,1.34,"aeaa98")
+		for i in 12:k.box(-1.92+i*.342,.041,0,.325,.025,1.19,"c4bbab")
 	var trees=Trees.new()
 	trees.make(k,rng)
-	k.tier=0
-	for pos in [[-58,-9,10],[-44,10,9],[-34,-9,9],[-26,8.7,8],[-18,-9,7],[-11,10,9],[7,-9.6,6],[28,-9.5,8],[42,-8,9],[51,8,7]]:
-		var p=road(pos[0],pos[1])
-		trees.plant(k,p,pos[2],rng)
-	for pos in [[-151,-81,7],[-109,-65,8],[-100,-78,9],[-165,-93,9],[-182,-97,8]]:
-		trees.plant(k,point(Vector2(pos[0],pos[1])),pos[2],rng)
+	k.frame=Transform3D.IDENTITY
+	for a in street_data:
+		if a[0]=="crown" and Vector2(a[1],a[2]).distance_to(ROAD)<58:
+			trees.plant(k,point(Vector2(a[1],a[2])),a[3],rng)
 
+func steps(car):
+	var center=Vector2(ORIGIN.x,ORIGIN.z)
+	if car.pos.distance_squared_to(center)>90:return
+	var x=Vector2(.894427,.447214)
+	var z=x.orthogonal()
+	var axis=Vector2(sin(car.yaw),cos(car.yaw))
+	for off in [-1.17,0.,1.17]:
+		var p=car.pos+axis*off-center
+		var dx=p.dot(x)-2.06
+		var dz=p.dot(z)-1.77
+		var a=clampf(dx,-3.9,3.9)
+		var b=clampf(dz,-1.77,1.77)
+		if dx==a and dz==b:
+			car.pos+=z*(2.70-dz)
+			car.contact(z*.929,.93)
+		else:car.contact(x*(dx-a)+z*(dz-b),.93)

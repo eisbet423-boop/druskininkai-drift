@@ -16,6 +16,8 @@ static func create(root,store,d,base,q):
 		m.use_colors=true
 		m.mesh=store.shape(k)
 		m.instance_count=count
+		var buffer=PackedFloat32Array()
+		buffer.resize(16*count)
 		for i in count:
 			var p
 			var size
@@ -40,8 +42,25 @@ static func create(root,store,d,base,q):
 						p.y=-40.
 				rot=Vector3(props[a+8],props[a+7],0)
 				color=Color.hex((int(props[a])<<8)|255)
-			m.set_instance_transform(i,Transform3D(Basis.from_euler(rot).scaled_local(size),p))
-			m.set_instance_color(i,color)
+			var b=Basis.from_euler(rot).scaled_local(size)
+			var j=i*16
+			buffer[j]=b.x.x
+			buffer[j+1]=b.y.x
+			buffer[j+2]=b.z.x
+			buffer[j+3]=p.x
+			buffer[j+4]=b.x.y
+			buffer[j+5]=b.y.y
+			buffer[j+6]=b.z.y
+			buffer[j+7]=p.y
+			buffer[j+8]=b.x.z
+			buffer[j+9]=b.y.z
+			buffer[j+10]=b.z.z
+			buffer[j+11]=p.z
+			buffer[j+12]=color.r
+			buffer[j+13]=color.g
+			buffer[j+14]=color.b
+			buffer[j+15]=color.a
+		m.buffer=buffer
 		var ob=MultiMeshInstance3D.new()
 		ob.multimesh=m
 		ob.name="Batch"+str(k)
@@ -51,6 +70,8 @@ static func create(root,store,d,base,q):
 		elif k==3:ob.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(ob)
 	d.batch.clear()
+
+static func parked(root,store,d):
 	for k in [14,15]:
 		if d.park.is_empty():break
 		var m=MultiMesh.new()
@@ -69,6 +90,7 @@ static func create(root,store,d,base,q):
 static func lod(root,far,q):
 	for n in root.get_children():
 		if n.has_meta("trees"):
+			n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if q<3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			var factor=[.36,.55,.72,.92,1.][q]*(.38 if far else 1.)
 			n.multimesh.visible_instance_count=ceili(n.multimesh.instance_count*factor)
 		if n.has_meta("detail"): n.visible=not far

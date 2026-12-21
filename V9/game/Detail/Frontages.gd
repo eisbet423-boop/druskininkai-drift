@@ -25,43 +25,52 @@ func _init():
 	windows.set_shader_parameter("atlas",ImageTexture.create_from_image(im))
 	wall.shader=preload("res://Detail/Plaster.gdshader")
 
-func assign(id,d):
+func assign(id,d,survey):
+	if RenderingServer.get_current_rendering_method()=="forward_plus":
+		for a in survey.occ.get(id,[]):
+			var oc=OccluderInstance3D.new()
+			oc.occluder=BoxOccluder3D.new()
+			oc.occluder.size=Vector3(a[4],a[3]-a[2],a[4])
+			oc.position=Vector3(a[0],(a[2]+a[3])*.5,a[1])
+			d.root.add_child(oc)
+	var allowed=survey.front.get(id,{})
 	d.clusters={}
 	d.built={}
-	for key in records.get(id,{}):
+	for key in allowed:
 		var b=d.b[int(key)]
 		var row=records[id][key]
 		if b[0]!=row[5]:continue
 		var ring=b[1][0]
 		var cell=Vector2i((Vector2(ring[0],ring[1])/96.).floor())
 		if not d.clusters.has(cell):d.clusters[cell]=[]
-		d.clusters[cell].append([ring,row])
+		d.clusters[cell].append([ring,row,allowed[key]])
 
 func refresh(d,p,q):
 	for cell in d.clusters:
 		var delta=(Vector2(cell)*96.+Vector2(48,48)-p).abs()
-		var range_m=[0.,65.,100.,131.,176.][q]
+		var range_m=[0.,64.,96.,131.,176.][q]
 		var distance=(delta-Vector2(48,48)).max(Vector2.ZERO).length()
+		var level=1 if distance>42. else mini(q,2)
 		var prev=d.built.get(cell)
 		if prev:
-			if q==0 or distance>range_m+42. or prev.get_meta("q")!=q:
+			if q==0 or distance>range_m+42. or prev.get_meta("q")!=level:
 				prev.free()
 				d.built.erase(cell)
 			else:continue
 		if q==0 or distance>range_m:continue
 		var group=Node3D.new()
 		group.name="Frontages_%s_%s"%[cell.x,cell.y]
-		group.set_meta("q",q)
+		group.set_meta("q",level)
 		d.root.add_child(group)
 		d.built[cell]=group
 		var k=Kit.new(group)
 		k.finishes.window=windows
 		k.finishes.plaster=wall
-		for building in d.clusters[cell]:build(k,building[0],building[1],q)
+		for building in d.clusters[cell]:build(k,building[0],building[1],level,building[2])
 		k.flush()
 		for node in group.get_children():node.visibility_range_end=range_m+56.
 
-func build(k,ring,record,q):
+func build(k,ring,record,q,edges):
 	var poly=PackedVector2Array()
 	for i in range(0,ring.size(),2):
 		var p=Vector2(ring[i],ring[i+1])
@@ -75,6 +84,7 @@ func build(k,ring,record,q):
 	var id=absi(int(record[5]))
 	var plaster=["b9a891","ede2c9","c59177","ccd0c4","d1b995","a4b3b0"][id%6]
 	for i in poly.size():
+		if not i in edges:continue
 		var a=poly[i]
 		var b=poly[(i+1)%poly.size()]
 		var t=(b-a) if flip<0 else (a-b)
@@ -87,13 +97,13 @@ func build(k,ring,record,q):
 		k.box(0,.154,.059,width,.32,.118,"706859")
 		if q>=2:
 			k.box(-width*.5+.132,h*.5,.13,.101,h,.11,"666868","metal")
-			if flat and i==int(record[3]):k.box(.0,h+.3,-1.7,1.3,.86,1.18,"a0a29b","metal")
+			if flat and i==int(edges[0]):k.box(.0,h+.3,-1.7,1.3,.86,1.18,"a0a29b","metal")
 		var n=clampi(roundi(width/3.3),1,14)
 		var w=width/n
 		for f in floors:
 			if f and q>1:k.box(0,f*step,.06,width,.095,.15,"c2b9a8")
 			for j in n:
-				var entry=i==int(record[3]) and f==0 and j==n/2
+				var entry=i==int(edges[0]) and f==0 and j==n/2
 				var x=-width*.5+w*(j+.5)
 				var y=f*step
 				var wnd_width=minf(w*.65,2.1)

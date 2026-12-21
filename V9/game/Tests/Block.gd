@@ -15,9 +15,9 @@ func run():
 	game.apply()
 	game.hud.hide()
 	game.travel(13)
-	for frame in 64:
+	for frame in 1200:
 		await process_frame
-		if game.loaded and game.world.tasks.is_empty() and not game.world.todo and frame>3:break
+		if game.loaded and game.world.tasks.is_empty() and not game.world.todo and not game.world.pending and frame>3:break
 	game.set_process(false)
 	game.set_physics_process(false)
 	var r=game.rig

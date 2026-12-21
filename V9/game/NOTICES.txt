@@ -455,3 +455,12 @@ Rapier.js · Dimforge · Apache License 2.0
 - atgimimo-entrance.webp, atgimimo-window.webp: © Vilensija, [Commons page 46956067](https://commons.wikimedia.org/?curid=46956067), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); this adapted texture itself is licensed CC BY-SA 3.0.
 
 Each image is a perspective-remapped crop, resized and saved as WebP. No identifiable persons or vehicle plates used in these crops. Original photograph licensing and trademarks remain with their respective owners. These crops are separate assets; coordinates and dimensions of their placement were interpreted, not measured. See research/v6/photo-texture-credits.csv for dates and full source URLs. Other facade textures remain original procedural artwork.
+
+
+Alpha 5 architectural studies. Perspective-rectified samples for numerical colour statistics and visual modelling. No additional photos distributed.
+File:Vynoteka in Druskininkai.jpg | Radom1967 | Taken on 3 November 2023 | https://commons.wikimedia.org/wiki/File:Vynoteka_in_Druskininkai.jpg | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0
+File:Church of Saint Marys Scapular in Druskininkai.jpg | tomasz przechlewski  from Sopot, Poland | 2010-08-06 14:55 | https://commons.wikimedia.org/wiki/File:Church_of_Saint_Marys_Scapular_in_Druskininkai.jpg | CC BY 2.0 | https://creativecommons.org/licenses/by/2.0
+File:Druskininkų miesto muziejus.jpg | Bravo Two Zero0 | 2021-07-07 13:26:00 | https://commons.wikimedia.org/wiki/File:Druskinink%C5%B3_miesto_muziejus.jpg | CC BY-SA 4.0 | https://creativecommons.org/licenses/by-sa/4.0
+File:Maxima store in Druskininkai (XX).jpg | Radom1967 | Taken on 3 November 2023 | https://commons.wikimedia.org/wiki/File:Maxima_store_in_Druskininkai_(XX).jpg | CC BY 4.0 | https://creativecommons.org/licenses/by/4.0
+File:Druskininkai Aquapark - panoramio.jpg | D&G photo | Taken on 20 July 2012 | https://commons.wikimedia.org/wiki/File:Druskininkai_Aquapark_-_panoramio.jpg | CC BY 3.0 | https://creativecommons.org/licenses/by/3.0
+File:Druskininkai, Čiurlionio meno mokykla.JPG | Vilensija | 2016-02-07 | https://commons.wikimedia.org/wiki/File:Druskininkai,_%C4%8Ciurlionio_meno_mokykla.JPG | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0

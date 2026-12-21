@@ -38,7 +38,7 @@ void fragment(){
    float line=abs(mod(lot.x-1.6+1.38,2.76)-1.38);
    float aa=min(.16,fwidth(lot.x));
    if(lot.y>3.9 && lot.y<9.3)c=mix(c,vec3(.89),.75*(1.-smoothstep(.028,.057+aa,line)));
-   if(abs(lot.x+2.55)<1.36 && lot.y>3.2)c=mix(c,vec3(.90),.8*smoothstep(.45,.55,fract(lot.y*.85)));
+   if(abs(lot.x-.47)<1.36 && lot.y>9.45)c=mix(c,vec3(.90),.8*smoothstep(.45,.55,fract(lot.y*.85)));
    lake=0.;turf=0.;
   }
   float along=dot(r,vec2(.897,.441));

@@ -15,8 +15,8 @@ func _init(node):
 	tube.rings=1
 	shapes.tube=tube
 	var bead=SphereMesh.new()
-	bead.radial_segments=12
-	bead.rings=6
+	bead.radial_segments=9
+	bead.rings=4
 	shapes.bead=bead
 	for k in ["stone","metal","steel","glass","amber","leaf","rubber"]:
 		var m=StandardMaterial3D.new()

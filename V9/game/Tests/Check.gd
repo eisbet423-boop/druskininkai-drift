@@ -52,7 +52,9 @@ func run():
 	game.cfg.quality=0
 	game.apply()
 	game.world.threaded=false
-	for i in 8:await process_frame
+	for i in 240:
+		await process_frame
+		if game.loaded:break
 	check(game.loaded,"Scene")
 	var tile=game.world.tiles["-1,-1"]
 	check(tile.landmark.get_child_count()>20 and tile.built.is_empty(),"Aidas POTATO")
@@ -97,13 +99,17 @@ func run():
 	var old=game.car.pos
 	var seam=Vector2(-1.,-60.)
 	game.world.update(seam)
-	for i in 6:game.world.update(seam)
+	for i in 240:
+		game.world.update(seam)
+		if game.world.ready_at(seam) and game.world.ready_at(seam+Vector2(2,0)):break
 	check(game.world.ready_at(seam) and game.world.ready_at(seam+Vector2(2,0)),"Seam streaming")
 	check(absf(game.world.height(seam)-game.world.height(seam+Vector2(2,0)))<2.,"Terrain seam")
 	game.car.pos=old
 	for place in [5,7,0,13]:
 		game.travel(place)
-		for i in 6:await process_frame
+		for i in 240:
+			await process_frame
+			if game.loaded:break
 		check(game.loaded,"Travel "+str(place))
 		check(game.world.tiles.size()<10,"Streaming budget")
 	print("Headless static bytes ",OS.get_static_memory_usage()," peak ",OS.get_static_memory_peak_usage())

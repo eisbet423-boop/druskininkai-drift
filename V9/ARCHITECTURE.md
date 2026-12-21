@@ -1,5 +1,26 @@
 # Projekto sandara
 
+## Alpha 5 · 2026-12-21
+
+- `BuildTools/survey.py` sukuria `game/GIS/survey5.dat`, atskirus privačius CSV ir nuotraukų autorystės sąrašą. UID sudaro 384 m plytelės raktas ir vietinis pastato numeris. Perskaičiavus V8 plyteles būtina peržiūrėti UID, pastato ID ir sienos indeksą kartu.
+- `BuildTools/lazy_assets.py` generuoja `GIS/ranges.json` iš `common.dat`. `GIS/Store.gd` išskleidžia visą gzip į baitų masyvą. Iš pradžių nuskaito tik formų skiltį, tekstūros dekoduojamos intervalais pagal poreikį. Silpnos nuorodos leidžia paleisti nenaudojamas tekstūras. Desktop naudoja darbuotojų gijas, Web dirba vienoje gijoje. Web vis tiek siunčiasi visą paketą.
+- `World/Stream.gd` paruošia reljefą, iki šešių miesto tinklų per žingsnį, augmeniją po vieną rūšį, automobilius, „Aidą“, orientyrus, gatves ir tik tada prijungia parengtą plytelę. `drain` po darbo vieneto tikrina 3,5 ms biudžetą. Vienetas gali viršyti biudžetą. Nukeliavus kitur nebereikalingi daliniai mazgai pašalinami.
+- `Detail/Resort.gd` ir `Detail/Aidas.gd` kuria sluoksnius iš konkrečios GIS sienos galų bei išorinės normalės. `Frontages.gd` ir `Streets.gd` naudoja 96 m grupes ir skirtingus įkėlimo bei pašalinimo atstumus. `Kit.gd` skirsto MultiMesh pagal formą, paviršių ir LOD. `Clubsport.gd` jungiamas prie esamo automobilio ratų ir kėbulo.
+- `Optimization/Corridor.gd` aptarnauja `Tests/Corridor.gd` ir Windows `-- bench=0`, `1` arba `2`. `Tests/Tour.gd` išsaugo kadrus, `Tests/AllSites.gd` aptinka pradinę koliziją. `QA/sites.py` sutikrina UID, pastatų kontūrus ir sienų kryptis.
+
+GIS sluoksnio atkūrimas iš privataus rinkinio, vykdant iš V9 su NumPy, SciPy, Shapely 2 ir OpenCV. `../gis` laikyti 11 DRUSKININKAI archyvų ir `Druskininkai-V8-auditas.zip`. `../private` lieka už Git ribų.
+
+```sh
+python BuildTools/lazy_assets.py
+python BuildTools/survey.py ../gis ../private
+python QA/sites.py ../gis ../private
+python BuildTools/check_data.py
+```
+
+---
+
+## Ankstesnių versijų archyvas
+
 ## Alpha 4 · atskiras grafikos sluoksnis
 
 Srautas `World/Stream.gd` prijungia `Detail/Aidas.tscn` prie vieno rajono, o `Detail/Frontages.gd` kitur pagal atstumą formuoja 96 m grupes. Iškraunant 384 m dalį atlaisvinamos ir jos detalės. Keisti GIS arba paleisti JS nebūtina. `Vehicles/Rig.gd` valdo pagrindinę važiuoklę, `Detail/Clubsport.gd` prideda detales po `exterior` ir `spinGroup`. `Tests/Block.gd` leidžia palyginti vienodos kameros kadrus. Visa failų paskirtis ir ribos aprašytos [GRAPHICS.md](GRAPHICS.md).

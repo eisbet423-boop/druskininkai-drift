@@ -1,5 +1,18 @@
 # Druskininkai Drift V9 · būsena
 
+## Alpha 5 · 2026-12-21
+
+Godot 4.8 stable · Compatibility · [kodas 2772efa0](https://github.com/eisbet423-boop/druskininkai-drift/commit/2772efa09d45b6bd5bf3beaceed11377e62274ee) · `godot-v9`. `main` nepakeista. V9 tebėra bandomoji versija. Startas prie „Aido“. Esc atveria 59 vietų ir keturių automobilių pasirinkimą. Patikros maršrutas aprašytas `TEST_RESULTS.md`.
+
+- Funkcinė migracija. Išlaikyta V8.2 zona, originalūs automobilių modeliai, keliai, valdymas ir žolės greitis. Sutvarkytas startas prie „Europa Royale“ ir pasirinkti kamerų kampai. Visa V8 funkcijų atitiktis lieka atvira.
+- Grafika. Išplėstas M. K. Čiurlionio g. ruožas ir keli centro orientyrai. 47 aukšto prioriteto pastatai yra darbo sąrašas. Individualų naują sluoksnį gavo 11 iš jų bei anksčiau modeliuotas „Aidas“. Detalės pateiktos `GRAPHICS.md` ir `DATA_INVENTORY.md`.
+- Iš viešos saugyklos naudok `V9/game`, iš privataus šaltinių ZIP naudok `game`. Surinkti GIS paketai jau įtraukti. Šaltinių ZIP turi originalų V8.0.1 HTML, V8.2 šaltinius bei privatų inventorių. Šių trijų įrašų ir nuotraukų koordinačių neviešinti.
+- Toliau skaityti `NEXT_TASKS.md` ir privatų `V9-Alpha5-Auditas.zip`. Tikro 4 GB kompiuterio, integruotos vaizdo plokštės bei maršruto su eismu bandymų dar nėra.
+
+---
+
+## Ankstesnių versijų archyvas
+
 2026-12-20 • 9.0.0-alpha.4 • Godot 4.8 stable • šaka `godot-v9`. Paskutinis žaidimo kodo commit `8f9d5c3bc758dfeaa2ae1154a5a133af379dbd06`. `main` nepakeista. GitHub versijoje projekto šaknis yra `V9`. Vietiniame šaltinių ZIP žaidimo šaknis yra `game`. Pirmiausia patikrinti naujausią saugyklos būseną. Nekelti privataus archyvo į viešą šaką.
 
 Žaidimo pradžia `game/Core/Main.tscn`. Žaidėjas atsiranda prie „Aido“ pasirinkus BMW M3 E36. Važiuojama visoje V8 zonoje, ne vien demonstracinėje vietoje. Pakeitus elgseną testuoti pagal `TEST_RESULTS.md`. Nekonvertuoti visų duomenų keičiant fiziką, UI ar nustatymus. V8.0.1 reikalavimai dėl žolės ir kameros išlaikomi. Grafikos etapo techninė ataskaita yra `GRAPHICS.md`. Kontroliniai taškai yra `ARCHITECTURE.md`, `MIGRATION_STATUS.md`, `DATA_INVENTORY.md`, `CHANGELOG.md`, `TEST_RESULTS.md` ir `NEXT_TASKS.md`.

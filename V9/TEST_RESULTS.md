@@ -1,4 +1,65 @@
-# Alpha 4 · patikros ir palyginimas · 2026-12-20
+# Druskininkai Drift · testų rezultatai
+
+## Alpha 5 · 2026-12-21
+
+[Žaidimo kodas 2772efa0](https://github.com/eisbet423-boop/druskininkai-drift/commit/2772efa09d45b6bd5bf3beaceed11377e62274ee) · [GitHub Actions Nr. 12](https://github.com/eisbet423-boop/druskininkai-drift/actions/runs/50757866645) · [vieša Web versija](https://druskininkai-drift-v9.viridpenguin32.chatgpt.site). Godot 4.8 stable. Žaidėjas mato Alpha 5. CI versijos galūnė 12 reiškia darbo eigos numerį.
+
+### M. K. Čiurlionio g. maršrutas
+
+Trijų atskirų paleidimų medianos kiekvienai versijai ir režimui. Linux x86-64, Xvfb 1280 × 720, Compatibility, Mesa llvmpipe LLVM 19.1.7 programinė grafika. Nėra fizinio GPU testo. Dieną be eismo, HUD, garso, adaptacinės raiškos ir aktyvaus vairavimo. 4 apšilimo ir 24 matuoti kadrai, per juos pozicija stumiama išilgai trijų atkarpų. Žaidimo profiliai gali naudoti skirtingą vidinę 3D raišką. Spartą matavome iki paskutinio tik „Snow Arena“ rakurso pakeitimo, kuris neliečia šio maršruto.
+
+| Versija | Režimas | FPS | Statinė MiB | Pikinis RSS MiB | Darbo mediana ms | Darbo pikas ms | Visa plytelė maks. ms | Baigta plytelių |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Alpha 4 | POTATO | 10,86 | 162,23 | 1109,21 | 71,43 | 331,52 | 331,52 | 6,00 |
+| Alpha 5 | POTATO | 12,80 | 136,74 | 1086,83 | 7,43 | 53,89 | 122,14 | 4,00 |
+| Alpha 4 | LOW | 8,50 | 164,80 | 1243,80 | 46,33 | 230,91 | 230,91 | 7,00 |
+| Alpha 5 | LOW | 8,05 | 125,64 | 1202,62 | 8,02 | 49,56 | 158,59 | 6,00 |
+| Alpha 4 | MEDIUM | 4,56 | 167,26 | 1379,02 | 35,33 | 256,82 | 256,82 | 11,00 |
+| Alpha 5 | MEDIUM | 5,54 | 128,86 | 1392,41 | 7,17 | 47,12 | 116,97 | 11,00 |
+
+Statinė atmintis yra `OS.get_static_memory_usage` matavimo pabaigoje. RSS yra viso proceso didžiausia rezidentinė atmintis, įskaitant paleidimą ir programinę grafiką. Rodmenų nesudėti. LOW FPS sumažėjo. MEDIUM statinė atmintis sumažėjo, o viso proceso pikas šiek tiek išaugo. Trumpų bandymų sklaida nemaža. 720p / 30 FPS tikslas nepatvirtintas.
+
+Alpha 4 prijungdavo visą plytelę vienu `attach_tile` iškvietimu. Alpha 5 `attach_us` matuoja vieno `drain` darbą, `tile_us` kaupia visos plytelės CPU laiką. Statistika apima ir įkėlimą prieš matuojamus kadrus. Lentelės pikai yra trijų paleidimų pikų medianos. Pavyzdžiui, viename Alpha 5 POTATO paleidime darbo pikas siekė 103,46 ms. Užbaigtų plytelių skaičius per trumpą langą nevienodas, vėlyvi darbai gali likti už imties.
+
+### Tarpiniai matavimai
+
+Vienas to paties trumpo maršruto paleidimas kiekvienai eilutei bei profiliui. Langeliuose iš eilės pateikti FPS, Godot statinė atmintis MiB ir didžiausias proceso RSS MiB. Opt žymi tarpinę įkėlimo optimizaciją po D. Privataus audito `performance.csv` saugo 33 suvestines eilutes iš matavimų išvesties. Pasikeitus darbo aplinkai atkurta iš išvestų lentelių. Pirminės visų 33 paleidimų mikrosekundžių sekos neišliko.
+
+| Etapas | POTATO | LOW | MEDIUM |
+|---|---|---|---|
+| A | 12,60 / 133,28 / 1035,70 | 10,31 / 122,48 / 1117,28 | 5,60 / 124,58 / 1281,22 |
+| B | 10,67 / 133,58 / 1010,23 | 8,43 / 122,63 / 1120,48 | 6,31 / 125,07 / 1296,49 |
+| C | 11,09 / 135,28 / 1009,37 | 8,89 / 125,04 / 1120,27 | 5,25 / 127,91 / 1313,62 |
+| D | 11,68 / 135,38 / 1009,57 | 8,32 / 125,36 / 1121,60 | 6,22 / 128,06 / 1279,20 |
+| Opt | 13,03 / 136,31 / 1045,84 | 10,79 / 124,95 / 1150,82 | 5,94 / 128,03 / 1342,88 |
+
+### Patikros
+
+- `BuildTools/check_data.py` patikrino 4 935 plyteles, 18 920 pastatų, 12 487 kelių įrašus, 1 571 stovintį automobilį, 1 039 tekstūras, nuorodas bei eksporto failus. 20 793 navigacijos briaunos tikrinamos atskirai.
+- `Tests/AllSites.gd` įkėlė 59 iš 59 vietų POTATO režimu. Pritaikius koliziją nė vienas startas nepasislinko daugiau kaip 1 cm. `Tests/Tour.gd` išsaugoti visų vietų MEDIUM kadrai, keturių automobilių priekis ir galas. Šiuose kadruose nėra eismo ar HUD.
+- `Tests/Check.gd` baigtas be nesėkmingų patikrų. Po 5 s greitis ant kelio ir žolės vienodas, 30,449 m/s. Slydimo balai skiriami ant dangos. Išbandytas judėjimas, atstatymas, keturių automobilių signalai ir stabdžiai, perėjimas tarp plytelių, meniu bei kokybės keitimas.
+- Eksportuoti ir patikrinti Windows x64 PE su integruotu PCK, Web WASM bei PCK. Vietinio EXE duomenys paleisti su Linux Godot `--main-pack`. GitHub Windows aplinkoje iš to paties kodo surinktas EXE pasiekė `V9 READY` režimu be grafinio lango. Grafinis Windows seansas ir fizinis pultelis neišbandyti.
+- Abu galutiniai Web variantai paleisti per vietinį HTTP su Chromium ir SwiftShader. Įkelta pradžios vieta, nuspaustas W ir atvertas Esc meniu. Padalinto paketo dalys sutikrintos su eksporto baitais. Viešoji penktoji publikacija sėkminga. Nuotolinės paslaugos FPS nematuoti. Web prieš paspaudimą riboja garsą ir nepalaiko occlusion culling.
+
+### Pakartojimas iš projekto šaknies
+
+```sh
+godot --headless --path game --editor --import
+python BuildTools/check_data.py
+godot --headless --path game -s res://Tests/Check.gd
+godot --headless --path game -s res://Tests/AllSites.gd
+for mode in 0 1 2
+do
+  DD_MODE=$mode godot --audio-driver Dummy --path game -s res://Tests/Corridor.gd
+done
+DD_CAPTURE="$PWD/view" DD_VIEWS=13,21,4,8,36,3,5,100,101,102,103 godot --audio-driver Dummy --path game -s res://Tests/Tour.gd
+```
+
+Pastarosioms dviem patikroms reikia ekrano. Privačiame Windows ZIP esantis `FPS.cmd` be redaktoriaus pakartoja po 240 kadrų kiekvienu režimu. Rezultatai lieka `%APPDATA%/Godot/app_userdata/Druskininkai Drift V9`. Procesas duomenų nesiunčia. Pakartojus perrašomi tik to paties pavadinimo diagnostikos JSON. Ilgojo testo kodas išbandytas su POTATO per Linux Godot ir tarpinio EXE PCK. Pats CMD ir visi trys ilgi paleidimai fiziniame Windows kompiuteryje nepatikrinti.
+
+---
+
+## Ankstesnių versijų archyvas
 
 Patikrintas žaidimo kodas [8f9d5c3b](https://github.com/eisbet423-boop/druskininkai-drift/commit/8f9d5c3bc758dfeaa2ae1154a5a133af379dbd06). Veikia [viešoji Web kopija](https://druskininkai-drift-v9.viridpenguin32.chatgpt.site), trečia publikacija. Žaidimo versija privataus paketo viduje yra Alpha 4. [GitHub Actions vykdymas Nr. 5](https://github.com/eisbet423-boop/druskininkai-drift/actions/runs/50671751141) sukuria atskirus artefaktus su automatiškai įrašytu numeriu 9.0.0-alpha.5. Žaidimo kodo versija sutampa.
 

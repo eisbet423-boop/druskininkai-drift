@@ -1,5 +1,30 @@
 # Migracijos būsena
 
+## Alpha 5 · 2026-12-21
+
+### Funkcinė migracija
+
+Paleidžiamos Windows x64 ir vienos gijos Web versijos. Įkeliami visi 59 startai. Tikrinamas kelio ir žolės pagreitis, kamerų valdymas, rankinis stabdis, posūkiai, kokybės perjungimas ir plytelių sandūros. V8.0.1 rezervinė kopija nepakeista, zoną teikia V8.2 duomenys. Šiame etape nekeista vairavimo lygtis. Garso, žaidimo režimų ir ankstesnių UI funkcijų lygybės patvirtinimas nebaigtas.
+
+### Grafika ir turinys
+
+| Sritis | Alpha 5 būklė | Ko dar trūksta |
+|---|---|---|
+| Miestas | GIS susieti keliai, šaligatvių kraštai, mažoji architektūra ir tiltai | Nepriklausomo trasos ir aukščių matavimo |
+| Fasadai | 3 sienų spalvų atramos, 3 pastatų paletės, individuali geometrija bei kelio pusės atranka | Patvirtintų „Aido“ ir 2026 m. prekybos fasadų, tikslių langų matmenų |
+| Automobiliai | 4 apdailos rinkiniai, ratų detalės, signalai | Kiekvieno salono ir kėbulo tinklo permodeliavimo |
+| Apšvietimas | Pakeista diena, rūkas, nakties šviesa | Natūralaus saulės kampo ir šešėlių palyginimo su vietos kadrais |
+| Paviršiai | Stiklo bei kėbulo atspindžių sluoksniai ir šlapias asfaltas | Aukšto tikslumo konkrečių paviršių PBR |
+| Fizika | Išlaikytas greitis ant žolės ir ankstesnis slydimo modelis | Kontroliuoto V8 ir V9 vairo bei slydimo palyginimo |
+| Efektai | Balų ir lietaus purslų pakeitimai | Ilgo važiavimo per skirtingą orą |
+| Sparta | Trumpesni plytelių prijungimo darbai | LOW FPS, MEDIUM RSS ir 720p / 30 FPS patikros realiame įrenginyje |
+
+Alpha 4 ir Alpha 5 palyginti tuo pačiu Godot maršrutu. Visų aštuonių sričių pranašumas prieš HTML kol kas neįrodytas.
+
+---
+
+## Ankstesnių versijų archyvas
+
 ## Etapų riba
 
 **1. Funkcinė migracija.** Važiuojama visoje V8.2 zonoje, tačiau funkcijų atitikimas dar dalinis. Žemiau išlaikytas pradinio perkėlimo auditas.

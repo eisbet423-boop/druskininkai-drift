@@ -1,5 +1,37 @@
 # Druskininkai Drift · grafikos darbai
 
+## Alpha 5 · 2026-12-21
+
+### A · M. K. Čiurlionio g. 50
+
+„Aido“ UID `-1,-1#10`, 9 sienos kryptis. Pakopų kliūtis priderinta prie fasado ašių, peržiūrėtos prieigos, apvadai ir dvi perėjos ties (−135,74, −48,37) bei (−136,43, −69,59). Gatvės taškai susieti su `points.csv`, ties (−153,46, −67,52) paliktas suolas ir šiukšliadėžė. Pašalintas nepagrįstas darbo laikas. „Sportland“, „Eurovaistinė“ ir „Maxima X“ paliktos iš ankstesnio sluoksnio. Tinkamo fasado kadro archyve nepatvirtinta. Laiptų aukštis ir iškabų būklė procedūriniai.
+
+### B · centras ir vanduo
+
+„Maxima XX“ gavo skardos siūles, įėjimo stogelį, stiklo dalis ir raides. AQUA turi skirtingas fasado atkarpas ir markizes, paliktas laisvas aptarnavimo kelias. Bažnyčiai pridėtos smailiaarkės angos, varpinės žaliuzės ir stogo detalės. Vila „Linksma“ turi kolonas, laiptus ir baliustradas. „Art Hotel“ balkonai, meno mokyklos portalas, „Vynotekos“ karnizas, „Dalijos“ apvadai, bibliotekos vitrinos, Šv. Jokūbo g. 17 medžio detalės ir „Snow Arena“ galinė dalis yra stilizuoti. Šv. Jokūbo g. 17 archyvo aprašymas ir V8 vietos vardas nesutampa. Nauja vardinė iškaba ten nedėta. Ties „Europa Royale“ startas perkeltas apie 15 m ta pačia kelio atkarpa dėl sankirtos su 76210468.
+
+### C · pagrindiniai keliai
+
+`Streets.gd` naudoja 3 822 šaligatvių ir bortelių atkarpų įrašus, 208 perėjų ar iškilimų taškus, 190 sankryžų ir ženklų kandidatų, 172 stoteles, 87 suolus, 134 gatvės žibintus, 16 šiukšliadėžių, 35 medžių ir 645 lajų įrašus. Tai duomenų eilutės, dalis filtruojama pagal LOD ir kelio plotį. Prie Druskonio panaudota 14 kranto atkarpų. Tiltų turėklai išvesti iš kelių geometrijos. 43 A4 gairių pozicijos apskaičiuotos. Sužymėtos vietos neprilygsta kiekvieno stulpo, suolo ar bortelio geodezinei nuotraukai. Išlieka nebaigtų tvorų, aikštelių ir tuščių tarpų.
+
+### D · keturi automobiliai ir aplinka
+
+V4 turi aukštą sparną, aušinimo angas ir šešių stipinų ratus. E30 gavo siaurą chromo juostą, kampuotą apdailą ir auksinius ratlankius. E36 išlieka „Clubsport“ su dešimties stipinų detalėmis ir atnaujintu signalų valdymu. E46 turi užlenktą bagažinės briauną, pelekus ir išsišakojusius stipinus. Z, X ir H veikia visiems keturiems. Išplečiami esami automobiliai, jų bazinis siluetas ir dalis interjero perimti. Atnaujinti lietaus purslai, asfalto atspindžių stiprumas, lajų detalės ir naktinių šviesų tonas.
+
+| Režimas | Pasaulio spindulys | Gatvės grupė | Papildomi fasadai |
+|---|---:|---:|---|
+| POTATO | 225 m | 66 m, atrinktos grupės | Baziniai pastatai ir lengviausias orientyrų sluoksnis |
+| LOW | 310 m | 78 m | 64 m, vidutinės detalės |
+| MEDIUM | 425 m | 125 m | 96 m, arti ir smulkios detalės |
+| HIGH | 600 m | 154 m | 131 m |
+| ULTRA | 830 m | 179 m | 176 m |
+
+Fasadų artimoji riba 42 m nuo 96 m grupės krašto. Toliau lieka supaprastinta apdaila, už įkėlimo ribos su atsarga lieka V8 tūriai. 251 uždengimo tūris telpa didelių pastatų viduje, jų naudojimas įjungiamas su Forward+ HIGH ir ULTRA. Compatibility ir Web našumo nauda iš šių tūrių neskaičiuojama.
+
+---
+
+## Ankstesnių versijų archyvas
+
 ## Dvi atskiros užduotys
 
 1. **Funkcinė migracija**. Alpha 3 perėmė V8.2 geometriją, valdymo principus, suspausto pasaulio duomenis ir konvertavimo įrankius. Funkcijų perkėlimo spragos surašytos MIGRATION_STATUS.md. V8.0.1 HTML saugomas nepakeistas.

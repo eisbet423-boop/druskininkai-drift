@@ -1,5 +1,17 @@
 # Tolimesni konkretūs darbai
 
+## Alpha 5 · 2026-12-21
+
+1. Patikrinti 4 GB Windows kompiuterį su `FPS.cmd`, eismu ir ilgesne kelione. Tirti LOW kadrų dažnio sumažėjimą bei MEDIUM proceso atminties piką. Atskirai matuoti didžiausią vieno paviršiaus, gatvės grupės ir GPU tekstūros įkėlimo laiką. 3,5 ms riba dar viršijama.
+2. Pagal `review.csv` ir 59 faktinius kadrus išmatuoti „Aido“ pakopas bei perėjų aukščius. Reikia naujesnių teisėtai naudotinų „Maxima XX“, Sportland, Eurovaistinės ir AQUA fasadų vaizdų. Kiekvienam išsaugoti fotografavimo vietą, datą, azimutą, UID ir matomą sieną. Nepriskirti vien pagal artumą.
+3. Patikrinti pastatų aukščius ir stogus nepriklausomai, išspręsti Šv. Jokūbo g. 17 pavadinimą, sutvarkyti aikštelių bei tvorų tęstinumą, vietomis siauras kamerų trajektorijas ir pakrantes. Ypač svarbios vietos 2, 22, 24, 30, 34, 47 ir 50. Peržiūrėti 59 vietas naktį su eismu.
+4. Toliau modeliuoti salonus ir kėbulus. Su tuo pačiu valdikliu palyginti V8 ir V9 sukibimą, pakabą ir slydimą. Patikrinti visų režimų garsą bei meniu.
+5. Atskirai išbandyti Forward+ aukštos kokybės režimus ir Mobile. Išlaikyti Compatibility atsarginį kelią. Stebėti, kad Web neprarastų vienos gijos palaikymo. Prieš kitą versiją pakartoti `TEST_RESULTS.md` komandas.
+
+---
+
+## Ankstesnių versijų archyvas
+
 **Po Alpha 4.** Pirmiausia patikrinti M. K. Čiurlionio g. 50 prieigų aukščius, senųjų perėjos juostų persidengimą ir laiptų kontaktus. Nufotografuotoms sienoms susieti realias nuotraukas pagal kryptį ir pastato ID. Papildyti tris likusius automobilius, atskirai patikrinti posūkius ir stiklo atspindžius. Toliau lyginti su `Tests/Block.gd` kadrais ir `GRAPHICS.md`. Procedūrinių fasadų automatiškai neperkelti į patvirtintus.
 
 ## Našumas ir likusios funkcijos
@@ -10,4 +22,3 @@
 4. Su `sources.json` ir privačiu `inventory.ndjson.gz` sutikrinti pastato UID, sieną, foto kryptį ir datą. Naujausius nesutampančius fasadus patvirtinti rankiniu būdu. Nenaudoti GPS taško kaip automatinio artimiausio fasado pasirinkimo. Pakartotinai patikrinti kelio nuolydžius ir 30 tiltų, ypač virš vandens.
 5. Atkartoti V8 kontaktų testus su dideliu greičiu, slystant į sieną, susiduriant su eismu bei persikeliant į visas 59 vietas. Patikrinti juostų, ženklų, pirmumo ir sustojimų logiką. Suderinti pakabos bei kėbulo atsaką. Perkelti trūkstamas lipdukų tekstūras ir atskiro garažo peržiūrą.
 6. Patikrinti Android kelių pirštų įvestį ir realų XInput pultelį. Pridėti daugiau minimapo sluoksnių. Pakeitus `V9/game`, išsaugoti į `godot-v9` ir palyginti naujos Actions patikros žurnalus su `TEST_RESULTS.md`. Nuolatinio puslapio atnaujinimas atliekamas atskirai nuo CI, kad nekistų galimas ankstesnis Pages puslapis.
-

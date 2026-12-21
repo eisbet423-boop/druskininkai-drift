@@ -1,4 +1,18 @@
-# 9.0.0 alpha · 2026-12-20
+# Druskininkai Drift · pakeitimai
+
+## Alpha 5 · 2026-12-21
+
+| Etapas | Kas pasikeitė | Ribos |
+|---|---|---|
+| A · `ca8e894d` | „Aido“ laiptai, aikštelė, perėjos, nuotraukų ir pastatų registrai, pradėtas skaidyti žemėlapio įkėlimas | Prieigos ir aukščiai apytiksliai |
+| B · `65369dc9` | M. K. Čiurlionio g., „Maxima XX“, AQUA, bažnyčia, „Vila Linksma“, „Art Hotel“, mokykla, „Vynoteka“ | B ir C kodo kontrolinis taškas bendras, matavimai atskiri |
+| C · `65369dc9` | Tiltų briaunos ir turėklai, A4 įvažiavimo gairės, šaligatviai, Druskonio krantas ir stotelių detalės | Dalis pozicijų apskaičiuota iš kelio ašies |
+| D · `ab6de095` | V4, E30, E36 ir E46 išorė, ratlankiai, signalai ir stabdžių žibintai, lietus bei paros apšvietimas | Pagrindiniai tinklai iš V8 |
+| Patikra · `83292942` iki `2772efa0` | Įkėlimo ir LOD pataisos, `FPS.cmd`, „Dalija“, biblioteka, Šv. Jokūbo g. 17 ir „Snow Arena“, kamerų kampai, „Europa Royale“ startas | Automatinė patikra apima 59 vietas, individuali rekonstrukcija tik dalį |
+
+---
+
+## Ankstesnių versijų archyvas
 
 ## Alpha 4 · 2026-12-20
 

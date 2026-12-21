@@ -99,6 +99,23 @@ func action(key):
 		KEY_E:car.gear=mini(6,car.gear+1)
 		KEY_M:cfg.mute=not cfg.mute
 		KEY_F3:cfg.diagnostics=not cfg.diagnostics
+		KEY_8,KEY_9:
+			var stop=20 if key==KEY_8 else 45
+			travel(stop)
+			car.safe=Vector2(752.1,405.9)
+			car.safe_yaw=-2.065
+			car.reset()
+			camera.focus(car)
+			camera.establishing=camera.VIEWS[store.routes.names[stop][0]]
+			camera.remaining=5.
+		KEY_0:
+			travel(58)
+			car.safe=Vector2(849.9,429.2)
+			car.safe_yaw=-.448
+			car.reset()
+			camera.focus(car)
+			camera.establishing=[855.2,430.5,837.,464.,2.8,2.2]
+			camera.remaining=5.
 		KEY_F6,KEY_6:travel(58)
 		KEY_F7,KEY_7:travel(6)
 		KEY_F11:
@@ -181,3 +198,14 @@ func smoke_entrance():
 			get_tree().quit(3)
 			return
 		print("PACKED ENTRANCE OK ",site)
+	action(KEY_8)
+	for i in 40:
+		await get_tree().process_frame
+		if loaded and world.tiles.has("2,0") and world.tiles.has("1,1"):break
+	for id in ["2,0","1,1"]:
+		var sector=world.tiles.get(id,{}).get("quarter")
+		if not sector or sector.get_child_count()<10 or not sector.tile.mat.get_shader_parameter("quarter_plan"):
+			push_error("Missing packaged quarter "+id)
+			get_tree().quit(4)
+			return
+	print("PACKED QUARTER OK ",car.pos)

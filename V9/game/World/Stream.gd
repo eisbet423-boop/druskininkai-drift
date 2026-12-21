@@ -2,6 +2,7 @@ extends Node3D
 const Ground=preload("res://Roads/Terrain.gd")
 const Batch=preload("res://Vegetation/Batch.gd")
 const City=preload("res://Buildings/City.gd")
+const Quarter=preload("res://Spots/CircleKEntrance/Quarter/Quarter.gd")
 const Entrance=preload("res://Spots/CircleKEntrance/Spot.tscn")
 var store
 var tiles={}
@@ -47,6 +48,7 @@ func configure(preset,texture=0):
 		if d.has("landmark"):d.landmark.configure(q)
 		if d.has("resort"):d.resort.configure(q)
 		if d.has("entrance"):d.entrance.configure(q)
+		if d.has("quarter"):d.quarter.configure(q)
 
 func climate(rain,ice):
 	wet=rain
@@ -91,6 +93,10 @@ func advance(id,d):
 				d.entrance=Entrance.instantiate()
 				root.add_child(d.entrance)
 				d.entrance.prepare(d,id=="2,1")
+			if id in Quarter.CELLS:
+				d.quarter=Quarter.new()
+				root.add_child(d.quarter)
+				d.quarter.prepare(d,id)
 			var ground=Ground.ground(d,d.base,q)
 			root.add_child(ground)
 			d.mat=ground.material_override
@@ -124,6 +130,7 @@ func advance(id,d):
 				root.add_child(d.resort)
 				d.resort.setup(id,survey,q)
 			if d.has("entrance"):d.entrance.build(q,store.routes.signals)
+			if d.has("quarter"):d.quarter.build(q,store.routes.signals)
 			frontages.assign(id,d,survey)
 			frontages.refresh(d,last,q)
 		5:
@@ -132,6 +139,7 @@ func advance(id,d):
 				root.add_child(d.streets)
 				var rows=survey.street.get(id,[])
 				if d.has("entrance"):rows=d.entrance.streets(rows)
+				if d.has("quarter"):rows=rows.filter(func(a):return a[0]=="bus" or not Quarter.zone(Vector2(a[1],a[2])))
 				d.streets.setup(d,rows,bridge_map.get(id,[]),last,q)
 		6:
 			Batch.lod(root,(base+Vector2(192,192)).distance_to(last)>370,q)
@@ -142,6 +150,7 @@ func advance(id,d):
 			if d.has("resort"):d.resort.configure(q)
 			if d.has("streets"):d.streets.refresh(last,q)
 			if d.has("entrance"):d.entrance.configure(q)
+			if d.has("quarter"):d.quarter.configure(q)
 			add_child(root)
 			tiles[id]=d
 			return true

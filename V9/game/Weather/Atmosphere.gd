@@ -140,6 +140,7 @@ func step(dt,world,position3):
 			env.adjustment_saturation=lerpf(1.09,.94,mix_in)
 		else:env.adjustment_saturation=1.09
 	for d in world.tiles.values():
+		if d.has("quarter"):d.quarter.climate(night>.15)
 		if d.has("entrance"):d.entrance.climate(night>.15)
 	var candidates=[]
 	if night>.12 and quality>0:

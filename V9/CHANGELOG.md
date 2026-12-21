@@ -1,5 +1,9 @@
 # Druskininkai Drift · pakeitimai
 
+## Alpha 7 · 2026-12-21
+
+[Veisiejų sankryža ir M. K. Čiurlionio kvartalas](game/Spots/CircleKEntrance/Quarter/README.md). Žaidime atverk meniu arba spausk 8, 9, 0, 6. Perkurti trys GIS pastatai, takai ir sankryžos konstrukcijos. Pašalinta 19 stovinčių automobilių kartu su susidūrimais. 20 starto ir judėjimo bandymų penkiais režimais, filtravimas bei langelių siūlių tęstinumas patikrinti. Programinis Mesa llvmpipe 1280 × 720, POTATO 10,12 FPS, LOW 8,53 FPS, MEDIUM 4,38 FPS. Aparatinis 30 FPS tikslas nepatvirtintas. Patikslinti reklaminius skydus, paviršių aukščius bei medžius vis dar reikia.
+
 ## Alpha 6 · 2026-12-21
 
 [Įvažiavimo modulis, bandymo eiga ir rezultatai](game/Spots/CircleKEntrance/spot_validation.md). Atnaujintos tik M. K. Čiurlionio g. 113 ir A4 žiedo prieigos. Duomenų langeliai `2,1` ir `7,2`. Žaidime spauskite 6 ir 7. Abi vietos patikrintos Godot 4.8, WebGL 2 ir iš EXE išpakuotame žaidimo turinyje. 30 FPS tikslas nepatvirtintas. Reikia papildomos A4 žiedo panoramos ir aparatinių matavimų. Originalūs vaizdai neplatinami.

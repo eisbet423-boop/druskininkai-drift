@@ -59,7 +59,7 @@ func update(dt,world,car):
 	var colors=[Color("ff1718"),Color("ffb119"),Color("39f880")]
 	for d in world.tiles.values():
 		for head in d.heads:
-			var lit=phase(head[1],signals[head[1]].angle)==head[2]
+			var lit=phase(head[1],head[3] if head.size()>3 else signals[head[1]].angle)==head[2]
 			head[0].emission=colors[head[2]] if lit else Color.BLACK
 			head[0].emission_energy_multiplier=2.2
 	if not enabled:

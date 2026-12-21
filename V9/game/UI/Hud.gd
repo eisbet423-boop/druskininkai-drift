@@ -289,7 +289,7 @@ func _draw():
 	var side=Vector2(fwd.y,-fwd.x)
 	draw_colored_polygon(PackedVector2Array([center+14*fwd,center-9*fwd+8*side,center-5*fwd,center-9*fwd-8*side]),LIME)
 	txt(center+Vector2(-5,-78),"N",13)
-	txt(Vector2(24,size.y-10),"© OpenStreetMap contributors   •   GRPK, SSVA, NŽT   •   V9  /  ALPHA 4",11)
+	txt(Vector2(24,size.y-10),"© OpenStreetMap contributors   •   GRPK, SSVA, NŽT   •   V9  /  ALPHA 5",11)
 	if g.cfg.diagnostics:
 		var id=g.store.key(g.store.cell(c.pos))
 		var coverage=g.store.survey.get(id,[0,0])

@@ -6,7 +6,9 @@ var follow=0.
 var zoom=1.
 var establishing=[]
 var remaining=0.
-const VIEWS={"Vila Linksma · Miesto muziejus":[-471,-148,-456,-179,6.1,6.1],"Bažnyčia ir muziejus":[-394,-223,-349,-252,5.9,12.7],"Gerdašių bažnyčia":[-5913,6466,-5886,6460,5.7,6.85],"Baltosios Ančios HE":[-11400,3928,-11414,3951,5,4.3],"„Ryto“ gimnazija":[-1114,-505,-1083,-505,4.4,4.58],"Liškiavos mokykla":[3329,-10880,3344,-10854,4.8,5.11],"Švietimo centras":[382,198,401,163,4.9,5.72],"Miškų urėdija":[1392,769,1380,750,3.31,3.55],"Circle K · M. K. Čiurlionio g.":[889,503,875,526,4.65,2.5]}
+# Occluded straight rear views. Keep the vehicle on the surveyed centre line.
+const ANGLE={"Dalija · Laisvės a.":67.,"Viešoji biblioteka":-40.,"Markiewicziaus vila · Šv. Jokūbo g. 17":-41.,"Mineral SPA Draugystė":16.,"Norfa XL · Vytauto g.":-23.,"Vynoteka · V. Krėvės g.":17.}
+const VIEWS={"Snow Arena":[-1385,-1807,-1344,-1796,23.,7.],"Vila Linksma · Miesto muziejus":[-471,-148,-456,-179,6.1,6.1],"Bažnyčia ir muziejus":[-394,-223,-349,-252,5.9,12.7],"Gerdašių bažnyčia":[-5913,6466,-5886,6460,5.7,6.85],"Baltosios Ančios HE":[-11400,3928,-11414,3951,5,4.3],"„Ryto“ gimnazija":[-1114,-505,-1083,-505,4.4,4.58],"Liškiavos mokykla":[3329,-10880,3344,-10854,4.8,5.11],"Švietimo centras":[382,198,401,163,4.9,5.72],"Miškų urėdija":[1392,769,1380,750,3.31,3.55],"Circle K · M. K. Čiurlionio g.":[898,505,875,526,9.65,4.4]}
 
 func focus(car,place=null):
 	orbit=0.
@@ -21,8 +23,8 @@ func focus(car,place=null):
 			if cos(dir-car.yaw)<0:
 				car.yaw+=PI
 				follow=car.yaw
-			orbit=wrapf(dir-car.yaw,-PI,PI)
-			pitch=t[2]
+			orbit=wrapf(dir-car.yaw+deg_to_rad(ANGLE.get(place[0],0.)),-PI,PI)
+			pitch=.035 if place[0] in ANGLE else t[2]
 		establishing=VIEWS.get(place[0],[])
 		if establishing:remaining=5.
 

@@ -39,3 +39,15 @@ if len(sys.argv)>1:
  assert (out/'web/index.pck').read_bytes()[:4]==b'GDPC'
  print("PE AMD64 with embedded PCK, WASM and web PCK OK")
 
+# index into the unmodified V8 common member
+payload=gzip.decompress((d/'common.dat').read_bytes()[4:])
+ofs,spans=json.loads((d/'ranges.json').read_text())
+assert json.loads(b'{'+payload[ofs:])['shapes']==common['shapes']
+assert set(spans)==set(common['textures'])
+for k,(a,b) in spans.items():assert payload[a:b].decode()==common['textures'][k]
+survey=record('survey5')
+assert len(survey['palette'])==6 and survey['palette']['1,0#21']['edge']==1
+assert len(record('routes')['names'])==59
+assert all(k in ix for k in survey['street'])
+assert sum(len(items) for items in survey['front'].values())==4383
+print('Lazy ranges, shapes, references, road frontage count and tile keys OK')

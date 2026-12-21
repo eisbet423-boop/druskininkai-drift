@@ -113,7 +113,7 @@ func advance(id,d):
 				root.add_child(d.landmark)
 				d.landmark.setup(d,q,survey.street.get(id,[]))
 		4:
-			if id in ["-1,-1","-1,-3","-2,-1","1,0","0,0"]:
+			if id in ["-1,-1","-1,-3","-2,-1","1,0","0,0","-2,-2","-1,0","-4,-5"]:
 				d.resort=Resort.new()
 				root.add_child(d.resort)
 				d.resort.setup(id,survey,q)

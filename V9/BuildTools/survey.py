@@ -35,7 +35,7 @@ def road(x,z):
  return roads[i]['properties'],round(pt.distance(l),4),round(t,4)
 build={r['uid']:r for r in rows(master,'BUILDINGS_MASTER.csv')}
 byid={r['building_id']:uid for uid,r in build.items()}
-special={'-1,-1#10','1,1#2'}
+special={'-1,-1#10','1,1#2','-4,-5#0','-2,-2#39'}
 for r in rows(audit,'points.csv'):
  if r['kind']=='supermarket' and r['matching_uid'] in build:special.add(r['matching_uid'])
 cats={u:'landmark' if r['profile'] or u in special else 'background' for u,r in build.items()}
@@ -203,5 +203,5 @@ def site(i,s):
  return [i,s[0],x,z,p.get('name') or p.get('label'),p.get('id'),d,nearest if dist<200 else '',dist if dist<200 else '',json.dumps(items),'GIS comparison only']
 save('locations','i site x z road id offset_m nearest_landmark_not_identity center_distance_m additions_125m check',[site(i,s) for i,s in enumerate(sites)])
 print(counts)
-data=json.dumps(dict(street=street,front=front,occ=occ,facades={u:walls[u] for u in list(palette)+['-2,-1#11','-1,-1#10']},palette=palette),separators=(',',':'),ensure_ascii=False).encode()
+data=json.dumps(dict(street=street,front=front,occ=occ,facades={u:walls[u] for u in list(palette)+['-2,-1#11','-1,-1#10','-4,-5#0','-2,-2#39','-2,-2#1','-1,0#1']},palette=palette),separators=(',',':'),ensure_ascii=False).encode()
 (gis/'survey5.dat').write_bytes(struct.pack('<I',len(data))+gzip.compress(data,9,mtime=0))

@@ -25,6 +25,9 @@ func setup(id,survey,q):
 	k=Kit.new(self)
 	glass.shader=preload("res://Detail/Facade.gdshader")
 	k.finishes.ribbon=glass
+	if id=="-2,-2":timber()
+	if id=="-1,0":civic()
+	if id=="-4,-5":arena()
 	if id=="1,0":
 		uid="1,0#21"
 		market()
@@ -279,3 +282,72 @@ func hotel():
 			rail(x,h+.1,1.114,6.32,.82,13,true)
 	for x in [-1.64,1.64]:k.rod(Vector3(x,-.45,1.19),Vector3(x,3.18,1.19),.119,LIGHT,"stone")
 	k.box(0,3.225,.96,3.74,.19,1.68,"554438")
+
+func civic():
+	# Archive observations for building 565363918 describe blue-grey cement panels and glazing.
+	uid="-1,0#1"
+	var w=wall(1)
+	k.box(0,3.43,.123,w,6.52,.38,"748997")
+	for i in 12:
+		var x=(i-5.5)*3.73
+		k.box(x,3.51,.324,3.69,5.92,.1,["8b9daa","778fa0","93a6af"][i%3])
+		if i<4 or i>7:
+			panes(x,2.1,.414,3.44,2.91,2)
+			panes(x,5.39,.414,3.44,1.44,2)
+		else:panes(x,3.21,.445,3.69,5.69,3)
+	k.box(0,3.88,1.04,9.12,.28,1.79,"6e7980","metal")
+	k.box(1.76,4.81,.738,10.22,.93,.27,"44586a","metal")
+	lettering("BIBLIOTEKA",1.76,4.84,.927,8.4,.554,"e5eeeb")
+	k.box(0,6.54,.35,w+.25,.14,.56,"c0c6c9","metal")
+	for x in [-1.12,1.12]:panes(x,1.98,.651,2.09,3.17,2)
+	for x in [-4.26,4.26]:k.rod(Vector3(x,.23,1.76),Vector3(x,3.82,1.76),.12,"818388")
+	k.tier=1
+	for i in 7:k.box(0,.71+i*.82,.384,w,.023,.042,"3c4950","metal")
+
+func timber():
+	uid="-2,-2#1"
+	for j in [0,3,4,5]:
+		var w=wall(j)
+		k.tier=0
+		k.box(0,1.06,.104,w+.034,7.44,.32,"79827d")
+		for y in [-1.94,.738,4.24]:k.box(0,y,.252,w+.09,.15,.236,"f2e9d8")
+		for i in 4:
+			var x=(i-1.5)*w/4.
+			for y in [-.63,2.388]:
+				k.box(x,y,.294,1.753,2.04,.18,"e2ddcb")
+				panes(x,y,.411,1.556,1.875,2)
+				k.box(x,y-1.05,.422,2.07,.157,.35,LIGHT)
+		k.tier=1
+		for i in 12:
+			var x=(i-5.5)*w/12.
+			for side in [-1,1]:k.rod(Vector3(x-.53,3.835-.319*side,.415),Vector3(x+.53,3.835+.319*side,.415),.088,LIGHT,"stone")
+	wall(4)
+	k.tier=0
+	k.box(0,-1.18,.525,1.63,2.62,.218,"4e4031")
+	panes(0,-.8,.676,1.17,1.43,2)
+	k.box(0,.272,.918,2.43,.138,1.41,INK,"metal")
+	uid="-2,-2#39"
+	wall(2)
+	for x in [-4.48,-1.49,1.49,4.48]:
+		k.box(x,.741,.19,1.74,2.074,.167,"dec997")
+		panes(x,.741,.327,1.54,1.87,2)
+		k.box(x,1.828,.36,2.01,.188,.32,LIGHT)
+		for s in [-1,1]:k.box(x+s*1.028,.741,.215,.295,2.09,.126,"6c745e")
+	k.box(0,2.31,.164,12.41,.189,.56,"cfc2a1")
+
+func arena():
+	uid="-4,-5#0"
+	for j in [0,1,2,12]:
+		var width=wall(j)
+		k.tier=0
+		k.box(0,21.64,.073,width+.1,18.12,.295,"939eaa","metal")
+		k.box(0,30.77,.17,width+.39,.476,.72,"e5e9e9","metal")
+		k.box(0,23.09,.261,width,.891,.208,"526e8d","metal")
+		var n=roundi(width/4.15)
+		for i in n:
+			var x=(i+.5)*width/n-width*.5
+			k.box(x,21.82,.38,.187,17.92,.466,"c7cccc","metal")
+			k.box(x,25.33,.279,width/n-.18,2.91,.094,"354d64","glass")
+			k.tier=1
+			for r in 6:k.box(x,15.057+r*1.329,.268,width/n-.286,.059,.127,"5b6973","metal")
+			k.tier=0

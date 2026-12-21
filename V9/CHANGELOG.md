@@ -1,5 +1,9 @@
 # Druskininkai Drift · pakeitimai
 
+## Alpha 6 · 2026-12-21
+
+[Įvažiavimo modulis, bandymo eiga ir rezultatai](game/Spots/CircleKEntrance/spot_validation.md). Atnaujintos tik M. K. Čiurlionio g. 113 ir A4 žiedo prieigos. Duomenų langeliai `2,1` ir `7,2`. Žaidime spauskite 6 ir 7. Abi vietos patikrintos Godot 4.8, WebGL 2 ir iš EXE išpakuotame žaidimo turinyje. 30 FPS tikslas nepatvirtintas. Reikia papildomos A4 žiedo panoramos ir aparatinių matavimų. Originalūs vaizdai neplatinami.
+
 ## Alpha 5 · 2026-12-21
 
 | Etapas | Kas pasikeitė | Ribos |

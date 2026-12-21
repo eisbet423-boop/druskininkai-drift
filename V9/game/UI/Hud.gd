@@ -172,7 +172,7 @@ func setup(game):
 	field(audio,"Muzika","music",null)
 	field(audio,"Aplinka","ambience",null)
 	text_node(audio,"Z ir X   posūkiai    ·    H   avarinės\nPaspausk dar kartą, kad išjungtum.",16)
-	text_node(audio,"Druskininkai  /  Alpha 5\nFasadų detalės ir želdiniai dalinai procedūriniai.",14,MUTED)
+	text_node(audio,"Druskininkai  /  Alpha 6\nF6  ·  Circle K     F7  ·  A4 žiedas\nFasadų detalės ir želdiniai dalinai procedūriniai.",14,MUTED)
 	var swap=button(heading,"Vaizdas ir garsas",func():pass)
 	swap.pressed.connect(func():
 		detail.visible=not detail.visible
@@ -289,7 +289,7 @@ func _draw():
 	var side=Vector2(fwd.y,-fwd.x)
 	draw_colored_polygon(PackedVector2Array([center+14*fwd,center-9*fwd+8*side,center-5*fwd,center-9*fwd-8*side]),LIME)
 	txt(center+Vector2(-5,-78),"N",13)
-	txt(Vector2(24,size.y-10),"© OpenStreetMap contributors   •   GRPK, SSVA, NŽT   •   V9  /  ALPHA 5",11)
+	txt(Vector2(24,size.y-10),"© OpenStreetMap contributors   •   GRPK, SSVA, NŽT   •   V9  /  ALPHA 6",11)
 	if g.cfg.diagnostics:
 		var id=g.store.key(g.store.cell(c.pos))
 		var coverage=g.store.survey.get(id,[0,0])

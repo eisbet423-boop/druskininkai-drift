@@ -31,6 +31,9 @@ func _ready():
 	add_child(layer)
 	layer.add_child(hud)
 	hud.setup(self)
+	# Exercise the packaged assets in the existing headless CI launch only.
+	if OS.has_feature("template") and DisplayServer.get_name()=="headless" and OS.get_cmdline_user_args().is_empty():
+		call_deferred("smoke_entrance")
 	if not OS.has_feature("web") and DisplayServer.get_name()!="headless":
 		for arg in OS.get_cmdline_user_args():
 			if arg in ["bench=0","bench=1","bench=2"]:
@@ -96,6 +99,8 @@ func action(key):
 		KEY_E:car.gear=mini(6,car.gear+1)
 		KEY_M:cfg.mute=not cfg.mute
 		KEY_F3:cfg.diagnostics=not cfg.diagnostics
+		KEY_F6,KEY_6:travel(58)
+		KEY_F7,KEY_7:travel(6)
 		KEY_F11:
 			var full=DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -157,3 +162,22 @@ func _process(dt):
 	frames+=1
 	if frames>5:budget.sample(dt,get_viewport(),cfg.adaptive)
 
+
+func smoke_entrance():
+	for site in [13,58,6]:
+		if site!=13:travel(site)
+		for j in 35:
+			await get_tree().process_frame
+			if loaded:break
+		if not loaded:
+			push_error("Streaming timeout at site "+str(site))
+			get_tree().quit(2)
+			return
+		if site==13:continue
+		var cell="2,1" if site==58 else "7,2"
+		var area=world.tiles.get(cell,{}).get("entrance")
+		if not area or area.get_child_count()<9 or area.station!=(site==58) or not area.tile.mat.get_shader_parameter("plan"):
+			push_error("Missing packaged entrance "+cell)
+			get_tree().quit(3)
+			return
+		print("PACKED ENTRANCE OK ",site)

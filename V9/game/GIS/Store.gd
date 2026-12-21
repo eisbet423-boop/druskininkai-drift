@@ -12,6 +12,10 @@ static func route_data():
 	if stop[0]=="Europa Royale · Vilniaus al.":
 		stop[1]=-289.207
 		stop[2]=-695.361
+	# Keep the arrival in the drive aisle beside service way 404515067, away from pump islands.
+	if data.names[58][0].begins_with("Circle K"):
+		data.names[58][1]=870.33
+		data.names[58][2]=508.98
 	return data
 var spans=JSON.parse_string(FileAccess.get_file_as_string(DIR+"ranges.json"))
 var bytes_common=unpack("common")

@@ -2,6 +2,7 @@ extends Node3D
 const Ground=preload("res://Roads/Terrain.gd")
 const Batch=preload("res://Vegetation/Batch.gd")
 const City=preload("res://Buildings/City.gd")
+const Entrance=preload("res://Spots/CircleKEntrance/Spot.tscn")
 var store
 var tiles={}
 var todo=[]
@@ -45,6 +46,7 @@ func configure(preset,texture=0):
 		d.mat.set_shader_parameter("fine",fine)
 		if d.has("landmark"):d.landmark.configure(q)
 		if d.has("resort"):d.resort.configure(q)
+		if d.has("entrance"):d.entrance.configure(q)
 
 func climate(rain,ice):
 	wet=rain
@@ -85,6 +87,10 @@ func advance(id,d):
 			root=Node3D.new() if pool.is_empty() else pool.pop_back()
 			root.name="District_"+id
 			d.root=root
+			if id in ["2,1","7,2"]:
+				d.entrance=Entrance.instantiate()
+				root.add_child(d.entrance)
+				d.entrance.prepare(d,id=="2,1")
 			var ground=Ground.ground(d,d.base,q)
 			root.add_child(ground)
 			d.mat=ground.material_override
@@ -117,13 +123,16 @@ func advance(id,d):
 				d.resort=Resort.new()
 				root.add_child(d.resort)
 				d.resort.setup(id,survey,q)
+			if d.has("entrance"):d.entrance.build(q,store.routes.signals)
 			frontages.assign(id,d,survey)
 			frontages.refresh(d,last,q)
 		5:
 			if id in survey.street or id in bridge_map:
 				d.streets=Streets.new()
 				root.add_child(d.streets)
-				d.streets.setup(d,survey.street.get(id,[]),bridge_map.get(id,[]),last,q)
+				var rows=survey.street.get(id,[])
+				if d.has("entrance"):rows=d.entrance.streets(rows)
+				d.streets.setup(d,rows,bridge_map.get(id,[]),last,q)
 		6:
 			Batch.lod(root,(base+Vector2(192,192)).distance_to(last)>370,q)
 			d.mat.set_shader_parameter("fine",fine)
@@ -132,6 +141,7 @@ func advance(id,d):
 			if d.has("landmark"):d.landmark.configure(q)
 			if d.has("resort"):d.resort.configure(q)
 			if d.has("streets"):d.streets.refresh(last,q)
+			if d.has("entrance"):d.entrance.configure(q)
 			add_child(root)
 			tiles[id]=d
 			return true
@@ -265,6 +275,7 @@ func collide(car):
 	for d in tiles.values():
 		if Rect2(d.base,Vector2(384,384)).grow(90).has_point(car.pos):
 			City.collide(d,car)
+			if d.has("entrance"):d.entrance.contact(car)
 
 var references=preload("res://GIS/Store.gd").record("labels")
 func location(car):

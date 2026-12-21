@@ -2,9 +2,11 @@
 
 [Žaisti naršyklėje](https://druskininkai-drift-v9.viridpenguin32.chatgpt.site) · WebGL 2 · pirmas įkėlimas apie 155 MB.
 
-Bandomoji 9.0.0 Alpha 5 versija. Startas prie „Aido“ M. K. Čiurlionio gatvėje. Projektas apima V8.2 žaidimo 15 km spindulio zoną. Žemėlapis, 3D automobiliai ir fizika veikia vietoje. Žaidimui nereikia „Node“, „Godot“ redaktoriaus ar API rakto.
+**Alpha 6** · [Įvažiavimo patikra ir matavimai](game/Spots/CircleKEntrance/spot_validation.md) · 6 arba F6 atveria „Circle K“, 7 arba F7 atveria A4 žiedą.
 
-[Grafikos darbai, nustatymai ir palyginimo metodika](GRAPHICS.md) · [Testų rezultatai](TEST_RESULTS.md) · [CI, Windows ir Web](https://github.com/eisbet423-boop/druskininkai-drift/actions/runs/50757866645)
+Bandomoji 9.0.0 Alpha 6 versija. Startas prie „Aido“ M. K. Čiurlionio gatvėje. Projektas apima V8.2 žaidimo 15 km spindulio zoną. Žemėlapis, 3D automobiliai ir fizika veikia vietoje. Žaidimui nereikia „Node“, „Godot“ redaktoriaus ar API rakto.
+
+[Grafikos darbai, nustatymai ir palyginimo metodika](GRAPHICS.md) · [Testų rezultatai](TEST_RESULTS.md) · [CI, Windows ir Web](https://github.com/eisbet423-boop/druskininkai-drift/actions/workflows/godot-v9.yml?query=branch%3Agodot-v9)
 
 Palyginimui iš eilės apžiūrėk „Aidą“, „Maxima XX“, AQUA, bažnyčią, vilą „Linksma“, Druskininkų tiltą ir „Snow Arena“. Trys sienų paletės paremtos istoriniais kadrais. Daugelis fasadų tebėra stilizuoti. `FPS.cmd` yra tiesiogiai pateikto Windows ZIP ir `BuildTools` aplanke.
 
@@ -30,7 +32,7 @@ Palyginimui iš eilės apžiūrėk „Aidą“, „Maxima XX“, AQUA, bažnyči
 
 Darbinė [godot-v9 šaka](https://github.com/eisbet423-boop/druskininkai-drift/tree/godot-v9/V9). Joje žaidimas yra `V9/game`, o darbo eiga laikoma saugyklos `.github/workflows/godot-v9.yml`. Šaltinio ZIP šio katalogo turinys yra projekto šaknyje. V8 yra atskiroje pagrindinėje šakoje. Šiame kataloge jau yra surinkti žemėlapio paketai. Tolesni GDScript pakeitimai nereikalauja GIS konvertavimo.
 
-[Windows ir Web patikra](https://github.com/eisbet423-boop/druskininkai-drift/actions/runs/50757866645) išleido artefaktą `V9-alpha-12`. Pakeitus žaidimo kodą ar įrankius šakoje, Actions surenka naują numeruotą paketą. Atsisiunčiamas leidimas šiame archyve remiasi tais pačiais žaidimo šaltiniais. Vietiniame eksporte `config/version` žymė yra `9.0.0-alpha.5`, CI paskutinį skaičių keičia paleidimo numeriu.
+[Windows ir Web patikra](https://github.com/eisbet423-boop/druskininkai-drift/actions/workflows/godot-v9.yml?query=branch%3Agodot-v9) išleidžia numeruotus paketus. Pakeitus žaidimo kodą ar įrankius šakoje, Actions surenka naują numeruotą paketą. Atsisiunčiamas leidimas šiame archyve remiasi tais pačiais žaidimo šaltiniais. Vietiniame eksporte `config/version` žymė yra `9.0.0-alpha.6`, CI paskutinį skaičių keičia paleidimo numeriu.
 
 ## Šaltiniai
 

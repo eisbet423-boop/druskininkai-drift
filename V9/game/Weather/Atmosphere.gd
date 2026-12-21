@@ -10,6 +10,7 @@ var night=0.
 var quality=2
 var lamps=[]
 var elapsed=0.
+var entry_blend=0.
 var clouds=NoiseTexture2D.new()
 
 func setup():
@@ -125,6 +126,21 @@ func step(dt,world,position3):
 	if elapsed<.24:return
 	elapsed=0.
 	if daylight==3:update_light()
+	var here=Vector2(position3.x,position3.z)
+	var mix_in=1.-smoothstep(70.,165.,minf(here.distance_to(Vector2(879,514)),here.distance_to(Vector2(3003,851))))
+	if entry_blend>0. or mix_in>0.:
+		update_light()
+		sun.shadow_opacity=lerpf(1.,.51,mix_in)
+		entry_blend=mix_in
+		if daylight==0 and weather==0:
+			sun.light_energy=lerpf(sun.light_energy,.63,mix_in)
+			sun.light_color=sun.light_color.lerp(Color("fff3db"),mix_in)
+			sun.rotation=Vector3(-.63,-.43,0).lerp(sun.rotation,1.-mix_in)
+			sky_mat.sky_top_color=sky_mat.sky_top_color.lerp(Color("70849b"),mix_in*.64)
+			env.adjustment_saturation=lerpf(1.09,.94,mix_in)
+		else:env.adjustment_saturation=1.09
+	for d in world.tiles.values():
+		if d.has("entrance"):d.entrance.climate(night>.15)
 	var candidates=[]
 	if night>.12 and quality>0:
 		for d in world.tiles.values():

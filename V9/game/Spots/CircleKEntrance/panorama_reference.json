@@ -1,0 +1,174 @@
+{
+  "spot_id": "lt.druskininkai.circle_k_entrance",
+  "version": 1,
+  "spot_scene": "res://Spots/CircleKEntrance/Spot.tscn",
+  "spot_lod": "Spot.gd > configure / Detail/Kit.gd > lod",
+  "spot_validation": "spot_validation.md",
+  "crs": {
+    "origin_lon_lat": [
+      23.98,
+      54.015
+    ],
+    "axis": "x east, z south in game metres. Heading clockwise from -Z.",
+    "metres_per_degree": [
+      65490,
+      111315
+    ]
+  },
+  "source_metadata": {
+    "imagery": "Five user-supplied Google Street View equirectangular images, 2048x1024. Visual reference only. No image bytes in project.",
+    "capture_date": null,
+    "exif_position": null,
+    "heading_method": "Approximate alignment of road vanishing points, pump, wash and crossing with GIS. Not a camera survey.",
+    "sources": [
+      "DRUSKININKAI_MASTER_DATA/10_ROADS/roads.geojson",
+      "V8 GIS tiles via GIS/index.json, routes.dat",
+      "Building survey wall and roof attributes"
+    ],
+    "views": [
+      {
+        "ref": "Vhyt",
+        "view": "pump",
+        "xz": [
+          886.1,
+          492.8
+        ],
+        "m": 2.7,
+        "mid": 126,
+        "yaw_offset": 65,
+        "bearing": 191,
+        "pitch": 2,
+        "vfov": 47,
+        "role": "main, store, wash, canopy, forecourt"
+      },
+      {
+        "ref": "XAfG",
+        "view": "junction",
+        "xz": [
+          838.6,
+          456.3
+        ],
+        "m": 2.75,
+        "mid": 26,
+        "yaw_offset": 111,
+        "bearing": 137,
+        "pitch": 2,
+        "vfov": 47,
+        "role": "secondary, crossing, pylon, signal and flags"
+      },
+      {
+        "ref": "Nnr_",
+        "role": "side road, distant fuel station; uncalibrated"
+      },
+      {
+        "ref": "ldHW",
+        "role": "pine belt, stop, road edges; uncalibrated"
+      },
+      {
+        "ref": "JyXS",
+        "role": "IKI and school approach only, outside edit extent"
+      }
+    ]
+  },
+  "building_matches": [
+    {
+      "id": 200030414,
+      "key": "2,1#0",
+      "site": 58,
+      "location": "M. K. Čiurlionio g. 113",
+      "ring_xz": [
+        [
+          854,
+          534.5
+        ],
+        [
+          872.5,
+          548
+        ],
+        [
+          880,
+          538
+        ],
+        [
+          861.5,
+          524.5
+        ]
+      ],
+      "eaves_m": 3.9,
+      "ridge_m": 5.52,
+      "heights": "estimated roof profile, not surveyed dimensions of the forecourt"
+    }
+  ],
+  "facade_assignments": [
+    {
+      "id": 200030414,
+      "wall_index": 1,
+      "normal_deg": 36.1,
+      "refs": [
+        "Vhyt",
+        "XAfG"
+      ],
+      "features": [
+        "shop glazing",
+        "red wash portal",
+        "orange returns and red wings on raised pitched canopy"
+      ],
+      "confidence": "high for wall identity, approximate for details",
+      "texture": "none"
+    }
+  ],
+  "nodes": [
+    {
+      "site": 58,
+      "cell": "2,1",
+      "signal": [
+        840,
+        456
+      ],
+      "ways": [
+        343518540,
+        404515061,
+        1152867589,
+        1152867590
+      ],
+      "service_ways": [
+        404515067,
+        100014992,
+        100014918
+      ],
+      "spawn": [
+        870.33,
+        508.98
+      ],
+      "plan": "Station.svg"
+    },
+    {
+      "site": 6,
+      "cell": "7,2",
+      "center": [
+        3002.8,
+        851
+      ],
+      "ways": [
+        25349528,
+        695492143
+      ],
+      "approaches": [
+        404550402,
+        404515065,
+        305465920
+      ],
+      "plan": "Ring.svg",
+      "refs": [],
+      "confidence": "GIS alignment. Sculpture reconstructed from description, no matching panorama.",
+      "validation_camera": {
+        "xz": [
+          3022,
+          823
+        ],
+        "bearing": 215,
+        "height": 2.2
+      }
+    }
+  ]
+}

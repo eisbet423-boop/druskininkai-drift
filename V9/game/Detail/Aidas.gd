@@ -125,7 +125,7 @@ func setup(d,q,street_data):
 	configure(q)
 
 func configure(q):
-	glazing.set_shader_parameter("cheap",q==0)
+	glazing.set_shader_parameter("cheap",q<2)
 	Kit.lod(self,q)
 
 func point(p):

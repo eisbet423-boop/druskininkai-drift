@@ -17,6 +17,7 @@ var spans=JSON.parse_string(FileAccess.get_file_as_string(DIR+"ranges.json"))
 var bytes_common=unpack("common")
 var common=JSON.parse_string("{"+bytes_common.slice(int(spans[0])).get_string_from_utf8())
 var textures={}
+var texture_lock=Mutex.new()
 var shapes={}
 var lookup={}
 
@@ -34,7 +35,7 @@ static func key(cell):
 static func cell(pos):
 	return Vector2i((pos/384.0).floor())
 
-func read_tile(id):
+func read_tile(id,predecode=false):
 	var spec=index[id]
 	var f=FileAccess.open(DIR+spec[0]+".bin",FileAccess.READ)
 	f.seek(int(spec[1]))
@@ -45,8 +46,15 @@ func read_tile(id):
 		push_error("WebP "+id)
 	im.generate_mipmaps()
 	d.im=im
+	d.prepared={}
 	for m in d.parts:
 		decode_mesh(m)
+		var key=m[5]
+		if predecode and key and not d.prepared.has(key):
+			texture_lock.lock()
+			var cached=textures.get(key)
+			texture_lock.unlock()
+			if cached==null or cached.get_ref()==null:d.prepared[key]=image_for(key)
 	for k in d.batch:
 		d.batch[k]=Marshalls.base64_to_raw(d.batch[k])
 	return d
@@ -72,19 +80,29 @@ static func decode_mesh(m):
 	m[8]=null
 	m[9]=null
 
-func texture(id):
-	var result=textures[id].get_ref() if textures.has(id) else null
+func image_for(id):
+	var span=spans[1][id]
+	var im=Image.new()
+	if im.load_webp_from_buffer(Marshalls.base64_to_raw(bytes_common.slice(int(span[0]),int(span[1])).get_string_from_ascii()))!=OK:
+		push_error("Bad texture "+id)
+	im.generate_mipmaps()
+	return im
+
+func texture(id,prepared):
+	texture_lock.lock()
+	var cached=textures.get(id)
+	texture_lock.unlock()
+	var result=cached.get_ref() if cached else null
 	if result==null:
-		var span=spans[1][id]
-		var im=Image.new()
-		if im.load_webp_from_buffer(Marshalls.base64_to_raw(bytes_common.slice(int(span[0]),int(span[1])).get_string_from_ascii()))!=OK:
-			push_error("Bad texture "+id)
-		im.generate_mipmaps()
+		var im=prepared[id] if prepared.has(id) else image_for(id)
 		result=ImageTexture.create_from_image(im)
+		texture_lock.lock()
 		textures[id]=weakref(result)
+		texture_lock.unlock()
+	prepared.erase(id)
 	return result
 
-func material(m):
+func material(m,prepared):
 	var mat=StandardMaterial3D.new()
 	mat.albedo_color=Color.from_string(m[1],Color.WHITE)
 	mat.albedo_color.a=m[4]
@@ -94,18 +112,18 @@ func material(m):
 	mat.vertex_color_use_as_albedo=m[6][Mesh.ARRAY_COLOR]!=null
 	mat.vertex_color_is_srgb=false
 	if m[5]:
-		mat.albedo_texture=texture(m[5])
+		mat.albedo_texture=texture(m[5],prepared)
 		mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		mat.alpha_scissor_threshold=0.43
 	if m[4]<0.99: mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	return mat
 
-func mesh(m):
+func mesh(m,prepared={}):
 	if typeof(m[6])==TYPE_STRING:decode_mesh(m)
 	var geometry=ArrayMesh.new()
 	geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,m[6])
-	geometry.surface_set_material(0,material(m))
+	geometry.surface_set_material(0,material(m,prepared))
 	return geometry
 
 func shape(k):

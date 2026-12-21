@@ -37,13 +37,14 @@ func refresh(pos,q):
 	for cell in grid:
 		var delta=(Vector2(cell)*96.+Vector2(48,48)-pos).abs()
 		var dist=(delta-Vector2(48,48)).max(Vector2.ZERO).length()
-		var radius=[66.,99.,125.,154.,179.][q]
+		var radius=[66.,78.,125.,154.,179.][q]
 		if live.has(cell):
 			if dist>radius+25. or live[cell].get_meta("quality")!=q:
 				live[cell].free()
 				live.erase(cell)
 			else:continue
 		if dist>radius:continue
+		if q==0 and not grid[cell].any(func(a):return a[0] in ["bus","marker"]):continue
 		var group=Node3D.new()
 		group.set_meta("quality",q)
 		add_child(group)
@@ -132,6 +133,7 @@ func transit(a,q):
 
 func detail(a,q):
 	var tag=a[0]
+	if q==1 and tag=="crown":return
 	if q==0 and tag not in ["bus","marker"]:return
 	var v=Vector2(a[1],a[2])
 	var p=point(v)

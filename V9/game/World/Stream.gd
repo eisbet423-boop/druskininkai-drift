@@ -54,7 +54,7 @@ func climate(rain,ice):
 		d.mat.set_shader_parameter("snow",snow)
 
 func background(id):
-	var d=store.read_tile(id)
+	var d=store.read_tile(id,true)
 	mutex.lock()
 	completed[id]=d
 	mutex.unlock()
@@ -91,11 +91,12 @@ func advance(id,d):
 			City.walls(d)
 		1:
 			var parts=d.parts
-			d.parts=parts.slice(0,10)
+			d.parts=parts.slice(0,6)
 			City.create(root,store,d,q)
-			d.parts=parts.slice(10)
+			d.parts=parts.slice(6)
 			if not d.parts.is_empty():return false
 		2:
+			d.prepared.clear()
 			if d.batch.size():
 				var batches=d.batch
 				var key=batches.keys()[0]
@@ -129,6 +130,8 @@ func advance(id,d):
 			d.mat.set_shader_parameter("wet",wet)
 			d.mat.set_shader_parameter("snow",snow)
 			if d.has("landmark"):d.landmark.configure(q)
+			if d.has("resort"):d.resort.configure(q)
+			if d.has("streets"):d.streets.refresh(last,q)
 			add_child(root)
 			tiles[id]=d
 			return true

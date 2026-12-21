@@ -98,7 +98,7 @@ static func lod(root,far,q):
 	for n in root.get_children():
 		if n.has_meta("trees"):
 			n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if q<3 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-			var factor=[.36,.55,.72,.92,1.][q]*(.38 if far else 1.)
+			var factor=[.36,.47,.72,.92,1.][q]*(.38 if far else 1.)
 			n.multimesh.visible_instance_count=ceili(n.multimesh.instance_count*factor)
 		if n.has_meta("detail"): n.visible=not far
 

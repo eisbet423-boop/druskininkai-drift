@@ -9,6 +9,7 @@ var signal_mode=0
 var refinements=[]
 var finish
 var coat
+var glass_mat
 var reflectors
 var wing_brake
 var repeaters=[]
@@ -31,7 +32,8 @@ func setup(rig,model):
 	coat.shader=preload("res://Detail/Coat.gdshader")
 	finish.next_pass=coat
 	reflectors=coat.duplicate()
-	rig.mats.glass.next_pass=reflectors
+	glass_mat=rig.mats.glass
+	glass_mat.next_pass=reflectors
 	rig.mats.glass.albedo_color=Color(.071,.118,.15,.55)
 	rig.mats.glass.metallic=.33
 	rig.mats.polishedEdge.roughness=.126
@@ -236,7 +238,8 @@ func step(dt,car,night,q):
 		tier=q
 		for ob in refinements:Kit.lod(ob,q)
 		finish.clearcoat_enabled=q>0
-		finish.next_pass=coat if q>0 else null
+		finish.next_pass=coat if q>=2 else null
+		glass_mat.next_pass=reflectors if q>=2 else null
 	coat.set_shader_parameter("gain",lerpf(.72,.082,night))
 	reflectors.set_shader_parameter("gain",lerpf(1.34,.12,night) if q>0 else 0.)
 	wing_brake.emission_energy_multiplier=3. if car.braking else .035

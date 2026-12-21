@@ -3,7 +3,16 @@ extends RefCounted
 const DIR="res://GIS/"
 var index=JSON.parse_string(FileAccess.get_file_as_string(DIR+"index.json"))
 var survey=JSON.parse_string(FileAccess.get_file_as_string(DIR+"survey.json"))
-var routes=record("routes")
+var routes=route_data()
+
+static func route_data():
+	var data=record("routes")
+	# The V8 road and building 76210468 intersect. Move the start along the same segment.
+	var stop=data.names[25]
+	if stop[0]=="Europa Royale · Vilniaus al.":
+		stop[1]=-289.207
+		stop[2]=-695.361
+	return data
 var spans=JSON.parse_string(FileAccess.get_file_as_string(DIR+"ranges.json"))
 var bytes_common=unpack("common")
 var common=JSON.parse_string("{"+bytes_common.slice(int(spans[0])).get_string_from_utf8())

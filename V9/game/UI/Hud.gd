@@ -171,8 +171,8 @@ func setup(game):
 	text_node(audio,"04    GARSAS IR VALDYMAS",14,LIME)
 	field(audio,"Muzika","music",null)
 	field(audio,"Aplinka","ambience",null)
-	text_node(audio,"E36   /   Z ir X   posūkiai    ·    H   avarinės\nPaspausk dar kartą, kad išjungtum.",16)
-	text_node(audio,"„Aidas“ ir M. K. Čiurlionio g.\nFasadų detalės ir želdiniai dalinai procedūriniai.",14,MUTED)
+	text_node(audio,"Z ir X   posūkiai    ·    H   avarinės\nPaspausk dar kartą, kad išjungtum.",16)
+	text_node(audio,"Druskininkai  /  Alpha 5\nFasadų detalės ir želdiniai dalinai procedūriniai.",14,MUTED)
 	var swap=button(heading,"Vaizdas ir garsas",func():pass)
 	swap.pressed.connect(func():
 		detail.visible=not detail.visible
@@ -247,7 +247,7 @@ func _draw():
 	var p=size-Vector2(252,158+high)
 	draw_style_box(style,Rect2(p,Vector2(228,132)))
 	var tune=g.rig.tuning
-	if tune.sport and tune.clock<.4:
+	if tune.clock<.4:
 		if tune.signal_mode in [1,2]:txt(p+Vector2(16,23),"◀",16,LIME)
 		if tune.signal_mode in [-1,2]:txt(p+Vector2(196,23),"▶",16,LIME)
 	txt(p+Vector2(17,63),"%03d"%roundi(c.speed*3.6),53)

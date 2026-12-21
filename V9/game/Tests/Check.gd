@@ -46,6 +46,14 @@ func run():
 		game.cfg.time=i%4
 		game.cfg.model=i%4
 		game.apply()
+		var t=game.rig.tuning
+		check(t.refinements.size()==5 and t.repeaters.size()==2,"Kit for model "+str(i%4))
+		t.signal_to(2)
+		game.car.braking=true
+		t.step(.11,game.car,0,i)
+		check(t.wing_brake.emission_energy_multiplier>2. and t.repeaters[1].emission_energy_multiplier>1.,"Brake and indicators")
+		t.signal_to(2)
+		game.car.braking=false
 		check(game.rig.wheels.size()==4 and game.rig.chassis!=null,"Rig")
 		check(game.rig.wheels[0][1].get_child_count()>=2,"Brake caliper")
 	game.cfg.model=2
@@ -57,6 +65,15 @@ func run():
 		if game.loaded:break
 	check(game.loaded,"Scene")
 	var tile=game.world.tiles["-1,-1"]
+	var survey=game.world.survey
+	check(survey.palette["1,0#21"].edge==1 and survey.palette["-1,-3#2"].edge==null,"Photo identity")
+	check(survey.facades["-1,-1#10"]["9"][0]==-119.5,"Aidas wall")
+	check(tile.has("streets") and tile.has("resort"),"City detail")
+	var probe=sim.new()
+	probe.pos=Vector2(-131.5,-80.5)+Vector2(.894427,.447214)*2.06+Vector2(-.447214,.894427)*3.81
+	var before=probe.pos
+	tile.landmark.steps(probe)
+	check(probe.pos.distance_to(before)>.1,"Aidas stairs")
 	check(tile.landmark.get_child_count()>20 and tile.built.is_empty(),"Aidas POTATO")
 	game.cfg.quality=2
 	game.cfg.scale=2

@@ -187,7 +187,7 @@ func steps(car):
 	var center=Vector2(ORIGIN.x,ORIGIN.z)
 	if car.pos.distance_squared_to(center)>90:return
 	var x=Vector2(.894427,.447214)
-	var z=x.orthogonal()
+	var z=Vector2(-x.y,x.x)
 	var axis=Vector2(sin(car.yaw),cos(car.yaw))
 	for off in [-1.17,0.,1.17]:
 		var p=car.pos+axis*off-center

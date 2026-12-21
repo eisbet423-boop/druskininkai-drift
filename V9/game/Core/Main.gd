@@ -17,6 +17,7 @@ var sound=preload("res://Audio/EngineSound.gd").new()
 var fx=preload("res://Rendering/Tracks.gd").new()
 var hud=preload("res://UI/Hud.gd").new()
 var loaded=false
+var testing=false
 
 func _ready():
 	for n in [world,rig,sky,traffic,camera,sound,fx]:add_child(n)
@@ -30,6 +31,16 @@ func _ready():
 	add_child(layer)
 	layer.add_child(hud)
 	hud.setup(self)
+	if not OS.has_feature("web") and DisplayServer.get_name()!="headless":
+		for arg in OS.get_cmdline_user_args():
+			if arg in ["bench=0","bench=1","bench=2"]:
+				testing=true
+				call_deferred("run_bench",arg.right(1).to_int())
+				break
+
+func run_bench(mode):
+	await preload("res://Optimization/Corridor.gd").new().run(self,mode,true)
+	get_tree().quit()
 
 func apply():
 	world.configure(cfg.quality,cfg.texture)
@@ -107,7 +118,7 @@ func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
 		touches.clear()
 		if loaded and not paused:action(KEY_ESCAPE)
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():prefs.save()
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready() and not testing:prefs.save()
 
 func _physics_process(dt):
 	if paused or not loaded or not world.ready_at(car.pos):return

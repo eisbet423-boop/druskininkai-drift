@@ -21,6 +21,8 @@ def save(name,cols,data):
 gis=Path('game/GIS')
 def dat(n):return json.loads(gzip.decompress((gis/(n+'.dat')).read_bytes()[4:]))
 sites=dat('routes')['names']
+assert sites[25][0]=='Europa Royale · Vilniaus al.'
+sites[25][1:3]=[-289.207,-695.361]
 loc=cKDTree([s[1:3] for s in sites])
 roads=features('10_ROADS/roads')
 lines=[LineString([local(p) for p in r['geometry']['coordinates']]) for r in roads]

@@ -1,5 +1,17 @@
 # Druskininkai Drift V9 · būsena
 
+## Alpha 9 · 2026-12-26
+
+[Žaisti](https://druskininkai-drift-v9.viridpenguin32.chatgpt.site/) · [15 palyginimų](https://druskininkai-drift-v9.viridpenguin32.chatgpt.site/palyginimas.html) · [Windows ir Web](https://github.com/eisbet423-boop/druskininkai-drift/actions/runs/51925726197)
+
+**Reljefo etapas atviras.** Tikrinti visi 4 935 langeliai, 9 678 bendros kraštinės ir 47 950 unikalių atkarpų. Žaidime N perkelia prie „Snow Arena“, 6 prie „Circle K“, 7 prie A4 žiedo, 3 ant Druskininkų tilto. A4 žiedas ir degalinė yra atskiros vietos. Visos 59 starto vietos išlaikytos.
+
+Prieš ir po pakartotas 11,156 km maršrutas. 185 staigūs vertikalaus poslinkio pokyčiai virš 10 mm sumažėjo iki 0. Dar yra 4 261 stačių kelio žingsnių žyma, iš jų 648 naujos. Automatiškai sujungtų pamatų imtyje liko 93 galimi įsmigimai. Vienas naujas ID 493359352. 13 pastatų trūksta bendros pamatų patikros.
+
+Pirmiausia taisyti likusius aukščių neatitikimus ir langelių prijungimo trukmę. Toliau nesiimti naujų fasadų, kol nepatikrintas reljefas. Standartinis POTATO matavimas su llvmpipe 15,84 FPS. Senesnio kompiuterio su 4 GB RAM bandymo dar nėra.
+
+[Visos zonos auditas](TERRAIN_AUDIT.md) · [Pakeisti failai ir metodas](TERRAIN_FIXES.md) · [Testai](TERRAIN_VALIDATION.md)
+
 ## Alpha 8 · 2026-12-21
 
 [Kurorto maršrutas](MAP_PROGRESS.md) · [59 vietos](LOCATION_INVENTORY.md) · [Šaltiniai](SOURCE_USAGE.md) · [Patikros](TEST_RESULTS.md).

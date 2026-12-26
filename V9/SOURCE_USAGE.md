@@ -1,4 +1,10 @@
-# Šaltiniai ir vaizdo susiejimas · Alpha 8
+# Šaltiniai ir vaizdo susiejimas
+
+## Alpha 9 · 2026-12-26
+
+Papildytas aukščių auditas pagal MASTER_DATA, GIS_3D, ankstesnį V8 paviršių ir V9 blokų geometriją. Arenai naudotas ortofotografinis vaizdas bei 2014 m. nuotrauka kaip vizualinės nuorodos. Nauji vieši failai turi apskaičiuotas aukščių ir atramų pataisas. Originalios nuotraukos bei panoramos neviešinamos.
+
+[Visos zonos auditas](TERRAIN_AUDIT.md) · [Pakeisti failai ir metodas](TERRAIN_FIXES.md) · [Testai](TERRAIN_VALIDATION.md)
 
 2026-12-21. Naudoti projekto šaltiniai iš Library, V9 žaidimo duomenys ir vieši vietų aprašai. Šiame atnaujinime į žaidimą nepateko jokios naujos nuotraukų tekstūros. Kadrų pakete yra tik žaidimo vaizdai. Išorinių fotografijų ir panoramų failai neplatinami.
 

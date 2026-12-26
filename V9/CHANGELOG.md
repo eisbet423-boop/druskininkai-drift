@@ -1,5 +1,11 @@
 # Druskininkai Drift · pakeitimai
 
+## Alpha 9 · 2026-12-26
+
+Bendras aukščių tinklas, išilginiai profiliai, žymos ant trikampių, atramos ir cokoliai, keturių ratų kontaktas, atskiras apatinis kelias prie Maironio g. tilto. „Snow Arena“ salė ir gretimas korpusas pritaikyti prie GIS kontūro. N atveria areną. Etapas dar nepriimtas.
+
+[Visos zonos auditas](TERRAIN_AUDIT.md) · [Pakeisti failai ir metodas](TERRAIN_FIXES.md) · [Testai](TERRAIN_VALIDATION.md)
+
 ## Alpha 8 · 2026-12-21
 
 [Kurorto maršrutas](MAP_PROGRESS.md) · [59 vietos](LOCATION_INVENTORY.md) · [Šaltiniai](SOURCE_USAGE.md) · [Patikros](TEST_RESULTS.md).

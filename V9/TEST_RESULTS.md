@@ -1,5 +1,11 @@
 # Druskininkai Drift · testų rezultatai
 
+## Alpha 9 · 2026-12-26
+
+[Windows žurnalas](https://github.com/eisbet423-boop/druskininkai-drift/actions/runs/51925726197/job/160543603033) patvirtino arenos ir ankstesnių vietų užkrovimą EXE be grafinio lango. WebGL 2 patikroje išbandyti 1–7 ir N. Antro 720p matavimo FPS su procesoriumi POTATO 15,84, LOW 12,69, MEDIUM 7,20. Atitinkami RSS maksimumai 1 267,2, 1 357,0 ir 1 486,7 MiB. Langelio prijungimo mediana didesnė nei „Alpha 8“.
+
+[Visos zonos auditas](TERRAIN_AUDIT.md) · [Pakeisti failai ir metodas](TERRAIN_FIXES.md) · [Testai](TERRAIN_VALIDATION.md)
+
 ## Alpha 8 · 2026-12-21
 
 Godot 4.8, Compatibility, Linux, Mesa llvmpipe, Xvfb 1280 × 720, 3D mastelis 1,0. Grafinis testas skaičiuojamas procesoriumi. Duomenys neprognozuoja vartotojo nešiojamojo kompiuterio, „Windows“ ar „Web“ FPS. 30 FPS tikslas šiame teste nepasiektas.

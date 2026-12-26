@@ -1,5 +1,14 @@
 # Tolimesni konkretūs darbai
 
+## Alpha 9 · 2026-12-26
+
+1. Surikiuoti `RoadSurvey.gd` išvestį pagal naujus >40 cm žingsnius, juos sieti su kelio klase ir nuolydžio matavimais. Pirmoji didžiausia likusi žyma X −3392,5, Z 7954,5.
+2. Tikrinti ID 493359352, 244057500, 784080402, likusias atramas bei 126 neatpažintas kraštines. Atskirti dalinius rūsius nuo tikro įsmigimo. Patikrinti perėjų kryptį ir bortų horizontalų sutapimą.
+3. Profiliuoti `Stream.advance` etapais. Pirmiausia tirti bortų pjaustymą, ženklinimą ir retai keičiamus atramų skaičiavimus. Palyginti ilgos sesijos RSS ir tekstūrų atlaisvinimą uždarant.
+4. Su nepriklausomais matavimais patvirtinti arenos išilginį pjūvį, vandens altitudes ir kelių aukščius. Baigti vientisą apvažiavimą ir POTATO aparatinę patikrą.
+
+[Visos zonos auditas](TERRAIN_AUDIT.md) · [Pakeisti failai ir metodas](TERRAIN_FIXES.md) · [Testai](TERRAIN_VALIDATION.md)
+
 ## Alpha 5 · 2026-12-21
 
 1. Patikrinti 4 GB Windows kompiuterį su `FPS.cmd`, eismu ir ilgesne kelione. Tirti LOW kadrų dažnio sumažėjimą bei MEDIUM proceso atminties piką. Atskirai matuoti didžiausią vieno paviršiaus, gatvės grupės ir GPU tekstūros įkėlimo laiką. 3,5 ms riba dar viršijama.

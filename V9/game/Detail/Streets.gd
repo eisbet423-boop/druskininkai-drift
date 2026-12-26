@@ -13,6 +13,11 @@ func setup(d,records,bridges,pos,q):
 	tile=d
 	# Keep scripts independent of V8's merged prop list. Heights come from the same triangles as tyres.
 	for a in records:
+		# Two Nemunas survey entries were snapped to the centre line at
+		# the abutments. Actual light poles already belong to the side rails.
+		if a[0]=="v4_street":
+			var foot=Vector2(a[1],a[2])
+			if foot.distance_to(Vector2(898,-1356.5))<.5 or foot.distance_to(Vector2(1068.5,-1253))<.5:continue
 		var cell=Vector2i(floori(a[1]/96.),floori(a[2]/96.))
 		if not grid.has(cell):grid[cell]=[]
 		grid[cell].append(a)
@@ -58,8 +63,7 @@ func refresh(pos,q):
 		k=null
 
 func point(v):
-	var local=(v-tile.base).clamp(Vector2.ZERO,Vector2(383.999,383.999))
-	return Vector3(v.x,Ground.height(tile.h,local),v.y)
+	return Vector3(v.x,tile.grade.surface(v),v.y)
 
 func line(a,b,h,w,c,mat="stone"):
 	var v=b-a
@@ -77,8 +81,8 @@ func span(b,a,end):
 	for i in n:
 		var p=a.lerp(end,float(i)/n)
 		var u=a.lerp(end,(i+1.)/n)
-		var h1=Ground.deck(b,p)
-		var h2=Ground.deck(b,u)
+		var h1=tile.grade.surface(p)
+		var h2=tile.grade.surface(u)
 		if not is_finite(h1) or not is_finite(h2):continue
 		var c1=Vector3(p.x,h1,p.y)
 		var c2=Vector3(u.x,h2,u.y)
@@ -93,7 +97,6 @@ func span(b,a,end):
 			line(x,y,.23,.88,"99998e")
 			line(x+Vector3.UP*1.14,y+Vector3.UP*1.14,.093,.132,"33545a","metal")
 			line(x,x+Vector3.UP*1.14,.097,.109,IRON,"metal")
-			line(x-cross*s*.69+Vector3.UP*.028,y-cross*s*.69+Vector3.UP*.028,.011,.115,WHITE)
 			k.tier=1
 			line(x+Vector3.UP*.36,y+Vector3.UP*.36,.063,.095,"33545a","metal")
 			for t in range(1,8):
@@ -259,8 +262,8 @@ func nemunas(b,a,end):
 	for i in n:
 		var p=a.lerp(end,float(i)/n)
 		var u=a.lerp(end,float(i+1)/n)
-		var h=Vector3(p.x,Ground.deck(b,p),p.y)
-		var t=Vector3(u.x,Ground.deck(b,u),u.y)
+		var h=Vector3(p.x,tile.grade.surface(p),p.y)
+		var t=Vector3(u.x,tile.grade.surface(u),u.y)
 		for s in [-1,1]:
 			var v=side*s
 			var x=h+v*5.225

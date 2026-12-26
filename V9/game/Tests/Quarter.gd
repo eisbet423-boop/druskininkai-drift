@@ -32,11 +32,11 @@ func run():
 				var d=g.world.tiles[id]
 				assert(d.quarter.get_child_count()>0 and d.mat.get_shader_parameter("quarter_plan"))
 				for a in d.park:assert(not Quarter.parked_area(Vector2(a[0],a[2])))
-			for j in 25:
+			for j in 49:
 				for row in [["1,0","2,0"],["1,1","2,1"]]:
-					assert(g.world.tiles[row[0]].h[25*j+24]==g.world.tiles[row[1]].h[25*j])
+					assert(g.world.tiles[row[0]].h[49*j+48]==g.world.tiles[row[1]].h[49*j])
 				for row in [["1,0","1,1"],["2,0","2,1"]]:
-					assert(g.world.tiles[row[0]].h[600+j]==g.world.tiles[row[1]].h[j])
+					assert(g.world.tiles[row[0]].h[2352+j]==g.world.tiles[row[1]].h[j])
 			if bench:break
 			var start=g.car.pos
 			g.touches[KEY_W]=true

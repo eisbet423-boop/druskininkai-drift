@@ -38,7 +38,11 @@ func assign(id,d,survey):
 	d.built={}
 	for key in allowed:
 		var b=d.b[int(key)]
-		var row=records[id][key]
+		var row=records[id][key].duplicate()
+		if int(b[0]) in [337028316,528608484]:continue
+		var movement=d.footings.get(str(int(b[0])),0.)
+		row[0]+=movement
+		row[1]+=movement
 		if b[0]!=row[5]:continue
 		var ring=b[1][0]
 		var cell=Vector2i((Vector2(ring[0],ring[1])/96.).floor())

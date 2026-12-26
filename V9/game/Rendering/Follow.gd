@@ -8,7 +8,7 @@ var establishing=[]
 var remaining=0.
 # Occluded straight rear views. Keep the vehicle on the surveyed centre line.
 const ANGLE={"Dalija · Laisvės a.":67.,"Viešoji biblioteka":-40.,"Markiewicziaus vila · Šv. Jokūbo g. 17":-41.,"Mineral SPA Draugystė":16.,"Norfa XL · Vytauto g.":-23.,"Vynoteka · V. Krėvės g.":17.}
-const VIEWS={"Laisvės aikštė":[-607,-698,-578,-688,4.4,6.84],"Vandens parkas":[-440,-1007,-436,-983,4.15,7.25],"AQUA · Nusileidimo takai":[-302,-994,-318,-954,9.3,11.],"Maxima XX · M. K. Čiurlionio g.":[519,275,506,303,2.71,3.05],"Atgimimo mokykla":[760,411,770,368,2.65,4.4],"Prekybos centras · IKI":[760,411,749,449,2.65,5.1],"A4 žiedas":[3022,823,3003,851,2.2,4.8],"Snow Arena":[-1401,-1887,-1326,-1823,43.,5.],"Vila Linksma · Miesto muziejus":[-471,-148,-456,-179,6.1,6.1],"Bažnyčia ir muziejus":[-394,-223,-349,-252,5.9,12.7],"Gerdašių bažnyčia":[-5913,6466,-5886,6460,5.7,6.85],"Baltosios Ančios HE":[-11400,3928,-11414,3951,5,4.3],"„Ryto“ gimnazija":[-1114,-505,-1083,-505,4.4,4.58],"Liškiavos mokykla":[3329,-10880,3344,-10854,4.8,5.11],"Švietimo centras":[382,198,401,163,4.9,5.72],"Miškų urėdija":[1392,769,1380,750,3.31,3.55],"Circle K · M. K. Čiurlionio g.":[886.1,492.8,878,521,2.7,3.8]}
+const VIEWS={"Laisvės aikštė":[-607,-698,-578,-688,4.4,6.84],"Vandens parkas":[-440,-1007,-436,-983,4.15,7.25],"AQUA · Nusileidimo takai":[-302,-994,-318,-954,9.3,11.],"Maxima XX · M. K. Čiurlionio g.":[519,275,506,303,2.71,3.05],"Atgimimo mokykla":[760,411,770,368,2.65,4.4],"Prekybos centras · IKI":[760,411,749,449,2.65,5.1],"A4 žiedas":[3022,823,3003,851,2.2,4.8],"Snow Arena":[-1470,-1641,-1246,-1838,54.,20.],"Vila Linksma · Miesto muziejus":[-471,-148,-456,-179,6.1,6.1],"Bažnyčia ir muziejus":[-394,-223,-349,-252,5.9,12.7],"Gerdašių bažnyčia":[-5913,6466,-5886,6460,5.7,6.85],"Baltosios Ančios HE":[-11400,3928,-11414,3951,5,4.3],"„Ryto“ gimnazija":[-1114,-505,-1083,-505,4.4,4.58],"Liškiavos mokykla":[3329,-10880,3344,-10854,4.8,5.11],"Švietimo centras":[382,198,401,163,4.9,5.72],"Miškų urėdija":[1392,769,1380,750,3.31,3.55],"Circle K · M. K. Čiurlionio g.":[886.1,492.8,878,521,2.7,3.8]}
 
 func focus(car,place=null):
 	orbit=0.
@@ -58,7 +58,11 @@ func update(dt,car,rig,world,mode):
 		var r=(7.55+minf(1.7,v*.038))*zoom
 		var forward=Vector3(sin(dir),0,cos(dir))
 		position=rig.position-forward*r+Vector3.UP*(2.92-r*pitch*.66-r*slope+minf(.6,v*.015))
-		position.y=maxf(position.y,world.height(Vector2(position.x,position.z))+1.2)
+		var eye=Vector2(position.x,position.z)
+		var lower=rig.lower_lane or preload("res://Roads/Grade.gd").below(eye,Vector2(forward.x,forward.z),false)
+		var ground=world.grade.contact(eye,lower)
+		if lower:position.y=minf(position.y,ground+2.06)
+		position.y=maxf(position.y,ground+1.2)
 		look_at(rig.position+forward*3.+Vector3.UP*(1.15+3*slope+pitch*3.1))
 	else:
 		var dist=.06 if mode==1 else .85

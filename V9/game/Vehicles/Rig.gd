@@ -19,6 +19,7 @@ func group(parent,label):
 	return n
 
 func build(store,model,color):
+	last_contact=Vector2.INF
 	for n in get_children():n.free()
 	name="carRoot"
 	wheels.clear()
@@ -98,13 +99,66 @@ func add_part(parent,m):
 	if m[4]<1:n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
 
-func update(dt,car,world,mode,night,q):
+var last_contact=Vector2.INF
+var plane_rate=0.
+var lower_lane=false
+var last_heading=INF
+var support=Vector3.ZERO
+var velocity=Vector3.ZERO
+var contacts=PackedFloat32Array([0.,0.,0.,0.])
+
+func road_step(dt,car,world):
 	var f=Vector2(sin(car.yaw),cos(car.yaw))
 	var l=Vector2(f.y,-f.x)
 	var p=car.pos
-	position=Vector3(p.x,world.height(p)+.02,p.y)
+	var jump=last_contact==Vector2.INF or last_contact.distance_squared_to(p)>64.
+	var dir=f if jump or last_contact.distance_squared_to(p)<.00001 else last_contact.direction_to(p)
+	if jump:lower_lane=false
+	if jump or absf((p-Vector2(-320,-1020.5)).dot(Vector2(.247,.969)))>8.5 or lower_lane:
+		lower_lane=preload("res://Roads/Grade.gd").below(p,dir,lower_lane)
+	var zf=wheels[0][0].position.z
+	var zr=wheels[2][0].position.z
+	for i in 4:
+		var hub=wheels[i][0].position
+		var point=p+f*hub.z+l*hub.x
+		contacts[i]=world.grade.contact(point,lower_lane)
+	var front=(contacts[0]+contacts[1])*.5
+	var rear=(contacts[2]+contacts[3])*.5
+	var along=(front-rear)/(zf-zr)
+	var across=0.
+	for i in [0,2]:
+		across+=.5*(contacts[i]-contacts[i+1])/(wheels[i][0].position.x-wheels[i+1][0].position.x)
+	var goal=Vector3(atan(-along),front-along*zf+.02,atan(across))
+	if jump:
+		support=goal
+		plane_rate=0.
+		velocity=Vector3.ZERO
+	else:
+		# Analytic critical spring. Vertical motion follows the tangent velocity
+		# on hills, without integrating road noise into longitudinal speed.
+		var speed=(p-last_contact)/maxf(.0001,dt)
+		# Predict the uphill component over the rolling contact patch.
+		# A sudden change of tangent at a corner must not prescribe an
+		# instantaneous change in the vertical velocity of the whole mass.
+		var tangent=clampf(speed.dot(f)*along+speed.dot(l)*across,-12.,12.)
+		plane_rate=lerpf(plane_rate,tangent,1.-exp(-dt*12.5))
+		var feed=Vector3(0,plane_rate,0)
+		var omega=34.
+		var t=minf(dt,.05)
+		var err=support-goal+feed*t
+		var c=velocity-feed+omega*err
+		var decay=exp(-omega*t)
+		support=goal+(err+t*c)*decay
+		velocity=feed+(velocity-feed-omega*t*c)*decay
+	last_contact=p
+	last_heading=car.yaw
+
+func update(dt,car,world,mode,night,q):
+	var p=car.pos
+	if last_contact!=p or last_heading!=car.yaw:road_step(dt,car,world)
+	position=Vector3(p.x,support.y,p.y)
 	rotation_order=EULER_ORDER_YXZ
-	rotation=Vector3(atan2(world.height(p-f)-world.height(p+f),2.),car.yaw,atan2(world.height(p+l)-world.height(p-l),2.))
+	rotation=Vector3(support.x,car.yaw,support.z)
 	var target=Vector3(clampf(-car.longitudinal*.004,-.055,.065),0.,clampf(car.lateral*.004,-.078,.078))
 	var slices=clampi(ceili(dt*90.),1,12)
 	for step in slices:
@@ -119,9 +173,8 @@ func update(dt,car,world,mode,night,q):
 		var w=wheels[i]
 		var hub=w[0]
 		hub.visible=mode==0
-		var point=p+f*hub.position.z+l*hub.position.x
-		var gap=world.height(point)-(global_transform*Vector3(hub.position.x,0,hub.position.z)).y
-		hub.position.y=w[3]+clampf(gap+.02,-.055,.055)
+		var gap=contacts[i]-(global_transform*Vector3(hub.position.x,0,hub.position.z)).y
+		hub.position.y=w[3]+clampf(gap+.02,-.135,.135)
 		var a=atan2(sin(car.steer),cos(car.steer)-hub.position.x/(2*wheels[0][0].position.z)*sin(car.steer)) if i<2 else 0.
 		w[1].rotation=Vector3(0,a,w[4]*(.032 if i<2 else .019)+a*.049)
 		if i<2 or not car.hand:w[2].rotation.x=fmod(w[2].rotation.x+dt*(car.forward-car.rate*hub.position.x)/w[3],TAU)

@@ -59,6 +59,7 @@ func apply():
 	rig.paint.albedo_color=Color(cfg.colors[cfg.model])
 
 func travel(i):
+	rig.last_contact=Vector2.INF
 	traffic.clear()
 	destination=i
 	var place=store.routes.names[i]
@@ -70,6 +71,7 @@ func travel(i):
 	loaded=false
 
 func reset():
+	rig.last_contact=Vector2.INF
 	car.reset()
 	camera.focus(car)
 	traffic.clear()
@@ -98,6 +100,7 @@ func action(key):
 		KEY_Q:car.gear=maxi(1,car.gear-1)
 		KEY_E:car.gear=mini(6,car.gear+1)
 		KEY_M:cfg.mute=not cfg.mute
+		KEY_N:travel(5)
 		KEY_F3:cfg.diagnostics=not cfg.diagnostics
 		KEY_1:travel(9)
 		KEY_2:travel(4)
@@ -165,6 +168,7 @@ func _physics_process(dt):
 	if Engine.get_physics_frames()%3==0:world.surface(car)
 	car.step(dt,steer,gas,brake,lock)
 	world.collide(car)
+	rig.road_step(dt,car,world)
 	if car.pos.length()>14997 or not store.index.has(store.key(store.cell(car.pos))):reset()
 
 func _process(dt):
@@ -224,3 +228,13 @@ func smoke_entrance():
 		get_tree().quit(5)
 		return
 	print("PACKED WALK OK ",car.pos)
+	action(KEY_N)
+	for j in 45:
+		await get_tree().process_frame
+		if loaded and world.tiles.has("-4,-5"):break
+	var hall=world.tiles.get("-4,-5",{}).get("snow_hall")
+	if not hall or hall.columns!=32 or hall.floor_min<=0. or destination!=5:
+		push_error("Missing or buried Snow Arena")
+		get_tree().quit(6)
+		return
+	print("PACKED SNOW OK ",hall.columns," columns, roof clearance ",hall.floor_min)

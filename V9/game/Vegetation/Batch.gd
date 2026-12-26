@@ -1,4 +1,6 @@
 extends RefCounted
+const Anchor=preload("res://Roads/Anchors.gd")
+const Paint=preload("res://Roads/Paint.gd")
 
 static func create(root,store,d,base,q):
 	for key in d.batch:
@@ -8,7 +10,10 @@ static func create(root,store,d,base,q):
 		var forest=PackedByteArray()
 		var props=PackedFloat32Array()
 		if is_tree:forest=raw
-		else:props=raw.to_float32_array()
+		else:
+			var paint=Paint.new()
+			props=Anchor.align(d,k,raw.to_float32_array(),paint)
+			if k==0:paint.flush(root)
 		var count=forest.size()/12 if is_tree else props.size()/9
 		if count==0:continue
 		var m=MultiMesh.new()
@@ -28,6 +33,7 @@ static func create(root,store,d,base,q):
 				p=Vector3(base.x+forest.decode_s16(a)/32.,forest.decode_s16(a+2)/32.,base.y+forest.decode_s16(a+4)/32.)
 				var w=forest.decode_s16(a+6)/16.
 				size=Vector3(w,forest.decode_s16(a+8)/16.,w)
+				p.y=Anchor.trees(d,p)+size.y*.5-.045
 				rot=Vector3(0,forest.decode_s16(a+10)/256.,0)
 				color=Color.WHITE.lerp(Color("abc693"),absf(sin(p.x*.2+p.z))*.36)
 			else:
@@ -88,7 +94,13 @@ static func parked(root,store,d):
 		m.instance_count=d.park.size()
 		for i in d.park.size():
 			var a=d.park[i]
-			m.set_instance_transform(i,Transform3D(Basis(Vector3.UP,a[3]),Vector3(a[0],a[1]+.025,a[2])))
+			var p=Vector2(a[0],a[2])
+			var f=Vector2(sin(a[3]),cos(a[3]))
+			var side=Vector2(f.y,-f.x)
+			var pitch=atan2(d.grade.surface(p-f)-d.grade.surface(p+f),2.)
+			var roll=atan2(d.grade.surface(p+side)-d.grade.surface(p-side),2.)
+			var basis=Basis.from_euler(Vector3(pitch,a[3],roll))
+			m.set_instance_transform(i,Transform3D(basis,Vector3(p.x,d.grade.surface(p)-.013,p.y)))
 			m.set_instance_color(i,Color.hex((int(a[4])<<8)|255) if k==14 else Color.WHITE)
 		var ob=MultiMeshInstance3D.new()
 		ob.multimesh=m

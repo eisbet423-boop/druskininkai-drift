@@ -5,6 +5,7 @@ const City=preload("res://Buildings/City.gd")
 const Quarter=preload("res://Spots/CircleKEntrance/Quarter/Quarter.gd")
 const Entrance=preload("res://Spots/CircleKEntrance/Spot.tscn")
 var store
+var grade=preload("res://Roads/Grade.gd").new()
 var tiles={}
 var todo=[]
 var wanted={}
@@ -29,7 +30,11 @@ var frontages=preload("res://Detail/Frontages.gd").new()
 
 func setup(data):
 	store=data
+	grade.setup(store.routes.bridges)
+	var seen={}
 	for b in store.routes.bridges:
+		if seen.has(b.id):continue
+		seen[b.id]=true
 		for i in range(0,b.p.size(),2):
 			var c=store.cell(Vector2(b.p[i],b.p[i+1]))
 			for dx in range(-1,2):
@@ -46,6 +51,8 @@ func configure(preset,texture=0):
 	for d in tiles.values():
 		d.mat.set_shader_parameter("fine",fine)
 		if d.has("landmark"):d.landmark.configure(q)
+		if d.has("snow_hall"):d.snow_hall.configure(q)
+		if d.has("annex"):d.annex.configure(q)
 		if d.has("resort"):d.resort.configure(q)
 		if d.has("entrance"):d.entrance.configure(q)
 		if d.has("quarter"):d.quarter.configure(q)
@@ -88,6 +95,7 @@ func advance(id,d):
 			d.base=Vector2(id.split(",")[0].to_int(),id.split(",")[1].to_int())*384.
 			root=Node3D.new() if pool.is_empty() else pool.pop_back()
 			root.name="District_"+id
+			grade.foundations(id,d)
 			Resort.prepare(d,id)
 			d.root=root
 			if id in ["2,1","7,2"]:
@@ -98,6 +106,18 @@ func advance(id,d):
 				d.quarter=Quarter.new()
 				root.add_child(d.quarter)
 				d.quarter.prepare(d,id)
+			if id=="-4,-5" and int(d.b[0][0])==337028316:
+				assert(d.parts[0][5]=="a2226ec8347b05c8" and d.parts[1][5]=="")
+				d.parts=d.parts.slice(2)
+				d.snow_posts=[]
+				d.snow_hall=preload("res://Spots/SnowArena.gd").new()
+				root.add_child(d.snow_hall)
+			if id=="-4,-6" and int(d.b[0][0])==528608484:
+				assert(d.parts[1][5]=="243bbcfd12a83cbe" and d.parts[2][5]=="2a2d4dc023c8dad1")
+				d.parts=d.parts.slice(3)
+				d.annex=preload("res://Spots/SnowArena.gd").new()
+				root.add_child(d.annex)
+			grade.prepare(id,d)
 			var ground=Ground.ground(d,d.base,q)
 			root.add_child(ground)
 			d.mat=ground.material_override
@@ -126,7 +146,9 @@ func advance(id,d):
 				root.add_child(d.landmark)
 				d.landmark.setup(d,q,survey.street.get(id,[]))
 		4:
-			if id in ["-1,-1","-1,-3","-2,-1","1,0","0,0","-2,-2","-1,0","-4,-5"]:
+			if d.has("snow_hall"):d.snow_hall.build(d,q)
+			if d.has("annex"):d.annex.build_annex(d,q)
+			if id in ["-1,-1","-1,-3","-2,-1","1,0","0,0","-2,-2","-1,0"]:
 				d.resort=Resort.new()
 				root.add_child(d.resort)
 				d.resort.setup(id,survey,q)
@@ -148,6 +170,7 @@ func advance(id,d):
 			d.mat.set_shader_parameter("wet",wet)
 			d.mat.set_shader_parameter("snow",snow)
 			if d.has("landmark"):d.landmark.configure(q)
+			if d.has("snow_hall"):d.snow_hall.configure(q)
 			if d.has("resort"):d.resort.configure(q)
 			if d.has("streets"):d.streets.refresh(last,q)
 			if d.has("entrance"):d.entrance.configure(q)
@@ -193,6 +216,10 @@ func update(pos):
 					frontages.refresh(tiles[id],pos,q)
 					if tiles[id].has("streets"):tiles[id].streets.refresh(pos,q)
 				elif not tasks.has(id) and not pending.has(id):todo.append(id)
+		# The Snow Arena hall extends far beyond its owner tile.
+		if Rect2(-1369,-2003,398,241).grow(radius).has_point(pos) and not wanted.has("-4,-5"):
+			wanted["-4,-5"]=radius
+			if not tiles.has("-4,-5") and not pending.has("-4,-5") and not tasks.has("-4,-5"):todo.append("-4,-5")
 		todo.sort_custom(func(a,b):return wanted[a]<wanted[b])
 		for id in pending.keys():
 			if wanted.has(id):continue
@@ -230,12 +257,8 @@ func ready_at(p):
 	return tiles.has(store.key(store.cell(p)))
 
 func height(p):
-	var id=store.key(store.cell(p))
-	if not tiles.has(id):return fallback
-	var d=tiles[id]
-	var h=Ground.height(d.h,p-d.base)
-	for b in bridge_map.get(id,[]):h=maxf(h,Ground.deck(b,p))
-	return h
+	if p.length_squared()>15500.*15500.:return fallback
+	return grade.surface(p)
 
 func contains(p,layer):
 	for rings in layer:
@@ -283,7 +306,7 @@ func surface(car):
 func collide(car):
 	if tiles.has("-1,-1"):tiles["-1,-1"].landmark.steps(car)
 	for d in tiles.values():
-		if Rect2(d.base,Vector2(384,384)).grow(90).has_point(car.pos):
+		if d.has("snow_hall") or Rect2(d.base,Vector2(384,384)).grow(90).has_point(car.pos):
 			City.collide(d,car)
 			if d.has("entrance"):d.entrance.contact(car)
 

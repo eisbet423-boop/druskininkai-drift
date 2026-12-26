@@ -7,10 +7,12 @@ static func create(root,store,d,q):
 		ob.mesh=store.mesh(m,d.prepared)
 		var mat=ob.mesh.surface_get_material(0)
 		if m[5]=="9dfdce51853ab7a4" and m[1]=="b4b3b0":
-			mat.albedo_color=Color("46494d")
+			mat.albedo_color=Color("d9dce0")
+			mat.albedo_texture=preload("res://Roads/Terrain.gd").ASPHALT
+			mat.transparency=BaseMaterial3D.TRANSPARENCY_DISABLED
 			mat.vertex_color_use_as_albedo=false
 			mat.roughness=.74
-		if m[6][Mesh.ARRAY_VERTEX].size()<200:
+		if m[6][Mesh.ARRAY_VERTEX].size()<200 and m[1]!="b4b3b0":
 			ob.set_meta("detail",1)
 			ob.visibility_range_end=110+q*48
 		if m[1]=="383939":
@@ -37,12 +39,20 @@ static func walls(d):
 			for i in range(0,ring.size(),2):
 				poly.append(Vector2(ring[i],ring[i+1]))
 			if poly.size()<3:continue
+			if int(b[0])==337028316:
+				# Ground-level collision starts at the end of the open trestle.
+				var hall=preload("res://Spots/SnowArena.gd")
+				poly.remove_at(poly.size()-1)
+				poly=preload("res://Roads/Paint.gd").clip(poly,hall.AXIS,hall.ORIGIN.dot(hall.AXIS)+122.)[1]
 			var bounds=Rect2(poly[0],Vector2.ZERO)
 			for p in poly:bounds=bounds.expand(p)
 			d.walls.append([bounds.grow(4),poly])
 
 static func collide(d,car):
 	var axis=Vector2(sin(car.yaw),cos(car.yaw))
+	if d.has("snow_posts"):
+		for post in d.snow_posts:
+			for shift in [-1.17,0.,1.17]:car.contact(car.pos+axis*shift-post[0],.93+post[1])
 	for row in d.walls:
 		if not row[0].has_point(car.pos):continue
 		var pts=row[1]

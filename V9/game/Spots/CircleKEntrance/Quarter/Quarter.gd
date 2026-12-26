@@ -384,7 +384,7 @@ func at(u,v,y=0.):
 	var p=point(u,v)
 	# Surface samples at the boundaries use the same height profile as the adjacent cell.
 	var t=p-tile.base
-	var h=Ground.height(tile.h,t) if t.x>=0 and t.y>=0 and t.x<384. and t.y<384. else level(p,2.52)
+	var h=tile.grade.surface(p)
 	return Vector3(p.x,h+y,p.y)
 
 func belongs(u,v):

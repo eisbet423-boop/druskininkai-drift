@@ -27,7 +27,6 @@ func setup(id,survey,q):
 	k.finishes.ribbon=glass
 	if id=="-2,-2":timber()
 	if id=="-1,0":civic()
-	if id=="-4,-5":arena()
 	if id=="1,0":
 		uid="1,0#21"
 		market()
@@ -326,20 +325,3 @@ func timber():
 		k.box(x,1.828,.36,2.01,.188,.32,LIGHT)
 		for s in [-1,1]:k.box(x+s*1.028,.741,.215,.295,2.09,.126,"6c745e")
 	k.box(0,2.31,.164,12.41,.189,.56,"cfc2a1")
-
-func arena():
-	uid="-4,-5#0"
-	for j in [0,1,2,12]:
-		var width=wall(j)
-		k.tier=0
-		k.box(0,21.64,.073,width+.1,18.12,.295,"939eaa","metal")
-		k.box(0,30.77,.17,width+.39,.476,.72,"e5e9e9","metal")
-		k.box(0,23.09,.261,width,.891,.208,"526e8d","metal")
-		var n=roundi(width/4.15)
-		for i in n:
-			var x=(i+.5)*width/n-width*.5
-			k.box(x,21.82,.38,.187,17.92,.466,"c7cccc","metal")
-			k.box(x,25.33,.279,width/n-.18,2.91,.094,"354d64","glass")
-			k.tier=1
-			for r in 6:k.box(x,15.057+r*1.329,.268,width/n-.286,.059,.127,"5b6973","metal")
-			k.tier=0
